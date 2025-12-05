@@ -2,16 +2,22 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
+import "@openzeppelin/contracts/access/AccessControl.sol";
+import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 
-contract HealToken is ERC20, Ownable {
-    // Definimos o Supply Máximo como constante para leitura fácil
-    // 21 Milhões (igual ao Bitcoin, como referido no projeto)
-    uint256 public constant MAX_SUPPLY = 21_000_000 * 10**18;
+contract HealToken is ERC20, ERC20Burnable, ERC20Permit, AccessControl {
+    bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
 
-    constructor() ERC20("HEALCOIN", "HEAL") Ownable(msg.sender) {
-        // Ao fazer deploy, criamos todos os tokens e enviamos para a carteira que fez o deploy
-        // (A carteira da Hotsmile Lda)
-        _mint(msg.sender, MAX_SUPPLY);
+    constructor(address defaultAdmin, address minter)
+        ERC20("HEALCOIN", "HEAL")
+        ERC20Permit("HEALCOIN")
+    {
+        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);
+        _grantRole(MINTER_ROLE, minter);
+    }
+
+    function mint(address to, uint256 amount) public onlyRole(MINTER_ROLE) {
+        _mint(to, amount);
     }
 }
