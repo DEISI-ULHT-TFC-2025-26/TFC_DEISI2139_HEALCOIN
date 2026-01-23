@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { ethers } from "hardhat"; // Na v2, isto funciona sempre!
+import { ethers } from "hardhat";
 
 describe("Ecossistema HEALCOIN", function () {
   async function deployFixture() {
