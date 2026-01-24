@@ -1,16 +1,44 @@
-version: '3.8'
 services:
+  # Service: PostgreSQL Database
   postgres:
     image: postgres:15
     container_name: healcoin_db
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}" # Port Binding: Host -> Container
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin_password
-      POSTGRES_DB: healcoin_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data # Persistence: Named volume for data retention
+    networks:
+      - healcoin-network
+    restart: always
+
+  # Service: NestJS Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: healcoin_api
+    ports:
+      - "${PORT}:${PORT}" # Port Binding: Host -> Container
+    environment:
+      # Database connection injection (Overrides app.module.ts defaults)
+      DB_HOST: postgres
+      DB_PORT: ${POSTGRES_PORT}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+      PORT: ${PORT}
+    depends_on:
+      - postgres # Startup Order: Waits for DB service initialization
+    networks:
+      - healcoin-network
 
 volumes:
-  postgres_data:
+  postgres_data: # Definition of persistent storage volume
+
+networks:
+  healcoin-network:
+    driver: bridge # Default bridge network driver
