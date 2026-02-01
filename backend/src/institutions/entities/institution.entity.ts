@@ -4,9 +4,11 @@ import {
     Column,
     CreateDateColumn,
     VersionColumn,
-    OneToMany
+    OneToMany,
+    OneToOne
 } from 'typeorm';
 import { Contact } from '../../contacts/entities/contact.entity';
+import { Wallet } from '../../wallets/entities/wallet.entity';
 
 @Entity('institutions')
 export class Institution {
@@ -58,4 +60,6 @@ export class Institution {
     @OneToMany(() => Contact, (contact) => contact.institution)
     contacts: Contact[];
 
+    @OneToOne(() => Wallet, (wallet) => wallet.institution)
+    wallet: Wallet;
 }

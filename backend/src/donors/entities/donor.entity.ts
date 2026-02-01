@@ -1,11 +1,9 @@
-// src/donors/entities/donor.entity.ts
 import {
     Entity,
     PrimaryGeneratedColumn,
     Column,
     CreateDateColumn,
     OneToOne,
-    JoinColumn,
     VersionColumn,
     UpdateDateColumn
 } from 'typeorm';
@@ -27,6 +25,10 @@ export class Donor {
 
     @Column({ name: 'last_name' })
     lastName: string;
+
+    // Coluna necessária para o Auth
+    @Column({ default: 'donor' })
+    role: string;
 
     @Column({ name: 'fiscal_id', nullable: true })
     fiscalId: string;
@@ -64,6 +66,6 @@ export class Donor {
     @VersionColumn()
     version: number;
 
-    @OneToOne(() => Wallet, (wallet) => wallet.donor)
+    @OneToOne(() => Wallet, (wallet) => wallet.donor, { nullable: true })
     wallet: Wallet;
 }

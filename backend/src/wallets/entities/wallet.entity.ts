@@ -8,6 +8,7 @@ import {
     VersionColumn
 } from 'typeorm';
 import { Donor } from '../../donors/entities/donor.entity';
+import { Institution } from '../../institutions/entities/institution.entity';
 
 @Entity('wallets')
 export class Wallet {
@@ -17,9 +18,15 @@ export class Wallet {
     @Column({ unique: true })
     address: string;
 
-    @Column({ name: 'private_key' })
-    privateKey: string;
+    // Chave privada encriptada (AES-256)
+    @Column({ name: 'encrypted_private_key', type: 'text' })
+    encryptedPrivateKey: string;
 
+    // Vector de Inicialização para a desencriptação
+    @Column({ name: 'iv', nullable: true })
+    iv: string;
+
+    // 'DONOR' ou 'INSTITUTION'
     @Column({ name: 'owner_type' })
     ownerType: string;
 
@@ -36,4 +43,7 @@ export class Wallet {
     @JoinColumn({ name: 'donor_id' })
     donor: Donor;
 
+    @OneToOne(() => Institution, (institution) => institution.wallet, { nullable: true })
+    @JoinColumn({ name: 'institution_id' })
+    institution: Institution;
 }
