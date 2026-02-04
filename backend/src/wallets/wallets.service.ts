@@ -1,49 +1,76 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
 import { Wallet } from './entities/wallet.entity';
 import { ethers } from 'ethers';
 import { WalletOwnerType } from './wallet-owner.enum';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class WalletsService {
     constructor(
         @InjectRepository(Wallet)
         private walletRepository: Repository<Wallet>,
+        private configService: ConfigService,
     ) {}
 
-    /**
-     * Generates a new Ethereum wallet and persists it to the database.
-     * @param type - The type of user who owns this wallet (DONOR, INSTITUTION, etc.)
-     */
     async createWallet(type: WalletOwnerType): Promise<Wallet> {
-
-        // --- VALIDATION ---
-        // Ensure the provided type exists in our Enum configuration
+        // Validate user type
         if (!Object.values(WalletOwnerType).includes(type)) {
             throw new BadRequestException(
                 `Invalid owner type: ${type}. Allowed values: ${Object.values(WalletOwnerType).join(', ')}`
             );
         }
 
-        // 1. Generate a random wallet using ethers.js (off-chain/in-memory)
+        // 1. Generate random wallet using ethers.js
         const randomWallet = ethers.Wallet.createRandom();
 
-        // 2. Instantiate the Wallet class manually
-        // Note: We use 'new Wallet()' instead of 'create({...})' to avoid TypeScript/TypeORM
-        // issues with DeepPartial types and strict property initialization.
+        // 2. Encrypt the private key securely
+        const { encrypted, iv } = this.encryptData(randomWallet.privateKey);
+
+        // 3. Prepare the entity
         const wallet = new Wallet();
-
         wallet.address = randomWallet.address;
-
-        // MVP NOTE: We are storing the private key in plain text for now.
-        // In a production environment, this should be encrypted using AES-256 before saving.
-        wallet.encryptedPrivateKey = randomWallet.privateKey;
-
-        wallet.ownerType = type; // Validated type
+        wallet.encryptedPrivateKey = encrypted; // Saved encrypted
+        wallet.iv = iv; // Save the Initialization Vector
+        wallet.ownerType = type;
         wallet.status = 'ACTIVE';
 
-        // 3. Save to the database and return the entity
-        return await this.walletRepository.save(wallet);
+        // 4. Persist to database
+        try {
+            return await this.walletRepository.save(wallet);
+        } catch (error) {
+            throw new InternalServerErrorException('Failed to create wallet');
+        }
+    }
+
+    /**
+     * Encrypts a string using AES-256-CBC algorithm.
+     * Returns the encrypted hex string and the IV used.
+     */
+    private encryptData(text: string): { encrypted: string; iv: string } {
+        const secret = this.configService.get<string>('ENCRYPTION_KEY');
+        if (!secret) {
+            throw new InternalServerErrorException('Server misconfiguration: Missing ENCRYPTION_KEY');
+        }
+
+        // Create a 32-byte key from the secret using scrypt (deterministic)
+        const key = crypto.scryptSync(secret, 'salt', 32);
+
+        // Generate a random 16-byte Initialization Vector (IV)
+        const iv = crypto.randomBytes(16);
+
+        // Create cipher instance
+        const cipher = crypto.createCipheriv('aes-256-cbc', key, iv);
+
+        // Encrypt the text
+        let encrypted = cipher.update(text, 'utf8', 'hex');
+        encrypted += cipher.final('hex');
+
+        return {
+            encrypted,
+            iv: iv.toString('hex'),
+        };
     }
 }

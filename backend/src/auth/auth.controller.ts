@@ -1,4 +1,11 @@
-import { Body, Controller, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Post,
+  HttpCode,
+  HttpStatus,
+  UnauthorizedException
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 
@@ -7,7 +14,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('login')
-  // Substituímos 'Record<string, any>' por 'LoginDto'
+  @HttpCode(HttpStatus.OK) // Força o status 200 OK em vez de 201
   async login(@Body() loginDto: LoginDto) {
     const user = await this.authService.validateUser(loginDto.email, loginDto.password);
 
