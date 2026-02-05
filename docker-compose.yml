@@ -4,13 +4,13 @@ services:
     image: postgres:15
     container_name: healcoin_db
     ports:
-      - "${POSTGRES_PORT}:${POSTGRES_PORT}" # Port Binding: Host -> Container
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - postgres_data:/var/lib/postgresql/data # Persistence: Named volume for data retention
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - healcoin-network
     restart: always
@@ -22,23 +22,29 @@ services:
       dockerfile: Dockerfile
     container_name: healcoin_api
     ports:
-      - "${PORT}:${PORT}" # Port Binding: Host -> Container
+      - "${PORT}:${PORT}"
     environment:
-      # Database connection injection (Overrides app.module.ts defaults)
+      # Database Configuration
       DB_HOST: postgres
       DB_PORT: ${POSTGRES_PORT}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       DB_NAME: ${POSTGRES_DB}
       PORT: ${PORT}
+
+      # Security and Secrets
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+
     depends_on:
-      - postgres # Startup Order: Waits for DB service initialization
+      - postgres
     networks:
       - healcoin-network
 
 volumes:
-  postgres_data: # Definition of persistent storage volume
+  postgres_data:
 
 networks:
   healcoin-network:
-    driver: bridge # Default bridge network driver
+    driver: bridge

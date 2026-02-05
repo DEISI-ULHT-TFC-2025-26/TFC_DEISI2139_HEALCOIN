@@ -5,12 +5,13 @@ import { Wallet } from './entities/wallet.entity';
 import { WalletOwnerType } from './wallet-owner.enum';
 import { ethers } from 'ethers';
 import { BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 describe('WalletsService', () => {
     let service: WalletsService;
     let repository: any;
 
-    // 1. Define the Mock Repository
+    // 1. Mock Repository
     const mockWalletRepository = {
         save: jest.fn().mockImplementation((wallet) => {
             return Promise.resolve({
@@ -22,6 +23,14 @@ describe('WalletsService', () => {
         }),
     };
 
+    // 2. Mock ConfigService (REQUIRED for encryption key)
+    const mockConfigService = {
+        get: jest.fn((key: string) => {
+            if (key === 'ENCRYPTION_KEY') return 'test_secret_key_must_be_long_enough';
+            return null;
+        }),
+    };
+
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -29,6 +38,11 @@ describe('WalletsService', () => {
                 {
                     provide: getRepositoryToken(Wallet),
                     useValue: mockWalletRepository,
+                },
+                // Inject the mocked ConfigService
+                {
+                    provide: ConfigService,
+                    useValue: mockConfigService,
                 },
             ],
         }).compile();
@@ -46,7 +60,7 @@ describe('WalletsService', () => {
     });
 
     // --- TEST CASE: SUCCESSFUL CREATION ---
-    it('should generate and save a wallet when valid type is provided', async () => {
+    it('should generate, encrypt and save a wallet when valid type is provided', async () => {
         const mockEthersWallet = {
             address: '0x1234567890abcdef',
             privateKey: '0xprivatekeyabcdef',
@@ -60,13 +74,24 @@ describe('WalletsService', () => {
 
         expect(ethersSpy).toHaveBeenCalled();
 
+        // Verify save is called with encrypted data, not plain text
         expect(repository.save).toHaveBeenCalledWith(
             expect.objectContaining({
                 address: mockEthersWallet.address,
-                encryptedPrivateKey: mockEthersWallet.privateKey,
                 ownerType: WalletOwnerType.DONOR,
                 status: 'ACTIVE',
+                // Expect a string (the encrypted result), but NOT the original private key
+                encryptedPrivateKey: expect.any(String),
+                // Expect an Initialization Vector (IV)
+                iv: expect.any(String),
             }),
+        );
+
+        // Ensure strictly that plain private key is NOT saved
+        expect(repository.save).not.toHaveBeenCalledWith(
+            expect.objectContaining({
+                encryptedPrivateKey: mockEthersWallet.privateKey,
+            })
         );
 
         expect(result.address).toEqual(mockEthersWallet.address);

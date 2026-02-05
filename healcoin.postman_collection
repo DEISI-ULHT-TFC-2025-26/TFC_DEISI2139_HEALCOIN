@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "d2515d3f-4935-4ae0-b5fe-5b4ee3c643e7",
-    "name": "Postman Collection",
+    "name": "healcoin-tfc",
     "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "52040349",
@@ -18,7 +18,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"firstName\": \"Bernardo\",\r\n    \"lastName\": \"TFC\",\r\n    \"email\": \"bernardo@teste.com\",\r\n    \"password\": \"minhasenhasecreta\",\r\n    \"address\": \"Rua do ISEP\",\r\n    \"country\": \"Portugal\",\r\n    \"fiscalId\": \"123456789\"\r\n}",
+          "raw": "{\r\n    \"firstName\": \"Bernardo\",\r\n    \"lastName\": \"TFC\",\r\n    \"email\": \"bernardo@testea.com\",\r\n    \"password\": \"minhasenhasecreta\",\r\n    \"address\": \"Rua do ISEP\",\r\n    \"country\": \"Portugal\",\r\n    \"fiscalId\": \"123456779\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -26,12 +26,37 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/donors",
-          "protocol": "http",
+          "raw": "{{baseURL}}/donors",
           "host": [
-            "localhost"
+            "{{baseURL}}"
           ],
-          "port": "3000",
+          "path": [
+            "donors"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Donors",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/donors",
+          "host": [
+            "{{baseURL}}"
+          ],
           "path": [
             "donors"
           ]
@@ -57,12 +82,10 @@
           }
         },
         "url": {
-          "raw": "http://localhost:3000/auth/login",
-          "protocol": "http",
+          "raw": "{{baseURL}}/auth/login",
           "host": [
-            "localhost"
+            "{{baseURL}}"
           ],
-          "port": "3000",
           "path": [
             "auth",
             "login"
@@ -70,6 +93,13 @@
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": "",
+      "type": "default"
     }
   ]
 }
