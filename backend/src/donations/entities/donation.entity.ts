@@ -7,7 +7,7 @@ import {
     JoinColumn
 } from 'typeorm';
 import { Donor } from '../../donors/entities/donor.entity';
-//import { Campaign } from '../../campaigns/entities/campaign.entity';
+import { Campaign } from '../../campaigns/entities/campaign.entity';
 
 @Entity('donations')
 export class Donation {
@@ -54,10 +54,9 @@ export class Donation {
     @JoinColumn({ name: 'donor_id' })
     donor!: Donor;
 
-    /**
+
     // Where did the money go? (To the Campaign/Contract)
     @ManyToOne(() => Campaign, (campaign) => campaign.donations, { nullable: false })
     @JoinColumn({ name: 'campaign_id' })
     campaign!: Campaign;
-        **/
 }

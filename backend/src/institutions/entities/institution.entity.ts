@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { Contact } from '../../contacts/entities/contact.entity';
 import { Wallet } from '../../wallets/entities/wallet.entity';
+import { Campaign } from '../../campaigns/entities/campaign.entity';
 
 @Entity('institutions')
 export class Institution {
@@ -62,4 +63,7 @@ export class Institution {
 
     @OneToOne(() => Wallet, (wallet) => wallet.institution)
     wallet: Wallet;
+
+    @OneToMany(() => Campaign, (campaign) => campaign.institution)
+    campaigns: Campaign[];
 }
