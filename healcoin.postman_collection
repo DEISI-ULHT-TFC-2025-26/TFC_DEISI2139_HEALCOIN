@@ -9,6 +9,87 @@
   },
   "item": [
     {
+      "name": "List Donors",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/donors",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "donors"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Admins",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/donors",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "donors"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Institutions",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/donors",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "donors"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Create Donor",
       "request": {
         "auth": {
@@ -38,34 +119,37 @@
       "response": []
     },
     {
-      "name": "List Donors",
+      "name": "Auth Login (Donor)",
       "request": {
         "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         },
-        "method": "GET",
+        "method": "POST",
         "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"bernardo@teste.com\",\r\n  \"password\": \"minhasenhasecreta\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": "{{baseURL}}/donors",
+          "raw": "{{baseURL}}/auth/login",
           "host": [
             "{{baseURL}}"
           ],
           "path": [
-            "donors"
+            "auth",
+            "login"
           ]
         }
       },
       "response": []
     },
     {
-      "name": "Auth Login",
+      "name": "Auth Login (Admin)",
       "request": {
         "auth": {
           "type": "noauth"
