@@ -1,19 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-//import { InstitutionsService } from './institutions.service';
-//import { InstitutionsController } from './institutions.controller';
+import { InstitutionsService } from './institutions.service';
+import { InstitutionsController } from './institutions.controller';
 import { Institution } from './entities/institution.entity';
+import { Contact } from '../contacts/entities/contact.entity';
 
 @Module({
-    // Register the Institution entity with TypeORM to enable Repository injection
-    imports: [TypeOrmModule.forFeature([Institution])],
-
-    //controllers: [InstitutionsController],
-
-    //providers: [InstitutionsService],
-
-    // Export the Service so other modules (like CampaignsModule) can verify
-    // institution existence or fetch institution data.
-    //exports: [InstitutionsService],
+    imports: [
+        // Register Institution and Contact entities to resolve relationships
+        TypeOrmModule.forFeature([Institution, Contact]),
+    ],
+    controllers: [InstitutionsController],
+    providers: [InstitutionsService],
+    exports: [InstitutionsService],
 })
 export class InstitutionsModule {}

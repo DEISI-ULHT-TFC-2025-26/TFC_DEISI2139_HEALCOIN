@@ -4,16 +4,21 @@ import { DonorsService } from './donors.service';
 import { DonorsController } from './donors.controller';
 import { Donor } from './entities/donor.entity';
 import { WalletsModule } from '../wallets/wallets.module';
+import { AdminsModule } from '../admins/admins.module';
 
 @Module({
     imports: [
-        // Register the Donor entity with TypeORM for this module
+        // Register the Donor entity with TypeORM
         TypeOrmModule.forFeature([Donor]),
-        // Import WalletsModule to make WalletsService available via Dependency Injection
+
+        // Import WalletsModule to make WalletsService available
         WalletsModule,
+
+        // Import AdminsModule so DonorsService can use AdminsService (for email checks)
+        AdminsModule,
     ],
     controllers: [DonorsController],
     providers: [DonorsService],
-    exports: [DonorsService], // Export service to be used by AuthModule later
+    exports: [DonorsService],
 })
 export class DonorsModule {}
