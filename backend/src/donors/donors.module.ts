@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DonorsService } from './donors.service';
 import { DonorsController } from './donors.controller';
 import { Donor } from './entities/donor.entity';
-import { WalletsModule } from '../wallets/wallets.module'; // <--- Import WalletsModule
+import { WalletsModule } from '../wallets/wallets.module';
 
 @Module({
     imports: [
