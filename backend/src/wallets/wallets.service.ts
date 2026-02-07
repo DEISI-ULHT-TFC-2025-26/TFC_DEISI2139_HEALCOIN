@@ -45,6 +45,13 @@ export class WalletsService {
         }
     }
 
+    async removeWallet(id: string): Promise<void> {
+        const wallet = await this.walletRepository.findOneBy({ id });
+        if (wallet) {
+            await this.walletRepository.remove(wallet);
+        }
+    }
+
     /**
      * Encrypts a string using AES-256-CBC algorithm.
      * Returns the encrypted hex string and the IV used.

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -15,6 +15,16 @@ export class InstitutionsService {
 
   async create(createInstitutionDto: CreateInstitutionDto): Promise<Institution> {
     const { password, ...rest } = createInstitutionDto;
+    const { email, fiscalId } = createInstitutionDto;
+
+    const existingInstitution = await this.institutionRepository.findOne({
+      where: [{ email }, { fiscalId }],
+    });
+
+    if (existingInstitution) {
+      throw new ConflictException('Email or Fiscal ID already exists');
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const institution = this.institutionRepository.create({

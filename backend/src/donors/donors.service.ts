@@ -12,6 +12,7 @@ import { CreateDonorDto } from './dto/create-donor.dto';
 import { WalletsService } from '../wallets/wallets.service';
 import { WalletOwnerType } from '../wallets/wallet-owner.enum';
 import { AdminsService } from '../admins/admins.service';
+import { Wallet } from '../wallets/entities/wallet.entity';
 
 @Injectable()
 export class DonorsService {
@@ -48,21 +49,26 @@ export class DonorsService {
         const hashedPassword = await bcrypt.hash(password, salt);
 
         // 3. Wallet is MANDATORY for Donors
-        const newWallet = await this.walletsService.createWallet(WalletOwnerType.DONOR);
-
-        const donor = this.donorRepository.create({
-            ...rest,
-            email,
-            fiscalId,
-            password: hashedPassword,
-            wallet: newWallet,
-        });
+        let newWallet: Wallet | null = null;
 
         try {
+            newWallet = await this.walletsService.createWallet(WalletOwnerType.DONOR);
+
+            const donor = this.donorRepository.create({
+                ...rest,
+                email,
+                fiscalId,
+                password: hashedPassword,
+                wallet: newWallet,
+            });
+
             const savedDonor = await this.donorRepository.save(donor);
             delete (savedDonor as any).password;
             return savedDonor;
         } catch (error) {
+            if (newWallet) {
+                await this.walletsService.removeWallet(newWallet.id);
+            }
             throw new InternalServerErrorException('Error creating donor account');
         }
     }
