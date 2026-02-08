@@ -35,11 +35,12 @@ describe("Ecossistema HEALCOIN", function () {
     expect(await healToken.balanceOf(doador.address)).to.equal(ethers.parseEther("100"));
 
     // C. Doar (Doador envia para o projeto)
-    await healToken.connect(doador).transfer(projectAddress, ethers.parseEther("100"));
+    const projectContract = await ethers.getContractAt("HealProject", projectAddress);
+    await healToken.connect(doador).approve(projectAddress, ethers.parseEther("100"));
+    await projectContract.connect(doador).donate(await healToken.getAddress(), ethers.parseEther("100"));
     expect(await healToken.balanceOf(projectAddress)).to.equal(ethers.parseEther("100"));
 
     // D. Levantar (Admin retira para queimar)
-    const projectContract = await ethers.getContractAt("HealProject", projectAddress);
     await projectContract.withdrawToken(await healToken.getAddress(), ethers.parseEther("100"));
 
     // Verificar se voltou ao Admin
