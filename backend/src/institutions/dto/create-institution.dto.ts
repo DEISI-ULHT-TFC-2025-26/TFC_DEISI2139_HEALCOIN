@@ -43,4 +43,12 @@ export class CreateInstitutionDto {
   @IsOptional()
   @IsString()
   zipCode?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  walletAddress?: string;
 }

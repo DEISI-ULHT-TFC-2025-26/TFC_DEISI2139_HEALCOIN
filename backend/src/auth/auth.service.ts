@@ -1,8 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { DonorsService } from '../donors/donors.service';
 import { AdminsService } from '../admins/admins.service';
+import { Role } from './roles.enum';
 
 @Injectable()
 export class AuthService {
@@ -13,29 +14,32 @@ export class AuthService {
   ) {}
 
   async validateUser(email: string, pass: string): Promise<any> {
-    // 1. Try to find the user in the Donors table
+    // 1. Try to find in Donors
     let user: any = await this.donorsService.findByEmail(email);
+    // Set role to DONOR (matching enum's value) if found in donors
+    let role = Role.DONOR;
 
-    // 2. If not found, try to find in the Admins table
+    // 2. If not found, try Admins and set role to ADMIN if found
     if (!user) {
       user = await this.adminsService.findByEmail(email);
+      if (user) role = Role.ADMIN;
     }
 
-    // 3. If user found (in either table) and password matches
+    // 3. Validate password
     if (user && (await bcrypt.compare(pass, user.password))) {
       const { password, ...result } = user;
-      return result;
+      // Explicitly attach the role
+      return { ...result, role };
     }
 
     return null;
   }
 
   async login(user: any) {
-    // The payload structure is identical for both Roles
     const payload = {
-        email: user.email,
-        sub: user.id,
-        role: user.role // This is crucial for the RolesGuard
+      email: user.email,
+      sub: user.id,
+      role: user.role
     };
 
     return {
