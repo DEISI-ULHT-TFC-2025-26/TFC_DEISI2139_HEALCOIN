@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -13,7 +17,9 @@ export class InstitutionsService {
     private readonly institutionRepository: Repository<Institution>,
   ) {}
 
-  async create(createInstitutionDto: CreateInstitutionDto): Promise<Institution> {
+  async create(
+    createInstitutionDto: CreateInstitutionDto,
+  ): Promise<Institution> {
     const { password, ...rest } = createInstitutionDto;
     const { email, fiscalId } = createInstitutionDto;
 
@@ -34,7 +40,9 @@ export class InstitutionsService {
 
     // Critical Fix: TypeScript prevents direct conversion from Array to Object.
     // We cast to 'unknown' first to clear the type, then to 'Institution'.
-    return (await this.institutionRepository.save(institution)) as unknown as Institution;
+    return (await this.institutionRepository.save(
+      institution,
+    )) as unknown as Institution;
   }
 
   async findAll(): Promise<Institution[]> {
@@ -53,12 +61,17 @@ export class InstitutionsService {
     return institution;
   }
 
-  async update(id: string, updateInstitutionDto: UpdateInstitutionDto): Promise<Institution> {
+  async update(
+    id: string,
+    updateInstitutionDto: UpdateInstitutionDto,
+  ): Promise<Institution> {
     const institution = await this.findOne(id); // Ensures the entity exists
     this.institutionRepository.merge(institution, updateInstitutionDto);
 
     // Same critical fix for type mismatch
-    return (await this.institutionRepository.save(institution)) as unknown as Institution;
+    return (await this.institutionRepository.save(
+      institution,
+    )) as unknown as Institution;
   }
 
   async remove(id: string): Promise<void> {

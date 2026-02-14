@@ -11,6 +11,7 @@ import { CampaignsModule } from './campaigns/campaigns.module';
 import { DonationsModule } from './donations/donations.module';
 import { SeedingService } from './database/seeding.service';
 import { AdminsModule } from './admins/admins.module';
+import { FiscalModule } from './fiscal/fiscal.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { AdminsModule } from './admins/admins.module';
     CampaignsModule,
     DonationsModule,
     AdminsModule,
+    FiscalModule,
   ],
   controllers: [AppController],
   providers: [

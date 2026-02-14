@@ -1,15 +1,16 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-//import { CampaignsService } from './campaigns.service';
-//import { CampaignsController } from './campaigns.controller';
+import { CampaignsService } from './campaigns.service';
+import { CampaignsController } from './campaigns.controller';
 import { Campaign } from './entities/campaign.entity';
+import { Institution } from '../institutions/entities/institution.entity';
 
 @Module({
-    // Register the Campaign entity with TypeORM to enable Repository injection
-    imports: [TypeOrmModule.forFeature([Campaign])],
-    //controllers: [CampaignsController],
-    //providers: [CampaignsService],
-    // Export Service if other modules need to find campaigns (e.g., DonationsModule)
-    //exports: [CampaignsService],
+  // Import both Campaign and Institution entities to allow repository injection
+  imports: [TypeOrmModule.forFeature([Campaign, Institution])],
+  controllers: [CampaignsController],
+  providers: [CampaignsService],
+  // Export service in case DonationsModule needs to validate campaigns later
+  exports: [CampaignsService],
 })
 export class CampaignsModule {}
