@@ -1,11 +1,11 @@
 import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    CreateDateColumn,
-    VersionColumn,
-    OneToMany,
-    OneToOne
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  VersionColumn,
+  OneToMany,
+  OneToOne
 } from 'typeorm';
 import { Contact } from '../../contacts/entities/contact.entity';
 import { Wallet } from '../../wallets/entities/wallet.entity';
@@ -13,57 +13,63 @@ import { Campaign } from '../../campaigns/entities/campaign.entity';
 
 @Entity('institutions')
 export class Institution {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column({ unique: true })
-    email: string;
+  @Column({ unique: true })
+  email: string;
 
-    @Column({ select: false })
-    password: string;
+  @Column({ select: false })
+  password: string;
 
-    @Column()
-    name: string;
+  @Column()
+  name: string;
 
-    @Column({ name: 'fiscal_id', unique: true })
-    fiscalId: string;
+  @Column({ nullable: true })
+  description: string;
 
-    @Column({ nullable: true })
-    phone: string;
+  @Column({ name: 'wallet_address', nullable: true })
+  walletAddress: string;
 
-    @Column({ nullable: true })
-    mobile: string;
+  @Column({ name: 'fiscal_id', unique: true })
+  fiscalId: string;
 
-    @Column()
-    country: string;
+  @Column({ nullable: true })
+  phone: string;
 
-    @Column()
-    address: string;
+  @Column({ nullable: true })
+  mobile: string;
 
-    @Column({ nullable: true })
-    district: string;
+  @Column()
+  country: string;
 
-    @Column({ nullable: true })
-    county: string;
+  @Column()
+  address: string;
 
-    @Column({ name: 'zip_code', nullable: true })
-    zipCode: string;
+  @Column({ nullable: true })
+  district: string;
 
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
+  @Column({ nullable: true })
+  county: string;
 
-    @Column({ name: 'deactivation_date', type: 'timestamp', nullable: true })
-    deactivationDate: Date;
+  @Column({ name: 'zip_code', nullable: true })
+  zipCode: string;
 
-    @VersionColumn()
-    version: number;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
 
-    @OneToMany(() => Contact, (contact) => contact.institution)
-    contacts: Contact[];
+  @Column({ name: 'deactivation_date', type: 'timestamp', nullable: true })
+  deactivationDate: Date;
 
-    @OneToOne(() => Wallet, (wallet) => wallet.institution)
-    wallet: Wallet;
+  @VersionColumn()
+  version: number;
 
-    @OneToMany(() => Campaign, (campaign) => campaign.institution)
-    campaigns: Campaign[];
+  @OneToMany(() => Contact, (contact) => contact.institution)
+  contacts: Contact[];
+
+  @OneToOne(() => Wallet, (wallet) => wallet.institution)
+  wallet: Wallet;
+
+  @OneToMany(() => Campaign, (campaign) => campaign.institution)
+  campaigns: Campaign[];
 }

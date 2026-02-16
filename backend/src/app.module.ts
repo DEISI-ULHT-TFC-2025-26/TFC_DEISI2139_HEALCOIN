@@ -12,6 +12,7 @@ import { DonationsModule } from './donations/donations.module';
 import { SeedingService } from './database/seeding.service';
 import { AdminsModule } from './admins/admins.module';
 import { FiscalModule } from './fiscal/fiscal.module';
+import { BlockchainModule } from './blockchain/blockchain.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { FiscalModule } from './fiscal/fiscal.module';
     DonationsModule,
     AdminsModule,
     FiscalModule,
+    BlockchainModule,
   ],
   controllers: [AppController],
   providers: [
