@@ -16,7 +16,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGhlYWxjb2luLmNvbSIsInN1YiI6ImY0ZDZhZWQ1LWYyYTgtNGExMy1iM2Q1LTAwYzBlMDM2MmQzNyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3MTI3MzA2MCwiZXhwIjoxNzcxMzU5NDYwfQ.AYT9iseDPt13EYTVy1dhWIKsWbMycu1n2oO-tp_I92Q",
               "type": "string"
             }
           ]
@@ -43,7 +43,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGhlYWxjb2luLmNvbSIsInN1YiI6ImY0ZDZhZWQ1LWYyYTgtNGExMy1iM2Q1LTAwYzBlMDM2MmQzNyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3MTI3MzA2MCwiZXhwIjoxNzcxMzU5NDYwfQ.AYT9iseDPt13EYTVy1dhWIKsWbMycu1n2oO-tp_I92Q",
               "type": "string"
             }
           ]
@@ -51,12 +51,12 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseURL}}/donors",
+          "raw": "{{baseURL}}/admins",
           "host": [
             "{{baseURL}}"
           ],
           "path": [
-            "donors"
+            "admins"
           ]
         }
       },
@@ -70,7 +70,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJlcm5hcmRvQHRlc3RlLmNvbSIsInN1YiI6IjdlNzQ0NzcxLTczOTctNGY3MC05MmVlLTE4MTNkYmRmZjA1MCIsInJvbGUiOiJkb25vciIsImlhdCI6MTc3MDMyOTk1MSwiZXhwIjoxNzcwNDE2MzUxfQ.ITi2gfEYWeCf_ti9Vmu1W2TXMbQH93j4rFyq5ikbjLU",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGhlYWxjb2luLmNvbSIsInN1YiI6ImY0ZDZhZWQ1LWYyYTgtNGExMy1iM2Q1LTAwYzBlMDM2MmQzNyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3MTI3MTE2NiwiZXhwIjoxNzcxMzU3NTY2fQ.hNajIkT1Bqwg7NIfUn0Z77z-mmYlTqY0Lf0LTPC0F4k",
               "type": "string"
             }
           ]
@@ -78,12 +78,12 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseURL}}/donors",
+          "raw": "{{baseURL}}/institutions",
           "host": [
             "{{baseURL}}"
           ],
           "path": [
-            "donors"
+            "institutions"
           ]
         }
       },
@@ -119,6 +119,78 @@
       "response": []
     },
     {
+      "name": "Create Institution",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGhlYWxjb2luLmNvbSIsInN1YiI6ImY0ZDZhZWQ1LWYyYTgtNGExMy1iM2Q1LTAwYzBlMDM2MmQzNyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3MTI3MTE2NiwiZXhwIjoxNzcxMzU3NTY2fQ.hNajIkT1Bqwg7NIfUn0Z77z-mmYlTqY0Lf0LTPC0F4k",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"HealCoin Foundation\",\r\n  \"email\": \"foundation@healcoin.com\",\r\n  \"password\": \"passwordSegura123\",\r\n  \"fiscalId\": \"500100200\",\r\n  \"country\": \"Portugal\",\r\n  \"address\": \"Avenida da Liberdade, 100\",\r\n  \"description\": \"Instituição de teste\",\r\n  \"walletAddress\": \"0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/institutions",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "institutions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Campaign",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGhlYWxjb2luLmNvbSIsInN1YiI6ImY0ZDZhZWQ1LWYyYTgtNGExMy1iM2Q1LTAwYzBlMDM2MmQzNyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3MTI3MzA2MCwiZXhwIjoxNzcxMzU5NDYwfQ.AYT9iseDPt13EYTVy1dhWIKsWbMycu1n2oO-tp_I92Q",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Nova Esperança 2026\",\r\n  \"description\": \"Angariação para tratamento inovador\",\r\n  \"targetAmount\": 100,\r\n  \"institutionId\": \"98d636a0-7135-46e2-802d-ace62f107231\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/campaigns",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "campaigns"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Auth Login (Donor)",
       "request": {
         "auth": {
@@ -128,7 +200,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"email\": \"bernardo@teste.com\",\r\n  \"password\": \"minhasenhasecreta\"\r\n}",
+          "raw": "{\r\n  \"email\": \"bernardo@testea.com\",\r\n  \"password\": \"minhasenhasecreta\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -158,7 +230,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"email\": \"bernardo@teste.com\",\r\n  \"password\": \"minhasenhasecreta\"\r\n}",
+          "raw": "{\r\n  \"email\": \"admin@healcoin.com\",\r\n  \"password\": \"admin123\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
