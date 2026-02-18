@@ -1,5 +1,9 @@
 import { IsEmail, IsNotEmpty, MinLength, IsString } from 'class-validator';
 
+/**
+ * Data Transfer Object for creating a new Donor account
+ * Also triggers automatic custodial wallet creation
+ */
 export class CreateDonorDto {
   @IsNotEmpty()
   @IsString()
@@ -26,5 +30,5 @@ export class CreateDonorDto {
 
   @IsString()
   @IsNotEmpty()
-  fiscalId: string;
+  fiscalId: string; // Portuguese NIF (Tax Identification Number)
 }

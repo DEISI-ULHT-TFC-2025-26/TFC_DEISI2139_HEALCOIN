@@ -6,6 +6,10 @@ import {
   IsUUID,
 } from 'class-validator';
 
+/**
+ * Data Transfer Object for creating a new Campaign
+ * Triggers blockchain smart contract deployment via HealFactory
+ */
 export class CreateCampaignDto {
   @IsNotEmpty()
   @IsString()
@@ -15,13 +19,11 @@ export class CreateCampaignDto {
   @IsString()
   description?: string;
 
-  // The fundraising goal (e.g., 50000 EUR)
   @IsNotEmpty()
   @IsNumber()
-  targetAmount: number;
+  targetAmount: number; // Fundraising goal in EUR or tokens
 
-  // We need to link the campaign to an existing Institution
   @IsNotEmpty()
   @IsUUID()
-  institutionId: string;
+  institutionId: string; // UUID of the beneficiary Institution
 }

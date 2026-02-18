@@ -7,14 +7,22 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class CampaignsController {
   constructor(private readonly campaignsService: CampaignsService) {}
 
-  // Protected route: Only authenticated users (Admin or Donors for testing) can create
+  /**
+   * Creates a new campaign and deploys its smart contract on blockchain
+   * @requires JWT authentication
+   * @returns Created campaign with blockchain contract address
+   */
   @UseGuards(JwtAuthGuard)
   @Post()
   create(@Body() createCampaignDto: CreateCampaignDto) {
     return this.campaignsService.create(createCampaignDto);
   }
 
-  // Public or Protected: Lists campaigns to get IDs for testing
+  /**
+   * Retrieves all campaigns
+   * @requires JWT authentication
+   * @returns Array of campaigns with institution relations
+   */
   @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {

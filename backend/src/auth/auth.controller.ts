@@ -14,7 +14,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('login')
-  @HttpCode(HttpStatus.OK) // Força o status 200 OK em vez de 201
+  @HttpCode(HttpStatus.OK) // Return 200 OK instead of default 201 Created
   async login(@Body() loginDto: LoginDto) {
     const user = await this.authService.validateUser(loginDto.email, loginDto.password);
 

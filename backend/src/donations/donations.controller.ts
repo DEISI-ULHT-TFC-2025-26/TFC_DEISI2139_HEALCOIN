@@ -7,7 +7,12 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class DonationsController {
   constructor(private readonly donationsService: DonationsService) {}
 
-  // Protected route: Requires valid JWT
+  /**
+   * Creates a donation record (TESTING ONLY - uses mock blockchain data)
+   * In production, this would be triggered by blockchain event listeners
+   * @requires JWT authentication
+   * @returns Created donation with mock transaction hash
+   */
   @UseGuards(JwtAuthGuard)
   @Post()
   create(@Body() createDonationDto: CreateDonationDto) {

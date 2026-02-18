@@ -2,7 +2,7 @@ import { HardhatUserConfig } from "hardhat/config";
 import "@nomicfoundation/hardhat-toolbox";
 
 const config: HardhatUserConfig = {
-  solidity: "0.8.20", // Compatível com OpenZeppelin v5
+  solidity: "0.8.20", // Compatible with OpenZeppelin v5
   networks: {
     hardhat: {
       chainId: 31337,

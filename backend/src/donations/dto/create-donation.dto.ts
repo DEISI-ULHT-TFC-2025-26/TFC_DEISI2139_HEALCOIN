@@ -1,18 +1,19 @@
 import { IsNotEmpty, IsNumber, IsString, IsUUID } from 'class-validator';
 
+/**
+ * Data Transfer Object for creating a donation record (TESTING ONLY)
+ * In production, donations would be detected via blockchain event listeners
+ */
 export class CreateDonationDto {
-  // We use NIF to easily link to our existing test donor
   @IsNotEmpty()
   @IsString()
-  donorNif: string;
+  donorNif: string; // Portuguese NIF to identify the donor
 
-  // The amount in Fiat (e.g., 50.00 EUR)
   @IsNotEmpty()
   @IsNumber()
-  amountFiat: number;
+  amountFiat: number; // Donation amount in EUR
 
-  // The UUID of the Campaign receiving the donation
   @IsNotEmpty()
   @IsUUID()
-  campaignId: string;
+  campaignId: string; // UUID of the target Campaign
 }

@@ -53,6 +53,44 @@ export class WalletsService {
     }
 
     /**
+     * Retrieves a Wallet entity by its blockchain address.
+     * Useful for transaction signing operations.
+     */
+    async findByAddress(address: string): Promise<Wallet | null> {
+        return this.walletRepository.findOne({ where: { address } });
+    }
+
+    /**
+     * Decrypts an encrypted private key and returns a ready-to-use ethers.Wallet instance.
+     * SECURITY: Only call this method when you absolutely need to sign a transaction.
+     * Never expose the decrypted private key to the client or logs.
+     *
+     * @param walletId - The UUID of the wallet to decrypt
+     * @param provider - Optional ethers provider to connect the wallet to
+     * @returns An ethers.Wallet instance ready to sign transactions
+     */
+    async getDecryptedWallet(walletId: string, provider?: ethers.Provider): Promise<ethers.Wallet> {
+        const wallet = await this.walletRepository.findOneBy({ id: walletId });
+
+        if (!wallet) {
+            throw new InternalServerErrorException('Wallet not found');
+        }
+
+        if (wallet.status !== 'ACTIVE') {
+            throw new BadRequestException('Wallet is not active');
+        }
+
+        // Decrypt the private key
+        const privateKey = this.decryptData(wallet.encryptedPrivateKey, wallet.iv);
+
+        // Create ethers.Wallet instance
+        const ethersWallet = new ethers.Wallet(privateKey);
+
+        // Optionally connect to a provider for sending transactions
+        return provider ? ethersWallet.connect(provider) : ethersWallet;
+    }
+
+    /**
      * Encrypts a string using AES-256-CBC algorithm.
      * Returns the encrypted hex string and the IV used.
      */
@@ -79,5 +117,35 @@ export class WalletsService {
             encrypted,
             iv: iv.toString('hex'),
         };
+    }
+
+    /**
+     * Decrypts an AES-256-CBC encrypted string using the stored IV.
+     * Returns the original plaintext.
+     *
+     * @param encrypted - The hex-encoded encrypted string
+     * @param ivHex - The hex-encoded Initialization Vector
+     * @returns The decrypted plaintext
+     */
+    private decryptData(encrypted: string, ivHex: string): string {
+        const secret = this.configService.get<string>('ENCRYPTION_KEY');
+        if (!secret) {
+            throw new InternalServerErrorException('Server misconfiguration: Missing ENCRYPTION_KEY');
+        }
+
+        // Create the same 32-byte key (must match encryption)
+        const key = crypto.scryptSync(secret, 'salt', 32);
+
+        // Convert IV from hex to Buffer
+        const iv = Buffer.from(ivHex, 'hex');
+
+        // Create decipher instance
+        const decipher = crypto.createDecipheriv('aes-256-cbc', key, iv);
+
+        // Decrypt the text
+        let decrypted = decipher.update(encrypted, 'hex', 'utf8');
+        decrypted += decipher.final('utf8');
+
+        return decrypted;
     }
 }
