@@ -89,4 +89,17 @@ export class DonorsService {
       select: ['id', 'email', 'password', 'firstName', 'lastName', 'role'],
     });
   }
+
+  async getWalletByDonorId(donorId: string): Promise<Wallet> {
+    const donor = await this.donorRepository.findOne({
+      where: { id: donorId },
+      relations: ['wallet'],
+    });
+
+    if (!donor || !donor.wallet) {
+      throw new NotFoundException('Wallet not found for this donor.');
+    }
+
+    return donor.wallet;
+  }
 }

@@ -5,20 +5,22 @@ import { DonorsController } from './donors.controller';
 import { Donor } from './entities/donor.entity';
 import { WalletsModule } from '../wallets/wallets.module';
 import { AdminsModule } from '../admins/admins.module';
+import { BlockchainScannerModule } from '../blockchain-scanner/blockchain-scanner.module';
 
 @Module({
-    imports: [
-        // Register the Donor entity with TypeORM
-        TypeOrmModule.forFeature([Donor]),
+  imports: [
+    // Register the Donor entity with TypeORM
+    TypeOrmModule.forFeature([Donor]),
 
-        // Import WalletsModule to make WalletsService available
-        WalletsModule,
+    // Import WalletsModule to make WalletsService available
+    WalletsModule,
 
-        // Import AdminsModule so DonorsService can use AdminsService (for email checks)
-        AdminsModule,
-    ],
-    controllers: [DonorsController],
-    providers: [DonorsService],
-    exports: [DonorsService],
+    // Import AdminsModule so DonorsService can use AdminsService (for email checks)
+    AdminsModule,
+    BlockchainScannerModule,
+  ],
+  controllers: [DonorsController],
+  providers: [DonorsService],
+  exports: [DonorsService],
 })
 export class DonorsModule {}
