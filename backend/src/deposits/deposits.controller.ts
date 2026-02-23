@@ -1,0 +1,84 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
+import { DepositsService } from './deposits.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '../auth/roles.enum';
+
+@Controller('deposits')
+export class DepositsController {
+  constructor(private readonly depositsService: DepositsService) {}
+
+  // ==========================================
+  // DONOR ROUTES
+  // ==========================================
+
+  /**
+   * US 2: Simulate Fiat Top-up to Crypto Wallet
+   * Accessible by authenticated users (Donors).
+   */
+  @UseGuards(JwtAuthGuard)
+  @Post('request')
+  async requestTopUp(@Request() req, @Body('fiatAmount') fiatAmount: number) {
+    // Extract the User ID from the JWT payload safely
+    const donorId = req.user?.id || req.user?.sub || req.user?.userId;
+
+    // Fail-safe: If the ID is completely missing from the token
+    if (!donorId) {
+      console.log('JWT Payload content:', req.user);
+      throw new BadRequestException(
+        'Could not extract Donor ID from access token.',
+      );
+    }
+
+    // Call the Service to interact with the DB
+    const deposit = await this.depositsService.requestTopUp(
+      donorId,
+      fiatAmount,
+    );
+
+    return {
+      message: 'Top-up request submitted! Waiting for Admin approval.',
+      deposit,
+    };
+  }
+
+  // ==========================================
+  // ADMIN ROUTES
+  // ==========================================
+
+  /**
+   * List all pending deposits that require Admin review.
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Get('pending')
+  async getPendingTopUps() {
+    return this.depositsService.findAllPending();
+  }
+
+  /**
+   * Admin approves a specific deposit, triggering the Blockchain minting.
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post(':id/approve')
+  async approveTopUp(@Param('id') id: string) {
+    const deposit = await this.depositsService.approveTopUp(id);
+
+    return {
+      message:
+        'Deposit approved! HealCoins successfully minted on the blockchain.',
+      deposit,
+    };
+  }
+}

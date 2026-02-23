@@ -13,6 +13,8 @@ import { SeedingService } from './database/seeding.service';
 import { AdminsModule } from './admins/admins.module';
 import { FiscalModule } from './fiscal/fiscal.module';
 import { BlockchainModule } from './blockchain/blockchain.module';
+import { BlockchainWriterModule } from './blockchain-writer/blockchain-writer.module';
+import { DepositsModule } from './deposits/deposits.module';
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { BlockchainModule } from './blockchain/blockchain.module';
     AdminsModule,
     FiscalModule,
     BlockchainModule,
+    BlockchainWriterModule,
+    DepositsModule,
   ],
   controllers: [AppController],
   providers: [

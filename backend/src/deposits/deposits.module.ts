@@ -1,0 +1,18 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { DepositsService } from './deposits.service';
+import { DepositsController } from './deposits.controller';
+import { Deposit } from './entities/deposit.entity';
+import { DonorsModule } from '../donors/donors.module';
+import { BlockchainWriterModule } from '../blockchain-writer/blockchain-writer.module';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([Deposit]),
+    DonorsModule,
+    BlockchainWriterModule,
+  ],
+  controllers: [DepositsController],
+  providers: [DepositsService],
+})
+export class DepositsModule {}

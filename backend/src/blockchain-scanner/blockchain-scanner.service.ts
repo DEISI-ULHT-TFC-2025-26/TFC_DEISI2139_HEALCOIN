@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ethers } from 'ethers';
-import * as HealTokenABI from './abis/heal-token.abi.json';
+import * as HealTokenABI from '../shared/abis/heal-token.abi.json';
 
 @Injectable()
 export class BlockchainScannerService implements OnModuleInit {
