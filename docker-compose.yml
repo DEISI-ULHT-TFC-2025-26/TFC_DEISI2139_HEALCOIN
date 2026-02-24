@@ -1,43 +1,71 @@
+version: '3.8'
+
 services:
-  # Database Service
+  # ==========================================
+  # DATABASE SERVICE (PostgreSQL)
+  # ==========================================
   postgres:
     image: postgres:15
     container_name: healcoin_db
+    # Maps the external port to the internal port using the .env file variables
     ports:
       - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+    # Automatically loads all environment variables from the .env file
     env_file:
       - .env
+    # Persists database data even if the container is destroyed
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - healcoin-network
+    # Ensures the database restarts automatically if it crashes
     restart: always
 
-  # Backend API Service
+  # ==========================================
+  # BACKEND API SERVICE (NestJS)
+  # ==========================================
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: healcoin_api
+    # Maps the backend port (e.g., 3000) using the .env file
     ports:
       - "${PORT}:${PORT}"
-
-    # Load .env variables (POSTGRES_USER, JWT_SECRET, etc.)
     env_file:
       - .env
-
-    # Only override the Host for Docker networking
     environment:
+      # Overrides the DB host to point to the Postgres container name
       - DB_HOST=postgres
-
+    # Ensures the database starts before the backend attempts to connect
     depends_on:
       - postgres
     networks:
       - healcoin-network
 
+  # ==========================================
+  # FRONTEND SERVICE (Angular + Nginx)
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: healcoin_frontend
+    # Maps the custom frontend port from .env (defaults to 8080) to Nginx's internal port 80
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - healcoin-network
+    restart: unless-stopped
+
+# ==========================================
+# DOCKER VOLUMES & NETWORKS
+# ==========================================
 volumes:
+  # Defines the persistent volume for PostgreSQL
   postgres_data:
 
 networks:
+  # Defines a custom bridge network so containers can communicate using their names
   healcoin-network:
     driver: bridge
