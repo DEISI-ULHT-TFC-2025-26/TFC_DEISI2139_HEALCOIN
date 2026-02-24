@@ -1,5 +1,9 @@
 import { Routes } from '@angular/router';
+import { publicOnlyGuard, roleGuard } from './auth/auth.guards';
 import { LandingPageComponent } from './pages/landing-page/landing-page';
+import { Login } from './pages/login/login';
+import { DonorDashboard } from './pages/donor-dashboard/donor-dashboard';
+import { InstitutionDashboard } from './pages/institution-dashboard/institution-dashboard';
 
 export const routes: Routes = [
   {
@@ -7,5 +11,23 @@ export const routes: Routes = [
     path: '',
     component: LandingPageComponent
   },
-  // Future routes (like login or dashboard) will be added here
+  {
+    path: 'login',
+    canActivate: [publicOnlyGuard],
+    component: Login
+  },
+  {
+    path: 'donor-dashboard',
+    canActivate: [roleGuard('donor')],
+    component: DonorDashboard
+  },
+  {
+    path: 'institution-dashboard',
+    canActivate: [roleGuard('institution')],
+    component: InstitutionDashboard
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
 ];

@@ -1,1 +1,32 @@
-<p>login works!</p>
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+	<div class="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+		<h1 class="text-2xl font-semibold text-gray-900 mb-2">Login</h1>
+		<p class="text-sm text-gray-600 mb-6">Selecione um perfil para simular autenticação.</p>
+
+		<div class="space-y-3">
+			<button
+				type="button"
+				(click)="signIn('donor')"
+				class="w-full rounded-lg bg-blue-600 px-4 py-3 text-white font-medium hover:bg-blue-700 transition"
+			>
+				Entrar como Doador
+			</button>
+
+			<button
+				type="button"
+				(click)="signIn('institution')"
+				class="w-full rounded-lg bg-emerald-600 px-4 py-3 text-white font-medium hover:bg-emerald-700 transition"
+			>
+				Entrar como Instituição
+			</button>
+
+			<button
+				type="button"
+				(click)="clearSession()"
+				class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-700 font-medium hover:bg-gray-50 transition"
+			>
+				Limpar sessão
+			</button>
+		</div>
+	</div>
+</div>

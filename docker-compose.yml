@@ -48,7 +48,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: healcoin_frontend
+    container_name: healcoin_fe
     # Maps the custom frontend port from .env (defaults to 8080) to Nginx's internal port 80
     ports:
       - "${FRONTEND_PORT:-8080}:80"
