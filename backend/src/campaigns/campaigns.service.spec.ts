@@ -7,11 +7,13 @@ import { Campaign } from './entities/campaign.entity';
 import { Institution } from '../institutions/entities/institution.entity';
 import { BlockchainService } from '../blockchain/blockchain.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
+import { Donation } from '../donations/entities/donation.entity';
 
 describe('CampaignsService', () => {
   let service: CampaignsService;
   let campaignRepository: jest.Mocked<Repository<Campaign>>;
   let institutionRepository: jest.Mocked<Repository<Institution>>;
+  let donationRepository: jest.Mocked<Repository<Donation>>;
   let blockchainService: jest.Mocked<BlockchainService>;
 
   const mockInstitution = {
@@ -47,6 +49,10 @@ describe('CampaignsService', () => {
       createCampaignOnBlockchain: jest.fn(),
     };
 
+    const mockDonationRepository = {
+      createQueryBuilder: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CampaignsService,
@@ -59,6 +65,10 @@ describe('CampaignsService', () => {
           useValue: mockInstitutionRepository,
         },
         {
+          provide: getRepositoryToken(Donation),
+          useValue: mockDonationRepository,
+        },
+        {
           provide: BlockchainService,
           useValue: mockBlockchainService,
         },
@@ -68,6 +78,7 @@ describe('CampaignsService', () => {
     service = module.get<CampaignsService>(CampaignsService);
     campaignRepository = module.get(getRepositoryToken(Campaign));
     institutionRepository = module.get(getRepositoryToken(Institution));
+    donationRepository = module.get(getRepositoryToken(Donation));
     blockchainService = module.get(BlockchainService);
   });
 
@@ -220,14 +231,47 @@ describe('CampaignsService', () => {
       ];
       campaignRepository.find.mockResolvedValue(campaigns as any);
 
+      const queryBuilderMock = {
+        select: jest.fn().mockReturnThis(),
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        groupBy: jest.fn().mockReturnThis(),
+        getRawMany: jest.fn().mockResolvedValue([
+          { campaignId: 'campaign-uuid-456', raisedAmount: '125.5' },
+          { campaignId: 'campaign-uuid-789', raisedAmount: '20' },
+        ]),
+      };
+      donationRepository.createQueryBuilder.mockReturnValue(
+        queryBuilderMock as any,
+      );
+
       // Act
       const result = await service.findAll();
 
       // Assert
-      expect(result).toEqual(campaigns);
+      expect(result).toEqual([
+        {
+          ...campaigns[0],
+          raisedAmount: 125.5,
+          remainingAmount: 4874.5,
+          exceededAmount: 0,
+          progressPercent: 2.51,
+        },
+        {
+          ...campaigns[1],
+          raisedAmount: 20,
+          remainingAmount: 4980,
+          exceededAmount: 0,
+          progressPercent: 0.4,
+        },
+      ]);
       expect(campaignRepository.find).toHaveBeenCalledWith({
         relations: ['institution'],
       });
+      expect(donationRepository.createQueryBuilder).toHaveBeenCalledWith(
+        'donation',
+      );
     });
 
     it('should return empty array if no campaigns exist', async () => {
@@ -239,11 +283,26 @@ describe('CampaignsService', () => {
 
       // Assert
       expect(result).toEqual([]);
+      expect(donationRepository.createQueryBuilder).not.toHaveBeenCalled();
     });
 
     it('should include institution data in each campaign', async () => {
       // Arrange
       campaignRepository.find.mockResolvedValue([mockCampaign] as any);
+
+      const queryBuilderMock = {
+        select: jest.fn().mockReturnThis(),
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        groupBy: jest.fn().mockReturnThis(),
+        getRawMany: jest.fn().mockResolvedValue([
+          { campaignId: 'campaign-uuid-456', raisedAmount: '50' },
+        ]),
+      };
+      donationRepository.createQueryBuilder.mockReturnValue(
+        queryBuilderMock as any,
+      );
 
       // Act
       const result = await service.findAll();
@@ -251,6 +310,72 @@ describe('CampaignsService', () => {
       // Assert
       expect(result[0].institution).toBeDefined();
       expect(result[0].institution.name).toBe('Test Hospital');
+      expect((result[0] as any).raisedAmount).toBe(50);
+      expect((result[0] as any).remainingAmount).toBe(4950);
+      expect((result[0] as any).exceededAmount).toBe(0);
+      expect((result[0] as any).progressPercent).toBe(1);
+    });
+
+    it('should return overfunded metrics when raisedAmount exceeds targetAmount', async () => {
+      const campaigns = [
+        {
+          ...mockCampaign,
+          targetAmount: 100,
+        },
+      ];
+      campaignRepository.find.mockResolvedValue(campaigns as any);
+
+      const queryBuilderMock = {
+        select: jest.fn().mockReturnThis(),
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        groupBy: jest.fn().mockReturnThis(),
+        getRawMany: jest.fn().mockResolvedValue([
+          { campaignId: 'campaign-uuid-456', raisedAmount: '135' },
+        ]),
+      };
+      donationRepository.createQueryBuilder.mockReturnValue(
+        queryBuilderMock as any,
+      );
+
+      const result = await service.findAll();
+
+      expect((result[0] as any).raisedAmount).toBe(135);
+      expect((result[0] as any).remainingAmount).toBe(0);
+      expect((result[0] as any).exceededAmount).toBe(35);
+      expect((result[0] as any).progressPercent).toBe(135);
+    });
+
+    it('should return null progress metrics when targetAmount is not configured', async () => {
+      const campaigns = [
+        {
+          ...mockCampaign,
+          targetAmount: null,
+        },
+      ];
+      campaignRepository.find.mockResolvedValue(campaigns as any);
+
+      const queryBuilderMock = {
+        select: jest.fn().mockReturnThis(),
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        groupBy: jest.fn().mockReturnThis(),
+        getRawMany: jest.fn().mockResolvedValue([
+          { campaignId: 'campaign-uuid-456', raisedAmount: '35' },
+        ]),
+      };
+      donationRepository.createQueryBuilder.mockReturnValue(
+        queryBuilderMock as any,
+      );
+
+      const result = await service.findAll();
+
+      expect((result[0] as any).raisedAmount).toBe(35);
+      expect((result[0] as any).remainingAmount).toBeNull();
+      expect((result[0] as any).exceededAmount).toBe(0);
+      expect((result[0] as any).progressPercent).toBeNull();
     });
   });
 });

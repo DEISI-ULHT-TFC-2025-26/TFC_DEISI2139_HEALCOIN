@@ -79,4 +79,23 @@ export class BlockchainScannerService implements OnModuleInit {
       );
     }
   }
+
+  async getNativeBalance(walletAddress: string): Promise<string> {
+    try {
+      const nativeBalanceWei = await this.provider.getBalance(walletAddress);
+      return ethers.formatEther(nativeBalanceWei);
+    } catch (error) {
+      this.logger.error(
+        `Failed to fetch native balance for address: ${walletAddress}`,
+        error,
+      );
+      throw new InternalServerErrorException(
+        'Failed to read native network balance from the blockchain.',
+      );
+    }
+  }
+
+  getNativeSymbol(): string {
+    return this.configService.get<string>('NATIVE_TOKEN_SYMBOL') || 'ETH';
+  }
 }

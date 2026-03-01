@@ -55,12 +55,17 @@ export class DonorsController {
 
     // 3. Read the real-time balance from the local blockchain
     const balance = await this.scannerService.getBalance(wallet.address);
+    const nativeBalance = await this.scannerService.getNativeBalance(
+      wallet.address,
+    );
 
     // 4. Return the formatted data
     return {
       address: wallet.address,
       balance: balance,
       symbol: 'HLC',
+      nativeBalance,
+      nativeSymbol: this.scannerService.getNativeSymbol(),
     };
   }
 

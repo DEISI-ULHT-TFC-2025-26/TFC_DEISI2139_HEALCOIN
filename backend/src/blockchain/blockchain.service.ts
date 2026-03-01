@@ -2,9 +2,11 @@ import {
   Injectable,
   OnModuleInit,
   InternalServerErrorException,
+  BadRequestException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ethers, Contract, JsonRpcProvider, Wallet } from 'ethers';
+import * as HealTokenABI from '../shared/abis/heal-token.abi.json';
 
 /**
  * EXAMPLE: How to use WalletsService to decrypt and sign transactions
@@ -31,6 +33,7 @@ export class BlockchainService implements OnModuleInit {
   private provider: JsonRpcProvider;
   private wallet: Wallet;
   private factoryContract: Contract;
+  private healTokenAddress: string;
 
   constructor(private configService: ConfigService) {}
 
@@ -56,6 +59,12 @@ export class BlockchainService implements OnModuleInit {
       FACTORY_ABI,
       this.wallet,
     );
+
+    const tokenAddress = this.configService.get<string>('HEAL_TOKEN_ADDRESS');
+    if (!tokenAddress) {
+      throw new Error('HEAL_TOKEN_ADDRESS is missing in env');
+    }
+    this.healTokenAddress = tokenAddress;
 
     console.log(`🔗 Connected to Factory at: ${factoryAddress}`);
   }
@@ -101,6 +110,59 @@ export class BlockchainService implements OnModuleInit {
       console.error('❌ Blockchain Error:', error);
       throw new InternalServerErrorException(
         'Failed to create campaign on Blockchain',
+      );
+    }
+  }
+
+  async donateHealCoins(
+    donorPrivateKey: string,
+    campaignContractAddress: string,
+    amount: number | string,
+  ): Promise<string> {
+    try {
+      const normalizedAmount = Number(amount);
+      if (!Number.isFinite(normalizedAmount) || normalizedAmount <= 0) {
+        throw new BadRequestException('Amount must be a positive number.');
+      }
+
+      const signerWallet = new ethers.Wallet(donorPrivateKey, this.provider);
+      const tokenAbi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
+      const healTokenContract = new ethers.Contract(
+        this.healTokenAddress,
+        tokenAbi as any,
+        signerWallet,
+      );
+
+      const amountInWei = ethers.parseUnits(normalizedAmount.toString(), 18);
+      const tx = await healTokenContract.transfer(
+        campaignContractAddress,
+        amountInWei,
+      );
+
+      await tx.wait();
+      return tx.hash;
+    } catch (error: any) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      const rawMessage = String(
+        error?.shortMessage || error?.reason || error?.message || '',
+      ).toLowerCase();
+
+      const insufficientFundsError =
+        error?.code === 'INSUFFICIENT_FUNDS' ||
+        rawMessage.includes('insufficient funds') ||
+        rawMessage.includes("sender doesn't have enough funds");
+
+      if (insufficientFundsError) {
+        throw new BadRequestException(
+          'Insufficient native token balance for gas fees. Please top up the wallet with network native coin and retry.',
+        );
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to execute blockchain donation transfer.',
       );
     }
   }

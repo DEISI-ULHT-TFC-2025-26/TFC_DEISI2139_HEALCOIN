@@ -1,75 +1,73 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { DonationsService } from './donations.service';
-import { Donation } from './entities/donation.entity';
-import { Donor } from '../donors/entities/donor.entity';
+import { BlockchainScannerService } from '../blockchain-scanner/blockchain-scanner.service';
+import { BlockchainService } from '../blockchain/blockchain.service';
 import { Campaign } from '../campaigns/entities/campaign.entity';
+import { Donor } from '../donors/entities/donor.entity';
+import { WalletsService } from '../wallets/wallets.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
-import { NotFoundException } from '@nestjs/common';
+import { Donation } from './entities/donation.entity';
+import { DonationsService } from './donations.service';
 
 describe('DonationsService', () => {
   let service: DonationsService;
   let donationRepository: jest.Mocked<Repository<Donation>>;
   let donorRepository: jest.Mocked<Repository<Donor>>;
   let campaignRepository: jest.Mocked<Repository<Campaign>>;
+  let walletsService: jest.Mocked<WalletsService>;
+  let blockchainService: jest.Mocked<BlockchainService>;
+  let scannerService: jest.Mocked<BlockchainScannerService>;
+
+  const mockWallet = {
+    id: 'wallet-uuid',
+    address: '0x1234567890123456789012345678901234567890',
+  };
 
   const mockDonor = {
     id: 'donor-uuid',
     fiscalId: '123456789',
-    email: 'donor@test.com',
-    firstName: 'John',
-    lastName: 'Doe',
+    wallet: mockWallet,
   };
 
   const mockCampaign = {
     id: 'campaign-uuid',
-    title: 'Test Campaign',
-    goalFiat: 1000,
-    contractAddress: '0xABC123',
+    contractAddress: '0xABCDEF1234567890123456789012345678901234',
   };
 
-  const mockDonation = {
-    id: 'donation-uuid',
-    amountFiat: 50.0,
-    amountToken: 500.0,
-    currency: 'EUR',
-    donorNif: '123456789',
-    txHash: '0xmockhash123',
-    status: 'CONFIRMED',
-    donationDate: new Date(),
-    donor: mockDonor,
-    campaign: mockCampaign,
+  const createDonationDto: CreateDonationDto = {
+    campaignId: 'campaign-uuid',
+    amount: 25,
   };
 
   beforeEach(async () => {
-    const mockDonationRepository = {
-      create: jest.fn(),
-      save: jest.fn(),
-    };
-
-    const mockDonorRepository = {
-      findOne: jest.fn(),
-    };
-
-    const mockCampaignRepository = {
-      findOne: jest.fn(),
-    };
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DonationsService,
         {
           provide: getRepositoryToken(Donation),
-          useValue: mockDonationRepository,
+          useValue: { create: jest.fn(), save: jest.fn() },
         },
         {
           provide: getRepositoryToken(Donor),
-          useValue: mockDonorRepository,
+          useValue: { findOne: jest.fn() },
         },
         {
           provide: getRepositoryToken(Campaign),
-          useValue: mockCampaignRepository,
+          useValue: { findOne: jest.fn() },
+        },
+        {
+          provide: WalletsService,
+          useValue: { getDecryptedWallet: jest.fn() },
+        },
+        {
+          provide: BlockchainService,
+          useValue: { donateHealCoins: jest.fn() },
+        },
+        {
+          provide: BlockchainScannerService,
+          useValue: { getBalance: jest.fn() },
         },
       ],
     }).compile();
@@ -78,6 +76,9 @@ describe('DonationsService', () => {
     donationRepository = module.get(getRepositoryToken(Donation));
     donorRepository = module.get(getRepositoryToken(Donor));
     campaignRepository = module.get(getRepositoryToken(Campaign));
+    walletsService = module.get(WalletsService);
+    blockchainService = module.get(BlockchainService);
+    scannerService = module.get(BlockchainScannerService);
   });
 
   afterEach(() => {
@@ -88,210 +89,80 @@ describe('DonationsService', () => {
     expect(service).toBeDefined();
   });
 
-  describe('create', () => {
-    const createDonationDto: CreateDonationDto = {
+  it('should create a confirmed donation with tx hash', async () => {
+    donorRepository.findOne.mockResolvedValue(mockDonor as any);
+    campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
+    walletsService.getDecryptedWallet.mockResolvedValue({
+      privateKey: '0xprivatekey',
+    } as any);
+    scannerService.getBalance.mockResolvedValue('100');
+    blockchainService.donateHealCoins.mockResolvedValue('0xtxhash');
+
+    const savedDonation = {
+      id: 'donation-uuid',
+      amountFiat: 25,
+      txHash: '0xtxhash',
+      amountToken: 25,
+      currency: 'HLC',
       donorNif: '123456789',
-      campaignId: 'campaign-uuid',
-      amountFiat: 50.0,
+      status: 'CONFIRMED',
+      donationDate: new Date('2026-03-01T00:00:00.000Z'),
+      campaign: mockCampaign,
+      donor: mockDonor,
     };
 
-    it('should create a mock donation successfully', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
-      donationRepository.create.mockReturnValue(mockDonation as any);
-      donationRepository.save.mockResolvedValue(mockDonation as any);
+    donationRepository.create.mockReturnValue(savedDonation as any);
+    donationRepository.save.mockResolvedValue(savedDonation as any);
 
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const result = await service.create('donor-uuid', createDonationDto);
 
-      // Act
-      const result = await service.create(createDonationDto);
-
-      // Assert
-      expect(donorRepository.findOne).toHaveBeenCalledWith({
-        where: { fiscalId: createDonationDto.donorNif },
-      });
-      expect(campaignRepository.findOne).toHaveBeenCalledWith({
-        where: { id: createDonationDto.campaignId },
-      });
-      expect(donationRepository.create).toHaveBeenCalled();
-      expect(donationRepository.save).toHaveBeenCalled();
-      expect(result).toBeDefined();
-      expect(consoleLogSpy).toHaveBeenCalledWith(
-        expect.stringContaining('[TESTING] Created MOCK donation'),
-      );
-
-      consoleLogSpy.mockRestore();
+    expect(scannerService.getBalance).toHaveBeenCalledWith(mockWallet.address);
+    expect(blockchainService.donateHealCoins).toHaveBeenCalledWith(
+      '0xprivatekey',
+      mockCampaign.contractAddress,
+      25,
+    );
+    expect(result).toMatchObject({
+      id: 'donation-uuid',
+      txHash: '0xtxhash',
+      amountToken: 25,
+      amountFiat: 25,
+      currency: 'HLC',
+      donor: {
+        id: 'donor-uuid',
+      },
+      campaign: {
+        id: 'campaign-uuid',
+      },
     });
+    expect((result as any).donor.wallet).toBeUndefined();
+  });
 
-    it('should throw NotFoundException when donor not found', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(null);
+  it('should throw when donor has insufficient balance', async () => {
+    donorRepository.findOne.mockResolvedValue(mockDonor as any);
+    campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
+    walletsService.getDecryptedWallet.mockResolvedValue({
+      privateKey: '0xprivatekey',
+    } as any);
+    scannerService.getBalance.mockResolvedValue('10');
 
-      // Act & Assert
-      await expect(service.create(createDonationDto)).rejects.toThrow(
-        NotFoundException,
-      );
-      await expect(service.create(createDonationDto)).rejects.toThrow(
-        `Donor with NIF ${createDonationDto.donorNif} not found`,
-      );
-      expect(campaignRepository.findOne).not.toHaveBeenCalled();
-      expect(donationRepository.save).not.toHaveBeenCalled();
-    });
+    await expect(service.create('donor-uuid', createDonationDto)).rejects.toThrow(
+      BadRequestException,
+    );
 
-    it('should throw NotFoundException when campaign not found', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(null);
+    expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
+    expect(donationRepository.save).not.toHaveBeenCalled();
+  });
 
-      // Act & Assert
-      await expect(service.create(createDonationDto)).rejects.toThrow(
-        NotFoundException,
-      );
-      await expect(service.create(createDonationDto)).rejects.toThrow(
-        'Campaign not found with the provided ID',
-      );
-      expect(donationRepository.save).not.toHaveBeenCalled();
-    });
+  it('should throw when campaign is not found', async () => {
+    donorRepository.findOne.mockResolvedValue(mockDonor as any);
+    campaignRepository.findOne.mockResolvedValue(null);
 
-    it('should generate fake transaction hash with 0x prefix', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
+    await expect(service.create('donor-uuid', createDonationDto)).rejects.toThrow(
+      NotFoundException,
+    );
 
-      let capturedDonation: any;
-      donationRepository.create.mockImplementation((dto) => {
-        capturedDonation = dto;
-        return dto as any;
-      });
-      donationRepository.save.mockResolvedValue(mockDonation as any);
-
-      // Act
-      await service.create(createDonationDto);
-
-      // Assert
-      expect(capturedDonation.txHash).toMatch(/^0x[a-f0-9]+$/);
-    });
-
-    it('should convert fiat amount to token amount (1:10 ratio)', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
-
-      let capturedDonation: any;
-      donationRepository.create.mockImplementation((dto) => {
-        capturedDonation = dto;
-        return dto as any;
-      });
-      donationRepository.save.mockResolvedValue(mockDonation as any);
-
-      // Act
-      await service.create(createDonationDto);
-
-      // Assert
-      expect(capturedDonation.amountFiat).toBe(50.0);
-      expect(capturedDonation.amountToken).toBe(500.0); // 50 * 10
-    });
-
-    it('should set status to CONFIRMED', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
-
-      let capturedDonation: any;
-      donationRepository.create.mockImplementation((dto) => {
-        capturedDonation = dto;
-        return dto as any;
-      });
-      donationRepository.save.mockResolvedValue(mockDonation as any);
-
-      // Act
-      await service.create(createDonationDto);
-
-      // Assert
-      expect(capturedDonation.status).toBe('CONFIRMED');
-    });
-
-    it('should set currency to EUR', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
-
-      let capturedDonation: any;
-      donationRepository.create.mockImplementation((dto) => {
-        capturedDonation = dto;
-        return dto as any;
-      });
-      donationRepository.save.mockResolvedValue(mockDonation as any);
-
-      // Act
-      await service.create(createDonationDto);
-
-      // Assert
-      expect(capturedDonation.currency).toBe('EUR');
-    });
-
-    it('should set donationDate to current timestamp', async () => {
-      // Arrange
-      const beforeDate = new Date();
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
-
-      let capturedDonation: any;
-      donationRepository.create.mockImplementation((dto) => {
-        capturedDonation = dto;
-        return dto as any;
-      });
-      donationRepository.save.mockResolvedValue(mockDonation as any);
-
-      // Act
-      await service.create(createDonationDto);
-      const afterDate = new Date();
-
-      // Assert
-      expect(capturedDonation.donationDate).toBeInstanceOf(Date);
-      expect(capturedDonation.donationDate.getTime()).toBeGreaterThanOrEqual(
-        beforeDate.getTime(),
-      );
-      expect(capturedDonation.donationDate.getTime()).toBeLessThanOrEqual(
-        afterDate.getTime(),
-      );
-    });
-
-    it('should create relations with donor and campaign entities', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
-
-      let capturedDonation: any;
-      donationRepository.create.mockImplementation((dto) => {
-        capturedDonation = dto;
-        return dto as any;
-      });
-      donationRepository.save.mockResolvedValue(mockDonation as any);
-
-      // Act
-      await service.create(createDonationDto);
-
-      // Assert
-      expect(capturedDonation.donor).toEqual(mockDonor);
-      expect(capturedDonation.campaign).toEqual(mockCampaign);
-      expect(capturedDonation.donorNif).toBe(createDonationDto.donorNif);
-    });
-
-    it('should validate donor before campaign', async () => {
-      // Arrange
-      donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
-      donationRepository.create.mockReturnValue(mockDonation as any);
-      donationRepository.save.mockResolvedValue(mockDonation as any);
-
-      // Act
-      await service.create(createDonationDto);
-
-      // Assert
-      expect(donorRepository.findOne).toHaveBeenCalled();
-      expect(campaignRepository.findOne).toHaveBeenCalled();
-    });
+    expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
+    expect(donationRepository.save).not.toHaveBeenCalled();
   });
 });

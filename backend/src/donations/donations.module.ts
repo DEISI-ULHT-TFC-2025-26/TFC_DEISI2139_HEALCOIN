@@ -5,13 +5,19 @@ import { DonationsController } from './donations.controller';
 import { Donation } from './entities/donation.entity';
 import { Donor } from '../donors/entities/donor.entity';
 import { Campaign } from '../campaigns/entities/campaign.entity';
+import { WalletsModule } from '../wallets/wallets.module';
+import { BlockchainModule } from '../blockchain/blockchain.module';
+import { BlockchainScannerModule } from '../blockchain-scanner/blockchain-scanner.module';
 
 @Module({
-  // Import all 3 entities involved in a donation transaction
-  imports: [TypeOrmModule.forFeature([Donation, Donor, Campaign])],
+  imports: [
+    TypeOrmModule.forFeature([Donation, Donor, Campaign]),
+    WalletsModule,
+    BlockchainModule,
+    BlockchainScannerModule,
+  ],
   controllers: [DonationsController],
   providers: [DonationsService],
-  // Export service for use in other modules (e.g., Fiscal or Analytics)
   exports: [DonationsService],
 })
 export class DonationsModule {}

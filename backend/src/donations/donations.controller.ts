@@ -1,4 +1,11 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { DonationsService } from './donations.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -7,15 +14,15 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class DonationsController {
   constructor(private readonly donationsService: DonationsService) {}
 
-  /**
-   * Creates a donation record (TESTING ONLY - uses mock blockchain data)
-   * In production, this would be triggered by blockchain event listeners
-   * @requires JWT authentication
-   * @returns Created donation with mock transaction hash
-   */
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() createDonationDto: CreateDonationDto) {
-    return this.donationsService.create(createDonationDto);
+  create(@Request() req, @Body() createDonationDto: CreateDonationDto) {
+    const authenticatedUserId = req.user?.userId ?? req.user?.id;
+
+    if (!authenticatedUserId) {
+      throw new BadRequestException('Authenticated user ID is missing.');
+    }
+
+    return this.donationsService.create(authenticatedUserId, createDonationDto);
   }
 }

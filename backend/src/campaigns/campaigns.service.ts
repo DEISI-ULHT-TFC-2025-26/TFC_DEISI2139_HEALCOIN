@@ -5,6 +5,7 @@ import { Campaign } from './entities/campaign.entity';
 import { Institution } from '../institutions/entities/institution.entity';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { BlockchainService } from '../blockchain/blockchain.service';
+import { Donation } from '../donations/entities/donation.entity';
 
 @Injectable()
 export class CampaignsService {
@@ -13,6 +14,8 @@ export class CampaignsService {
     private campaignRepository: Repository<Campaign>,
     @InjectRepository(Institution)
     private institutionRepository: Repository<Institution>,
+    @InjectRepository(Donation)
+    private donationRepository: Repository<Donation>,
     private blockchainService: BlockchainService,
   ) {}
 
@@ -54,8 +57,62 @@ export class CampaignsService {
   }
 
   async findAll() {
-    return this.campaignRepository.find({
+    const campaigns = await this.campaignRepository.find({
       relations: ['institution'],
     });
+
+    if (!campaigns.length) {
+      return campaigns;
+    }
+
+    const campaignIds = campaigns.map((campaign) => campaign.id);
+
+    const totals = await this.donationRepository
+      .createQueryBuilder('donation')
+      .select('donation.campaign_id', 'campaignId')
+      .addSelect('COALESCE(SUM(donation.amount_token), 0)', 'raisedAmount')
+      .where('donation.status = :status', { status: 'CONFIRMED' })
+      .andWhere('donation.campaign_id IN (:...campaignIds)', { campaignIds })
+      .groupBy('donation.campaign_id')
+      .getRawMany<{ campaignId: string; raisedAmount: string }>();
+
+    const raisedAmountByCampaign = new Map<string, number>(
+      totals.map((row) => [row.campaignId, Number(row.raisedAmount)]),
+    );
+
+    return campaigns.map((campaign) => ({
+      ...campaign,
+      ...this.buildFundraisingMetrics(
+        campaign,
+        raisedAmountByCampaign.get(campaign.id) ?? 0,
+      ),
+    }));
+  }
+
+  private buildFundraisingMetrics(campaign: Campaign, raisedAmount: number) {
+    const targetAmount = Number(campaign.targetAmount ?? 0);
+    const hasValidTarget = Number.isFinite(targetAmount) && targetAmount > 0;
+
+    if (!hasValidTarget) {
+      return {
+        raisedAmount,
+        remainingAmount: null,
+        exceededAmount: 0,
+        progressPercent: null,
+      };
+    }
+
+    const remainingAmount = Math.max(targetAmount - raisedAmount, 0);
+    const exceededAmount = Math.max(raisedAmount - targetAmount, 0);
+    const progressPercent = Number(
+      ((raisedAmount / targetAmount) * 100).toFixed(2),
+    );
+
+    return {
+      raisedAmount,
+      remainingAmount,
+      exceededAmount,
+      progressPercent,
+    };
   }
 }
