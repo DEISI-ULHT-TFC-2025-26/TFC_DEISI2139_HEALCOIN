@@ -750,7 +750,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Nova Esperança 2026\",\n  \"description\": \"Angariação para tratamento inovador\",\n  \"targetAmount\": 100,\n  \"institutionId\": \"{{institutionId}}\"\n}",
+              "raw": "{\n  \"title\": \"Nova Esperança 2026\",\n  \"description\": \"Angariação para tratamento inovador\",\n  \"targetAmount\": 100,\n  \"institutionId\": \"{{institutionId}}\",\n  \"validationType\": \"{{campaignValidationType}}\",\n  \"validationMetadata\": {\n    \"requiredApprovals\": {{campaignRequiredApprovals}}\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -820,10 +820,18 @@
                   "  const campaignId = firstCampaign.id || '';",
                   "",
                   "  pm.test('Campaign metrics fields exist', function () {",
+                  "    pm.expect(firstCampaign).to.have.property('status');",
+                  "    pm.expect(firstCampaign).to.have.property('validationType');",
+                  "    pm.expect(firstCampaign).to.have.property('validationMetadata');",
                   "    pm.expect(firstCampaign).to.have.property('raisedAmount');",
                   "    pm.expect(firstCampaign).to.have.property('remainingAmount');",
                   "    pm.expect(firstCampaign).to.have.property('exceededAmount');",
                   "    pm.expect(firstCampaign).to.have.property('progressPercent');",
+                  "  });",
+                  "",
+                  "  pm.test('Campaign state fields are valid', function () {",
+                  "    pm.expect(['ACTIVE', 'PENDING_VALIDATION', 'PROCESSING_RELEASE', 'COMPLETED', 'CANCELLED']).to.include(firstCampaign.status);",
+                  "    pm.expect(['MANUAL_ADMIN', 'AUTO_GOAL']).to.include(firstCampaign.validationType);",
                   "  });",
                   "",
                   "  pm.test('Campaign metrics values are coherent', function () {",
@@ -1239,6 +1247,16 @@
     {
       "key": "campaignId",
       "value": "",
+      "type": "default"
+    },
+    {
+      "key": "campaignValidationType",
+      "value": "MANUAL_ADMIN",
+      "type": "default"
+    },
+    {
+      "key": "campaignRequiredApprovals",
+      "value": "2",
       "type": "default"
     },
     {

@@ -5,7 +5,7 @@ import {
   CreateDateColumn,
   VersionColumn,
   OneToMany,
-  OneToOne
+  OneToOne,
 } from 'typeorm';
 import { Contact } from '../../contacts/entities/contact.entity';
 import { Wallet } from '../../wallets/entities/wallet.entity';

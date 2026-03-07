@@ -84,14 +84,22 @@ describe('AuthService', () => {
     it('should validate and return donor with role when credentials are correct', async () => {
       // Arrange
       donorsService.findByEmail.mockResolvedValue(mockDonor as any);
-      jest.spyOn(bcrypt, 'compare').mockImplementation(() => Promise.resolve(true));
+      jest
+        .spyOn(bcrypt, 'compare')
+        .mockImplementation(() => Promise.resolve(true));
 
       // Act
-      const result = await service.validateUser('donor@test.com', 'correctPassword');
+      const result = await service.validateUser(
+        'donor@test.com',
+        'correctPassword',
+      );
 
       // Assert
       expect(donorsService.findByEmail).toHaveBeenCalledWith('donor@test.com');
-      expect(bcrypt.compare).toHaveBeenCalledWith('correctPassword', mockDonor.password);
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'correctPassword',
+        mockDonor.password,
+      );
       expect(result).toBeDefined();
       expect(result.id).toBe(mockDonor.id);
       expect(result.email).toBe(mockDonor.email);
@@ -103,15 +111,23 @@ describe('AuthService', () => {
       // Arrange
       donorsService.findByEmail.mockResolvedValue(null); // Not found in donors
       adminsService.findByEmail.mockResolvedValue(mockAdmin as any);
-      jest.spyOn(bcrypt, 'compare').mockImplementation(() => Promise.resolve(true));
+      jest
+        .spyOn(bcrypt, 'compare')
+        .mockImplementation(() => Promise.resolve(true));
 
       // Act
-      const result = await service.validateUser('admin@test.com', 'correctPassword');
+      const result = await service.validateUser(
+        'admin@test.com',
+        'correctPassword',
+      );
 
       // Assert
       expect(donorsService.findByEmail).toHaveBeenCalledWith('admin@test.com');
       expect(adminsService.findByEmail).toHaveBeenCalledWith('admin@test.com');
-      expect(bcrypt.compare).toHaveBeenCalledWith('correctPassword', mockAdmin.password);
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'correctPassword',
+        mockAdmin.password,
+      );
       expect(result).toBeDefined();
       expect(result.id).toBe(mockAdmin.id);
       expect(result.email).toBe(mockAdmin.email);
@@ -125,7 +141,10 @@ describe('AuthService', () => {
       adminsService.findByEmail.mockResolvedValue(null);
 
       // Act
-      const result = await service.validateUser('nonexistent@test.com', 'anyPassword');
+      const result = await service.validateUser(
+        'nonexistent@test.com',
+        'anyPassword',
+      );
 
       // Assert
       expect(result).toBeNull();
@@ -136,13 +155,21 @@ describe('AuthService', () => {
     it('should return null when password is incorrect for donor', async () => {
       // Arrange
       donorsService.findByEmail.mockResolvedValue(mockDonor as any);
-      jest.spyOn(bcrypt, 'compare').mockImplementation(() => Promise.resolve(false));
+      jest
+        .spyOn(bcrypt, 'compare')
+        .mockImplementation(() => Promise.resolve(false));
 
       // Act
-      const result = await service.validateUser('donor@test.com', 'wrongPassword');
+      const result = await service.validateUser(
+        'donor@test.com',
+        'wrongPassword',
+      );
 
       // Assert
-      expect(bcrypt.compare).toHaveBeenCalledWith('wrongPassword', mockDonor.password);
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'wrongPassword',
+        mockDonor.password,
+      );
       expect(result).toBeNull();
     });
 
@@ -150,13 +177,21 @@ describe('AuthService', () => {
       // Arrange
       donorsService.findByEmail.mockResolvedValue(null);
       adminsService.findByEmail.mockResolvedValue(mockAdmin as any);
-      jest.spyOn(bcrypt, 'compare').mockImplementation(() => Promise.resolve(false));
+      jest
+        .spyOn(bcrypt, 'compare')
+        .mockImplementation(() => Promise.resolve(false));
 
       // Act
-      const result = await service.validateUser('admin@test.com', 'wrongPassword');
+      const result = await service.validateUser(
+        'admin@test.com',
+        'wrongPassword',
+      );
 
       // Assert
-      expect(bcrypt.compare).toHaveBeenCalledWith('wrongPassword', mockAdmin.password);
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'wrongPassword',
+        mockAdmin.password,
+      );
       expect(result).toBeNull();
     });
 
@@ -164,7 +199,9 @@ describe('AuthService', () => {
       // Arrange
       donorsService.findByEmail.mockResolvedValue(null);
       adminsService.findByEmail.mockResolvedValue(mockAdmin as any);
-      jest.spyOn(bcrypt, 'compare').mockImplementation(() => Promise.resolve(true));
+      jest
+        .spyOn(bcrypt, 'compare')
+        .mockImplementation(() => Promise.resolve(true));
 
       // Act
       await service.validateUser('admin@test.com', 'password');
@@ -177,7 +214,9 @@ describe('AuthService', () => {
     it('should not check admins if user found in donors', async () => {
       // Arrange
       donorsService.findByEmail.mockResolvedValue(mockDonor as any);
-      jest.spyOn(bcrypt, 'compare').mockImplementation(() => Promise.resolve(true));
+      jest
+        .spyOn(bcrypt, 'compare')
+        .mockImplementation(() => Promise.resolve(true));
 
       // Act
       await service.validateUser('donor@test.com', 'password');

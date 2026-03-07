@@ -1,5 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CampaignsService } from './campaigns.service';
@@ -8,6 +11,8 @@ import { Institution } from '../institutions/entities/institution.entity';
 import { BlockchainService } from '../blockchain/blockchain.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { Donation } from '../donations/entities/donation.entity';
+import { CampaignStatus } from './enums/campaign-status.enum';
+import { ValidationType } from './enums/validation-type.enum';
 
 describe('CampaignsService', () => {
   let service: CampaignsService;
@@ -30,7 +35,11 @@ describe('CampaignsService', () => {
     description: 'Help patient with diabetes treatment',
     targetAmount: 5000,
     contractAddress: '0xCampaignContract456',
-    status: 'ACTIVE',
+    status: CampaignStatus.ACTIVE,
+    validationType: ValidationType.MANUAL_ADMIN,
+    validationMetadata: { requiredApprovals: 2 },
+    releaseTxHash: null,
+    refundTxHash: null,
     institution: mockInstitution,
   };
 
@@ -96,6 +105,8 @@ describe('CampaignsService', () => {
       description: 'Help patient with diabetes treatment',
       targetAmount: 5000,
       institutionId: 'institution-uuid-123',
+      validationType: ValidationType.MANUAL_ADMIN,
+      validationMetadata: { requiredApprovals: 2 },
     };
 
     it('should successfully create a campaign with blockchain contract', async () => {
@@ -124,7 +135,9 @@ describe('CampaignsService', () => {
         description: createCampaignDto.description,
         targetAmount: createCampaignDto.targetAmount,
         contractAddress: '0xCampaignContract456',
-        status: 'ACTIVE',
+        status: CampaignStatus.ACTIVE,
+        validationType: createCampaignDto.validationType,
+        validationMetadata: createCampaignDto.validationMetadata,
         institution: mockInstitution,
       });
       expect(campaignRepository.save).toHaveBeenCalled();
@@ -167,12 +180,17 @@ describe('CampaignsService', () => {
       await expect(service.create(createCampaignDto)).rejects.toThrow(
         'Institution not found',
       );
-      expect(blockchainService.createCampaignOnBlockchain).not.toHaveBeenCalled();
+      expect(
+        blockchainService.createCampaignOnBlockchain,
+      ).not.toHaveBeenCalled();
     });
 
     it('should throw NotFoundException if institution has no wallet', async () => {
       // Arrange
-      const institutionWithoutWallet = { ...mockInstitution, walletAddress: null };
+      const institutionWithoutWallet = {
+        ...mockInstitution,
+        walletAddress: null,
+      };
       institutionRepository.findOne.mockResolvedValue(
         institutionWithoutWallet as any,
       );
@@ -184,7 +202,9 @@ describe('CampaignsService', () => {
       await expect(service.create(createCampaignDto)).rejects.toThrow(
         'Institution has no wallet address',
       );
-      expect(blockchainService.createCampaignOnBlockchain).not.toHaveBeenCalled();
+      expect(
+        blockchainService.createCampaignOnBlockchain,
+      ).not.toHaveBeenCalled();
     });
 
     it('should throw InternalServerErrorException if blockchain deployment fails', async () => {
@@ -296,9 +316,11 @@ describe('CampaignsService', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         groupBy: jest.fn().mockReturnThis(),
-        getRawMany: jest.fn().mockResolvedValue([
-          { campaignId: 'campaign-uuid-456', raisedAmount: '50' },
-        ]),
+        getRawMany: jest
+          .fn()
+          .mockResolvedValue([
+            { campaignId: 'campaign-uuid-456', raisedAmount: '50' },
+          ]),
       };
       donationRepository.createQueryBuilder.mockReturnValue(
         queryBuilderMock as any,
@@ -331,9 +353,11 @@ describe('CampaignsService', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         groupBy: jest.fn().mockReturnThis(),
-        getRawMany: jest.fn().mockResolvedValue([
-          { campaignId: 'campaign-uuid-456', raisedAmount: '135' },
-        ]),
+        getRawMany: jest
+          .fn()
+          .mockResolvedValue([
+            { campaignId: 'campaign-uuid-456', raisedAmount: '135' },
+          ]),
       };
       donationRepository.createQueryBuilder.mockReturnValue(
         queryBuilderMock as any,
@@ -362,9 +386,11 @@ describe('CampaignsService', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         groupBy: jest.fn().mockReturnThis(),
-        getRawMany: jest.fn().mockResolvedValue([
-          { campaignId: 'campaign-uuid-456', raisedAmount: '35' },
-        ]),
+        getRawMany: jest
+          .fn()
+          .mockResolvedValue([
+            { campaignId: 'campaign-uuid-456', raisedAmount: '35' },
+          ]),
       };
       donationRepository.createQueryBuilder.mockReturnValue(
         queryBuilderMock as any,

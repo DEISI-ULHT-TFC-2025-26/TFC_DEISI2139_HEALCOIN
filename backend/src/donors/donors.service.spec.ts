@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DonorsService } from './donors.service';
@@ -110,18 +114,31 @@ describe('DonorsService', () => {
       donorRepository.findOne.mockResolvedValue(null); // No existing donor
       adminsService.findByEmail.mockResolvedValue(null); // No existing admin
       walletsService.createWallet.mockResolvedValue(mockWallet as any);
-      donorRepository.create.mockReturnValue({ ...mockDonor, wallet: mockWallet } as any);
-      donorRepository.save.mockResolvedValue({ ...mockDonor, wallet: mockWallet } as any);
+      donorRepository.create.mockReturnValue({
+        ...mockDonor,
+        wallet: mockWallet,
+      } as any);
+      donorRepository.save.mockResolvedValue({
+        ...mockDonor,
+        wallet: mockWallet,
+      } as any);
 
       // Act
       const result = await service.create(createDonorDto);
 
       // Assert
       expect(donorRepository.findOne).toHaveBeenCalledWith({
-        where: [{ email: createDonorDto.email }, { fiscalId: createDonorDto.fiscalId }],
+        where: [
+          { email: createDonorDto.email },
+          { fiscalId: createDonorDto.fiscalId },
+        ],
       });
-      expect(adminsService.findByEmail).toHaveBeenCalledWith(createDonorDto.email);
-      expect(walletsService.createWallet).toHaveBeenCalledWith(WalletOwnerType.DONOR);
+      expect(adminsService.findByEmail).toHaveBeenCalledWith(
+        createDonorDto.email,
+      );
+      expect(walletsService.createWallet).toHaveBeenCalledWith(
+        WalletOwnerType.DONOR,
+      );
       expect(donorRepository.save).toHaveBeenCalled();
       expect(result).toBeDefined();
       expect(result.email).toBe(mockDonor.email);
@@ -181,7 +198,9 @@ describe('DonorsService', () => {
     it('should throw ConflictException if email exists in admins', async () => {
       // Arrange
       donorRepository.findOne.mockResolvedValue(null);
-      adminsService.findByEmail.mockResolvedValue({ email: createDonorDto.email } as any);
+      adminsService.findByEmail.mockResolvedValue({
+        email: createDonorDto.email,
+      } as any);
 
       // Act & Assert
       await expect(service.create(createDonorDto)).rejects.toThrow(

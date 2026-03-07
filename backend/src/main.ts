@@ -10,11 +10,13 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
 
   // Global validation pipe configuration
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,            // Strip properties that don't have decorators in the DTO
-    forbidNonWhitelisted: true, // Throw error if unknown properties are sent
-    transform: true,            // Auto-transform payloads to DTO instances
-  }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Strip properties that don't have decorators in the DTO
+      forbidNonWhitelisted: true, // Throw error if unknown properties are sent
+      transform: true, // Auto-transform payloads to DTO instances
+    }),
+  );
 
   app.enableCors();
 

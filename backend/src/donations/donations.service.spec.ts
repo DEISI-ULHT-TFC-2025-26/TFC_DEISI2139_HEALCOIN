@@ -146,9 +146,9 @@ describe('DonationsService', () => {
     } as any);
     scannerService.getBalance.mockResolvedValue('10');
 
-    await expect(service.create('donor-uuid', createDonationDto)).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      service.create('donor-uuid', createDonationDto),
+    ).rejects.toThrow(BadRequestException);
 
     expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
     expect(donationRepository.save).not.toHaveBeenCalled();
@@ -158,9 +158,9 @@ describe('DonationsService', () => {
     donorRepository.findOne.mockResolvedValue(mockDonor as any);
     campaignRepository.findOne.mockResolvedValue(null);
 
-    await expect(service.create('donor-uuid', createDonationDto)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      service.create('donor-uuid', createDonationDto),
+    ).rejects.toThrow(NotFoundException);
 
     expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
     expect(donationRepository.save).not.toHaveBeenCalled();

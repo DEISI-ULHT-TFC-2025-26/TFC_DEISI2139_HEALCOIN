@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Campaign } from './entities/campaign.entity';
@@ -6,6 +10,7 @@ import { Institution } from '../institutions/entities/institution.entity';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { BlockchainService } from '../blockchain/blockchain.service';
 import { Donation } from '../donations/entities/donation.entity';
+import { CampaignStatus } from './enums/campaign-status.enum';
 
 @Injectable()
 export class CampaignsService {
@@ -38,10 +43,12 @@ export class CampaignsService {
       contractAddress = await this.blockchainService.createCampaignOnBlockchain(
         dto.title,
         dto.description || '',
-        dto.targetAmount
+        dto.targetAmount,
       );
     } catch (error) {
-      throw new InternalServerErrorException('Blockchain deployment failed: ' + error.message);
+      throw new InternalServerErrorException(
+        'Blockchain deployment failed: ' + error.message,
+      );
     }
 
     const campaign = this.campaignRepository.create({
@@ -49,7 +56,9 @@ export class CampaignsService {
       description: dto.description,
       targetAmount: dto.targetAmount,
       contractAddress: contractAddress,
-      status: 'ACTIVE',
+      status: CampaignStatus.ACTIVE,
+      validationType: dto.validationType,
+      validationMetadata: dto.validationMetadata ?? null,
       institution: institution,
     });
 
