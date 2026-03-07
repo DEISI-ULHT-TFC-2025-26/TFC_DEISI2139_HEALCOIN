@@ -323,3 +323,135 @@ Retrieves the **current fiscal report**.
 Uses the same DTO:
 
 `GetFiscalSummaryDto`
+
+---
+
+# ⚙️ HealCoin Development Rules
+
+These rules define the mandatory development standards to ensure architectural consistency, UI alignment with Figma, and proper data flow across the HealCoin platform.
+
+---
+
+## 1. Architecture
+
+The **Frontend (Angular)** must never directly access **NestJS services**.
+
+All communication between the frontend and backend must happen strictly through **HTTP requests** using Angular's `HttpClient`.
+
+The frontend must only consume the **REST API exposed by the NestJS backend**.
+
+Correct architecture flow:
+
+```
+Angular Component
+      ↓
+Angular Service
+      ↓
+HttpClient
+      ↓
+NestJS REST API
+```
+
+This ensures:
+
+- Proper separation of concerns
+- Secure API access
+- Maintainable frontend architecture
+
+---
+
+## 2. UI / UX (Design System)
+
+The user interface must **strictly follow the Figma design system**.
+
+### Required visual standards
+
+- **Border radius:** `rounded-xl` (12px)
+- **Primary color:** `#1D4ED8`
+- **Main background:** `bg-slate-50`
+- **Cards / surfaces:** `bg-white` with `shadow-sm` or `shadow-md`
+
+These standards must be applied consistently across all components.
+
+---
+
+## 3. Typography and Icons
+
+Use **modern sans-serif fonts** for readability and a professional technical appearance.
+
+Recommended fonts:
+
+- `Inter`
+- `System Sans`
+- or equivalent modern sans-serif fonts
+
+Icons must come exclusively from:
+
+- **Lucide**
+- **Heroicons**
+
+Avoid introducing additional icon libraries to maintain visual consistency.
+
+---
+
+## 4. Data Flow and State Management
+
+All asynchronous data handling must use **RxJS Observables**.
+
+### Rules
+
+- Angular services must return **Observables**
+- Avoid unnecessary conversions to `Promise`
+- Use `pipe()` operators to transform streams
+
+Example:
+
+```typescript
+getCampaigns(): Observable<Campaign[]> {
+  return this.http.get<Campaign[]>(`${environment.apiUrl}/campaigns`);
+}
+```
+
+This guarantees reactive data handling and easier state management.
+
+---
+
+## 5. UI State Feedback
+
+Interface states must follow the **design system status colors**.
+
+| State | Color |
+|------|------|
+| Success | `emerald-500` |
+| Pending | `amber-500` |
+| Error / Rejected | `rose-500` |
+
+These colors must be used for:
+
+- notifications
+- badges
+- transaction states
+- validation messages
+- request statuses
+
+---
+
+## 6. Code Consistency
+
+The following coding practices are mandatory:
+
+- Keep **Angular components small and focused**
+- API logic must reside in **Angular services**
+- Avoid heavy logic inside **components**
+- Reuse components whenever possible
+- Follow the **design system consistently**
+
+---
+
+Following these rules ensures:
+
+- consistent UI implementation
+- clean architecture
+- maintainable frontend code
+- correct integration between Angular and NestJS
+- scalable project structure

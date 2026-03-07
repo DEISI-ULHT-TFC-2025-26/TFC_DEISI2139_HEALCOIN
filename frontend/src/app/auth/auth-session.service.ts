@@ -1,4 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 export type UserRole = 'donor' | 'institution';
 
@@ -6,42 +9,75 @@ export type UserRole = 'donor' | 'institution';
   providedIn: 'root'
 })
 export class AuthSessionService {
+  private http = inject(HttpClient);
   private readonly tokenKey = 'healcoin_auth_token';
   private readonly roleKey = 'healcoin_user_role';
 
-  isAuthenticated(): boolean {
+  private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.hasToken());
+  public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+
+  private roleSubject = new BehaviorSubject<UserRole | null>(this.getRoleFromStorage());
+  public role$ = this.roleSubject.asObservable();
+
+  private hasToken(): boolean {
     return Boolean(localStorage.getItem(this.tokenKey));
   }
 
-  getRole(): UserRole | null {
+  private getRoleFromStorage(): UserRole | null {
     const role = localStorage.getItem(this.roleKey);
-
     if (role === 'donor' || role === 'institution') {
-      return role;
+      return role as UserRole;
     }
-
     return null;
+  }
+
+  isAuthenticated(): boolean {
+    return this.isAuthenticatedSubject.value;
+  }
+
+  getRole(): UserRole | null {
+    return this.roleSubject.value;
+  }
+
+  // Example of login using proper HTTP Client and REST API flow
+  // Note: DTO expects email/password
+  login(credentials: any): Observable<any> {
+    return this.http.post<any>('/auth/login', credentials).pipe(
+      tap(response => {
+        if (response && response.token) {
+          localStorage.setItem(this.tokenKey, response.token);
+          // Assuming the backend returns role or we decode JWT here
+          const role = response.role || 'donor'; 
+          localStorage.setItem(this.roleKey, role);
+          
+          this.isAuthenticatedSubject.next(true);
+          this.roleSubject.next(role as UserRole);
+        }
+      })
+    );
   }
 
   signInAs(role: UserRole): void {
     localStorage.setItem(this.tokenKey, 'placeholder-session-token');
     localStorage.setItem(this.roleKey, role);
+    this.isAuthenticatedSubject.next(true);
+    this.roleSubject.next(role);
   }
 
   signOut(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.roleKey);
+    this.isAuthenticatedSubject.next(false);
+    this.roleSubject.next(null);
   }
 
   getDashboardPathByRole(role: UserRole | null): string {
     if (role === 'donor') {
       return '/donor-dashboard';
     }
-
     if (role === 'institution') {
       return '/institution-dashboard';
     }
-
     return '/login';
   }
 }
