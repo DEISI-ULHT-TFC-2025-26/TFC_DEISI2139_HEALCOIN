@@ -122,12 +122,12 @@ describe('FiscalService', () => {
       donorRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(
-        service.generateReport('999999999', 2024),
-      ).rejects.toThrow(NotFoundException);
-      await expect(
-        service.generateReport('999999999', 2024),
-      ).rejects.toThrow('No donor found with NIF 999999999');
+      await expect(service.generateReport('999999999', 2024)).rejects.toThrow(
+        NotFoundException,
+      );
+      await expect(service.generateReport('999999999', 2024)).rejects.toThrow(
+        'No donor found with NIF 999999999',
+      );
     });
 
     it('should throw BadRequestException when no confirmed donations found for year', async () => {
@@ -136,12 +136,12 @@ describe('FiscalService', () => {
       donationRepository.find.mockResolvedValue([]);
 
       // Act & Assert
-      await expect(
-        service.generateReport('123456789', 2024),
-      ).rejects.toThrow(BadRequestException);
-      await expect(
-        service.generateReport('123456789', 2024),
-      ).rejects.toThrow('No confirmed donations found for NIF 123456789 in 2024');
+      await expect(service.generateReport('123456789', 2024)).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(service.generateReport('123456789', 2024)).rejects.toThrow(
+        'No confirmed donations found for NIF 123456789 in 2024',
+      );
     });
 
     it('should filter donations by year correctly', async () => {
@@ -289,7 +289,9 @@ describe('FiscalService', () => {
       ];
 
       donorRepository.findOne.mockResolvedValue(mockDonor as any);
-      donationRepository.find.mockResolvedValue(donationsWithoutCampaign as any);
+      donationRepository.find.mockResolvedValue(
+        donationsWithoutCampaign as any,
+      );
       reportRepository.findOne.mockResolvedValue(null);
       reportRepository.create.mockImplementation((dto) => dto as any);
       reportRepository.save.mockResolvedValue({} as any);

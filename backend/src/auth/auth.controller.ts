@@ -4,7 +4,7 @@ import {
   Post,
   HttpCode,
   HttpStatus,
-  UnauthorizedException
+  UnauthorizedException,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -16,7 +16,10 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK) // Return 200 OK instead of default 201 Created
   async login(@Body() loginDto: LoginDto) {
-    const user = await this.authService.validateUser(loginDto.email, loginDto.password);
+    const user = await this.authService.validateUser(
+      loginDto.email,
+      loginDto.password,
+    );
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');

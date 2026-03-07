@@ -87,7 +87,10 @@ describe('InstitutionsService', () => {
           { fiscalId: createInstitutionDto.fiscalId },
         ],
       });
-      expect(bcrypt.hash).toHaveBeenCalledWith(createInstitutionDto.password, 10);
+      expect(bcrypt.hash).toHaveBeenCalledWith(
+        createInstitutionDto.password,
+        10,
+      );
       expect(institutionRepository.create).toHaveBeenCalledWith({
         name: createInstitutionDto.name,
         email: createInstitutionDto.email,
@@ -111,7 +114,10 @@ describe('InstitutionsService', () => {
       await service.create(createInstitutionDto);
 
       // Assert
-      expect(bcrypt.hash).toHaveBeenCalledWith(createInstitutionDto.password, 10);
+      expect(bcrypt.hash).toHaveBeenCalledWith(
+        createInstitutionDto.password,
+        10,
+      );
     });
 
     it('should throw ConflictException when email already exists', async () => {
@@ -134,7 +140,9 @@ describe('InstitutionsService', () => {
         ...mockInstitution,
         email: 'different@test.com',
       };
-      institutionRepository.findOne.mockResolvedValue(existingInstitutionWithSameFiscalId as any);
+      institutionRepository.findOne.mockResolvedValue(
+        existingInstitutionWithSameFiscalId as any,
+      );
 
       // Act & Assert
       await expect(service.create(createInstitutionDto)).rejects.toThrow(
@@ -181,7 +189,11 @@ describe('InstitutionsService', () => {
       // Arrange
       const mockInstitutions = [
         mockInstitution,
-        { ...mockInstitution, id: 'institution-2', email: 'hospital2@test.com' },
+        {
+          ...mockInstitution,
+          id: 'institution-2',
+          email: 'hospital2@test.com',
+        },
       ];
       institutionRepository.find.mockResolvedValue(mockInstitutions as any);
 
@@ -214,7 +226,9 @@ describe('InstitutionsService', () => {
         ...mockInstitution,
         contacts: [{ id: 'contact-1', name: 'Dr. Smith' }],
       };
-      institutionRepository.findOne.mockResolvedValue(institutionWithContacts as any);
+      institutionRepository.findOne.mockResolvedValue(
+        institutionWithContacts as any,
+      );
 
       // Act
       const result = await service.findOne('institution-uuid-123');
@@ -263,7 +277,9 @@ describe('InstitutionsService', () => {
     it('should update an institution successfully', async () => {
       // Arrange
       const existingInstitution = { ...mockInstitution };
-      institutionRepository.findOne.mockResolvedValue(existingInstitution as any);
+      institutionRepository.findOne.mockResolvedValue(
+        existingInstitution as any,
+      );
       institutionRepository.merge.mockImplementation((entity, dto) => {
         Object.assign(entity, dto);
         return entity;
@@ -274,7 +290,10 @@ describe('InstitutionsService', () => {
       } as any);
 
       // Act
-      const result = await service.update('institution-uuid-123', updateInstitutionDto);
+      const result = await service.update(
+        'institution-uuid-123',
+        updateInstitutionDto,
+      );
 
       // Assert
       expect(institutionRepository.findOne).toHaveBeenCalled();
@@ -301,7 +320,9 @@ describe('InstitutionsService', () => {
     it('should merge update data with existing institution', async () => {
       // Arrange
       const existingInstitution = { ...mockInstitution };
-      institutionRepository.findOne.mockResolvedValue(existingInstitution as any);
+      institutionRepository.findOne.mockResolvedValue(
+        existingInstitution as any,
+      );
       institutionRepository.merge.mockImplementation((entity, dto) => {
         Object.assign(entity, dto);
         return entity;
@@ -321,15 +342,22 @@ describe('InstitutionsService', () => {
     it('should apply TypeScript type casting workaround on save', async () => {
       // Arrange
       const existingInstitution = { ...mockInstitution };
-      institutionRepository.findOne.mockResolvedValue(existingInstitution as any);
+      institutionRepository.findOne.mockResolvedValue(
+        existingInstitution as any,
+      );
       institutionRepository.merge.mockImplementation((entity, dto) => {
         Object.assign(entity, dto);
         return entity;
       });
-      institutionRepository.save.mockResolvedValue([existingInstitution] as any); // Returns array
+      institutionRepository.save.mockResolvedValue([
+        existingInstitution,
+      ] as any); // Returns array
 
       // Act
-      const result = await service.update('institution-uuid-123', updateInstitutionDto);
+      const result = await service.update(
+        'institution-uuid-123',
+        updateInstitutionDto,
+      );
 
       // Assert
       expect(result).toBeDefined();
@@ -347,7 +375,9 @@ describe('InstitutionsService', () => {
 
       // Assert
       expect(institutionRepository.findOne).toHaveBeenCalled();
-      expect(institutionRepository.remove).toHaveBeenCalledWith(mockInstitution);
+      expect(institutionRepository.remove).toHaveBeenCalledWith(
+        mockInstitution,
+      );
     });
 
     it('should throw NotFoundException when institution not found', async () => {

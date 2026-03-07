@@ -151,7 +151,10 @@ describe('AdminsService', () => {
   describe('findAll', () => {
     it('should return an array of admins', async () => {
       // Arrange
-      const mockAdmins = [mockAdmin, { ...mockAdmin, id: 'admin-2', email: 'admin2@test.com' }];
+      const mockAdmins = [
+        mockAdmin,
+        { ...mockAdmin, id: 'admin-2', email: 'admin2@test.com' },
+      ];
       adminRepository.find.mockResolvedValue(mockAdmins as any);
 
       // Act
@@ -185,7 +188,9 @@ describe('AdminsService', () => {
       const result = await service.findOne('admin-uuid-123');
 
       // Assert
-      expect(adminRepository.findOneBy).toHaveBeenCalledWith({ id: 'admin-uuid-123' });
+      expect(adminRepository.findOneBy).toHaveBeenCalledWith({
+        id: 'admin-uuid-123',
+      });
       expect(result).toEqual(mockAdmin);
     });
 
@@ -311,7 +316,11 @@ describe('AdminsService', () => {
     it('should allow partial admin data', async () => {
       // Arrange
       const partialData = { email: 'partial@test.com' };
-      const createdAdmin = { ...partialData, id: 'partial-uuid', role: Role.ADMIN };
+      const createdAdmin = {
+        ...partialData,
+        id: 'partial-uuid',
+        role: Role.ADMIN,
+      };
       adminRepository.create.mockReturnValue(createdAdmin as any);
       adminRepository.save.mockResolvedValue(createdAdmin as any);
 

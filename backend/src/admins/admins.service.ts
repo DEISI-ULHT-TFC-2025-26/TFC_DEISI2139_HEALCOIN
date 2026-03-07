@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -16,7 +20,9 @@ export class AdminsService {
   async create(createAdminDto: CreateAdminDto): Promise<Admin> {
     const { email, password, name } = createAdminDto;
 
-    const existingAdmin = await this.adminRepository.findOne({ where: { email } });
+    const existingAdmin = await this.adminRepository.findOne({
+      where: { email },
+    });
     if (existingAdmin) {
       throw new ConflictException('Admin with this email already exists');
     }

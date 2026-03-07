@@ -3,7 +3,7 @@
  * Used in authentication and authorization guards
  */
 export enum Role {
-  DONOR = 'donor',              // Regular users who make donations
-  ADMIN = 'admin',              // System administrators
-  INSTITUTION = 'institution',  // Beneficiary healthcare institutions
+  DONOR = 'donor', // Regular users who make donations
+  ADMIN = 'admin', // System administrators
+  INSTITUTION = 'institution', // Beneficiary healthcare institutions
 }

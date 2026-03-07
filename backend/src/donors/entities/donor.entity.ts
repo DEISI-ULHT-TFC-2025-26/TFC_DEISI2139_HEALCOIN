@@ -68,7 +68,12 @@ export class Donor {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @Column({ name: 'deactivation_date', type: 'timestamp', nullable: true, default: null })
+  @Column({
+    name: 'deactivation_date',
+    type: 'timestamp',
+    nullable: true,
+    default: null,
+  })
   deactivationDate: Date;
 
   @VersionColumn()
