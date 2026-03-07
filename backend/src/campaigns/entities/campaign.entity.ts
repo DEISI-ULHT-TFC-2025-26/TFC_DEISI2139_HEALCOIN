@@ -5,6 +5,7 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
+  CreateDateColumn,
 } from 'typeorm';
 import { Institution } from '../../institutions/entities/institution.entity';
 import { Donation } from '../../donations/entities/donation.entity';
@@ -46,10 +47,15 @@ export class Campaign {
   })
   status!: CampaignStatus;
 
+  // Timestamp of campaign creation — used for sorting (newest/oldest)
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt!: Date;
+
   @Column({
     name: 'validation_type',
     type: 'enum',
     enum: ValidationType,
+    default: ValidationType.MANUAL_ADMIN,
   })
   validationType!: ValidationType;
 
