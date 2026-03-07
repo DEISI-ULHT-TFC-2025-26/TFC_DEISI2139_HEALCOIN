@@ -8,48 +8,37 @@ technology stack used in this project.
 
 # 🎨 Design System & UI Rules (Figma Based)
 
-Para garantir a consistência visual entre o Angular e o Figma, devem ser
-seguidas as seguintes diretrizes de interface:
+To ensure visual consistency between Angular and Figma, the following interface guidelines must be followed:
 
-## 1. Paleta de Cores (Tailwind Map)
+## 1. Color Palette (Tailwind Map)
 
-As cores baseiam-se numa estética "Clean & Trust" (Limpo e Confiável),
-típica de plataformas financeiras/blockchain.
+The colors are based on a "Clean & Trust" aesthetic, typical of financial/blockchain platforms.
 
--   **Primary (Action):** `bg-blue-600` (`#1D4ED8`) - Usada em botões
-    principais, estados ativos e ícones de destaque.
+-   **Primary (Action):** `bg-blue-600` (`#1D4ED8`) - Used for primary buttons, active states, and highlight icons.
 -   **Surface/Background:**
-    -   Geral: `bg-slate-50` (`#F8FAFC`).
+    -   General: `bg-slate-50` (`#F8FAFC`).
     -   Cards/Content: `bg-white` (`#FFFFFF`).
 -   **Status Indicators:**
-    -   **Success (Aprovado/Processada):** `text-emerald-500`.
-    -   **Warning (Pendente):** `text-amber-500`.
-    -   **Danger (Rejeitado):** `text-rose-500`.
+    -   **Success (Approved/Processed):** `text-emerald-500`.
+    -   **Warning (Pending):** `text-amber-500`.
+    -   **Danger (Rejected):** `text-rose-500`.
 -   **Typography Colors:**
     -   Headings: `text-slate-900`.
     -   Body/Labels: `text-slate-600`.
-    -   Links/Hashes: `text-blue-500` (especialmente para TX Hashes na
-        blockchain).
+    -   Links/Hashes: `text-blue-500` (especially for blockchain TX Hashes).
 
-## 2. Tipografia e Estilo
+## 2. Typography and Style
 
--   **Fonte:** Sans-serif moderna (ex: Inter ou System Sans). Deve
-    privilegiar a legibilidade e um aspeto técnico.
--   **Componentes UI:**
-    -   **Bordas:** `rounded-xl` (12px) para cards de campanhas e áreas
-        de login.
-    -   **Sombras:** `shadow-sm` ou `shadow-md` para criar elevação
-        subtil em cards sobre o fundo cinza claro.
-    -   **Inputs:** Bordas cinzentas finas com ícones internos (`Lucide`
-        ou `Heroicons`) para feedback visual rápido.
+-   **Font:** Modern Sans-serif (e.g., Inter or System Sans). It should prioritize legibility and a technical look.
+-   **UI Components:**
+    -   **Borders:** `rounded-xl` (12px) for campaign cards and login areas.
+    -   **Shadows:** `shadow-sm` or `shadow-md` to create subtle elevation for cards over the light gray background.
+    -   **Inputs:** Thin gray borders with internal icons (`Lucide` or `Heroicons`) for quick visual feedback.
 
-## 3. Feedback Visual (UX)
+## 3. Visual Feedback (UX)
 
--   **Barras de Progresso:** Devem usar um fundo cinza claro e
-    preenchimento com o azul primário para indicar o estado de
-    angariação das campanhas.
--   **Dark Mode:** A interface prevê um toggle para modo escuro (ícone
-    de lua no topo superior direito).
+-   **Progress Bars:** Should use a light gray background and primary blue filling to indicate the campaign fundraising status.
+-   **Dark Mode:** The interface includes a dark mode toggle (moon icon in the top-right corner).
 
 ------------------------------------------------------------------------
 
