@@ -56,10 +56,30 @@ export class CampaignsService {
     return this.campaignRepository.save(campaign);
   }
 
-  async findAll() {
-    const campaigns = await this.campaignRepository.find({
-      relations: ['institution'],
-    });
+  async findAll(
+    options: { limit: number; search: string; sort: 'ASC' | 'DESC' } = {
+      limit: 10,
+      search: '',
+      sort: 'DESC',
+    },
+  ) {
+    const { limit, search, sort } = options;
+
+    const qb = this.campaignRepository
+      .createQueryBuilder('campaign')
+      .leftJoinAndSelect('campaign.institution', 'institution')
+      .orderBy('campaign.createdAt', sort)
+      .take(limit);
+
+    if (search && search.trim().length > 0) {
+      const term = `%${search.trim()}%`;
+      qb.where(
+        'LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term)',
+        { term },
+      );
+    }
+
+    const campaigns = await qb.getMany();
 
     if (!campaigns.length) {
       return campaigns;

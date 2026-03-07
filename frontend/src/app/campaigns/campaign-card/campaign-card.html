@@ -1,0 +1,68 @@
+<article class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden flex flex-col border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-lg">
+
+  <!-- Photo -->
+  <div class="relative h-48 bg-slate-100 dark:bg-gray-700 overflow-hidden">
+    @if (campaign.photoUrl) {
+      <img
+        [src]="campaign.photoUrl"
+        [alt]="campaign.title"
+        class="w-full h-full object-cover"
+      />
+    } @else {
+      <!-- Placeholder when no photo is available -->
+      <div class="w-full h-full flex items-center justify-center">
+        <svg class="w-16 h-16 text-slate-300 dark:text-gray-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+        </svg>
+      </div>
+    }
+
+    <!-- Status badge -->
+    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold" [ngClass]="statusClass">
+      {{ statusLabel }}
+    </span>
+  </div>
+
+  <!-- Content -->
+  <div class="flex flex-col flex-1 p-5 gap-3">
+
+    <!-- Institution -->
+    <p class="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide truncate">
+      {{ campaign.institution?.name ?? 'Instituição desconhecida' }}
+    </p>
+
+    <!-- Title -->
+    <h3 class="text-base font-semibold text-slate-900 dark:text-white leading-snug line-clamp-2">
+      {{ campaign.title }}
+    </h3>
+
+    <!-- Description -->
+    @if (campaign.description) {
+      <p class="text-sm text-slate-500 dark:text-gray-400 line-clamp-3 flex-1">
+        {{ campaign.description }}
+      </p>
+    }
+
+    <!-- Progress -->
+    <div class="mt-auto pt-2">
+      @if (campaign.targetAmount) {
+        <div class="flex justify-between text-xs text-slate-500 dark:text-gray-400 mb-1.5">
+          <span>{{ campaign.raisedAmount | number:'1.2-2' }} HLC arrecadados</span>
+          <span>{{ campaign.targetAmount | number:'1.2-2' }} HLC</span>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+          <div
+            class="bg-blue-600 h-2 rounded-full transition-all duration-500"
+            [style.width]="progressWidth"
+          ></div>
+        </div>
+        <p class="text-xs text-slate-400 dark:text-gray-500 mt-1 text-right">
+          {{ campaign.progressPercent | number:'1.0-1' }}% do objetivo
+        </p>
+      } @else {
+        <p class="text-xs text-slate-400 dark:text-gray-500">Sem objetivo definido</p>
+      }
+    </div>
+
+  </div>
+</article>

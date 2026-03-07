@@ -42,7 +42,7 @@ export class AuthSessionService {
   // Example of login using proper HTTP Client and REST API flow
   // Note: DTO expects email/password
   login(credentials: any): Observable<any> {
-    return this.http.post<any>('/auth/login', credentials).pipe(
+    return this.http.post<any>('/api/v1/auth/login', credentials).pipe(
       tap(response => {
         if (response && response.token) {
           localStorage.setItem(this.tokenKey, response.token);

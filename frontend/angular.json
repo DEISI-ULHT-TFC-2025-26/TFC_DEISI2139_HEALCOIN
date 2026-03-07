@@ -57,10 +57,12 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "healcoin-app:build:production"
+              "buildTarget": "healcoin-app:build:production",
+              "proxyConfig": "proxy.conf.js"
             },
             "development": {
-              "buildTarget": "healcoin-app:build:development"
+              "buildTarget": "healcoin-app:build:development",
+              "proxyConfig": "proxy.conf.js"
             }
           },
           "defaultConfiguration": "development"

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { CampaignsService } from './campaigns.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -19,13 +19,22 @@ export class CampaignsController {
   }
 
   /**
-   * Retrieves all campaigns
-   * @requires JWT authentication
-   * @returns Array of campaigns with institution relations
+   * Retrieves campaigns publicly — no auth required.
+   * Supports optional query params:
+   *   - limit: number of campaigns to return (default: 10)
+   *   - search: filter by campaign title or institution name
+   *   - sort: 'asc' (oldest first) | 'desc' (newest first, default)
    */
-  @UseGuards(JwtAuthGuard)
   @Get()
-  findAll() {
-    return this.campaignsService.findAll();
+  findAll(
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('sort') sort?: string,
+  ) {
+    return this.campaignsService.findAll({
+      limit: limit ? parseInt(limit, 10) : 10,
+      search: search ?? '',
+      sort: (sort === 'asc' ? 'ASC' : 'DESC') as 'ASC' | 'DESC',
+    });
   }
 }

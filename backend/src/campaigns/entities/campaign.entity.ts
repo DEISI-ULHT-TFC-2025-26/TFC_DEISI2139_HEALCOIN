@@ -4,7 +4,8 @@ import {
     Column,
     ManyToOne,
     JoinColumn,
-    OneToMany
+    OneToMany,
+    CreateDateColumn
 } from 'typeorm';
 import { Institution } from '../../institutions/entities/institution.entity';
 import { Donation } from '../../donations/entities/donation.entity';
@@ -34,6 +35,10 @@ export class Campaign {
     // Status: ACTIVE, ENDED, FUNDED, CANCELLED
     @Column({ default: 'ACTIVE' })
     status!: string;
+
+    // Timestamp of campaign creation — used for sorting (newest/oldest)
+    @CreateDateColumn({ name: 'created_at' })
+    createdAt!: Date;
 
     // Relation: A Campaign belongs to one Institution (The Owner)
     @ManyToOne(() => Institution, (institution) => institution.campaigns)
