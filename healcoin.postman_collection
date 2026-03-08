@@ -868,7 +868,7 @@
             },
             "method": "POST",
             "header": [],
-            "description": "Executes campaign settlement and releases token funds on-chain. Requires ADMIN role and a settlement-eligible campaign.",
+            "description": "Executes campaign settlement and releases token funds on-chain. Requires ADMIN role and a settlement-eligible campaign. Concurrency protection: returns 409 when another settlement/cancel operation is already running for the same campaign.",
             "url": {
               "raw": "{{baseURL}}/campaigns/{{campaignId}}/release",
               "host": [
@@ -887,8 +887,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Release campaign funds request succeeded', function () {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "pm.test('Release campaign returns success or conflict', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
                   "});",
                   "",
                   "let responseBody = {};",
@@ -898,9 +898,16 @@
                   "  responseBody = {};",
                   "}",
                   "",
-                  "const releaseTxHash = responseBody.releaseTxHash || responseBody.txHash || '';",
-                  "if (releaseTxHash) {",
-                  "  pm.collectionVariables.set('releaseTxHash', releaseTxHash.toString());",
+                  "if (pm.response.code === 409) {",
+                  "  const message = (responseBody.message || '').toString();",
+                  "  pm.test('Release conflict message is provided', function () {",
+                  "    pm.expect(message).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "} else {",
+                  "  const releaseTxHash = responseBody.releaseTxHash || responseBody.txHash || '';",
+                  "  if (releaseTxHash) {",
+                  "    pm.collectionVariables.set('releaseTxHash', releaseTxHash.toString());",
+                  "  }",
                   "}",
                   "",
                   "pm.collectionVariables.set('activeRole', 'admin');"
@@ -925,7 +932,7 @@
             },
             "method": "POST",
             "header": [],
-            "description": "Cancels an active or pending-validation campaign on-chain, switching to pull-based refunds. Requires ADMIN role.",
+            "description": "Cancels an active or pending-validation campaign on-chain, switching to pull-based refunds. Requires ADMIN role. Concurrency protection: returns 409 when another settlement/cancel operation is already running for the same campaign.",
             "url": {
               "raw": "{{baseURL}}/campaigns/{{campaignId}}/cancel",
               "host": [
@@ -944,8 +951,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Cancel campaign request succeeded', function () {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "pm.test('Cancel campaign returns success or conflict', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
                   "});",
                   "",
                   "let responseBody = {};",
@@ -955,9 +962,16 @@
                   "  responseBody = {};",
                   "}",
                   "",
-                  "const refundTxHash = responseBody.refundTxHash || responseBody.cancellationTxHash || responseBody.txHash || '';",
-                  "if (refundTxHash) {",
-                  "  pm.collectionVariables.set('refundTxHash', refundTxHash.toString());",
+                  "if (pm.response.code === 409) {",
+                  "  const message = (responseBody.message || '').toString();",
+                  "  pm.test('Cancel conflict message is provided', function () {",
+                  "    pm.expect(message).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "} else {",
+                  "  const refundTxHash = responseBody.refundTxHash || responseBody.cancellationTxHash || responseBody.txHash || '';",
+                  "  if (refundTxHash) {",
+                  "    pm.collectionVariables.set('refundTxHash', refundTxHash.toString());",
+                  "  }",
                   "}",
                   "",
                   "pm.collectionVariables.set('activeRole', 'admin');"
@@ -992,7 +1006,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "Creates an authenticated donor donation on-chain and stores it in DB. Requires donor JWT token, campaignId and amount.",
+            "description": "Creates an authenticated donor donation on-chain and stores it in DB. Requires donor JWT token, campaignId and amount. Concurrency protection: returns 409 when another donation transaction is already in progress for the same donor wallet.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"campaignId\": \"{{campaignId}}\",\n  \"amount\": 50\n}",
@@ -1018,8 +1032,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Donation request succeeded', function () {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "pm.test('Donation request returns success or conflict', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
                   "});",
                   "",
                   "let responseBody = {};",
@@ -1029,35 +1043,42 @@
                   "  responseBody = {};",
                   "}",
                   "",
-                  "const donationId = responseBody.id || responseBody.donation?.id || responseBody.data?.id || '';",
-                  "const txHash = responseBody.txHash || responseBody.transactionHash || responseBody.donation?.txHash || responseBody.data?.txHash || '';",
-                  "const donationStatus = responseBody.status || responseBody.donation?.status || responseBody.data?.status || '';",
-                  "const donorId = responseBody.donor?.id || responseBody.data?.donor?.id || '';",
-                  "const campaignId = responseBody.campaign?.id || responseBody.data?.campaign?.id || '';",
+                  "if (pm.response.code === 409) {",
+                  "  const message = (responseBody.message || '').toString();",
+                  "  pm.test('Donation conflict message is provided', function () {",
+                  "    pm.expect(message).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "} else {",
+                  "  const donationId = responseBody.id || responseBody.donation?.id || responseBody.data?.id || '';",
+                  "  const txHash = responseBody.txHash || responseBody.transactionHash || responseBody.donation?.txHash || responseBody.data?.txHash || '';",
+                  "  const donationStatus = responseBody.status || responseBody.donation?.status || responseBody.data?.status || '';",
+                  "  const donorId = responseBody.donor?.id || responseBody.data?.donor?.id || '';",
+                  "  const campaignId = responseBody.campaign?.id || responseBody.data?.campaign?.id || '';",
                   "",
-                  "pm.test('Donation response contains id', function () {",
-                  "  pm.expect(donationId).to.be.a('string').and.not.empty;",
-                  "});",
+                  "  pm.test('Donation response contains id', function () {",
+                  "    pm.expect(donationId).to.be.a('string').and.not.empty;",
+                  "  });",
                   "",
-                  "pm.test('Donation response contains txHash', function () {",
-                  "  pm.expect(txHash).to.be.a('string').and.not.empty;",
-                  "});",
+                  "  pm.test('Donation response contains txHash', function () {",
+                  "    pm.expect(txHash).to.be.a('string').and.not.empty;",
+                  "  });",
                   "",
-                  "pm.test('Donation status is CONFIRMED', function () {",
-                  "  pm.expect(donationStatus).to.eql('CONFIRMED');",
-                  "});",
+                  "  pm.test('Donation status is CONFIRMED', function () {",
+                  "    pm.expect(donationStatus).to.eql('CONFIRMED');",
+                  "  });",
                   "",
-                  "pm.test('Donation response includes donor and campaign ids', function () {",
-                  "  pm.expect(donorId).to.be.a('string').and.not.empty;",
-                  "  pm.expect(campaignId).to.be.a('string').and.not.empty;",
-                  "});",
+                  "  pm.test('Donation response includes donor and campaign ids', function () {",
+                  "    pm.expect(donorId).to.be.a('string').and.not.empty;",
+                  "    pm.expect(campaignId).to.be.a('string').and.not.empty;",
+                  "  });",
                   "",
-                  "if (donationId) {",
-                  "  pm.collectionVariables.set('donationId', donationId.toString());",
-                  "}",
+                  "  if (donationId) {",
+                  "    pm.collectionVariables.set('donationId', donationId.toString());",
+                  "  }",
                   "",
-                  "if (txHash) {",
-                  "  pm.collectionVariables.set('donationTxHash', txHash.toString());",
+                  "  if (txHash) {",
+                  "    pm.collectionVariables.set('donationTxHash', txHash.toString());",
+                  "  }",
                   "}",
                   "",
                   "pm.collectionVariables.set('activeRole', 'donor');"
@@ -1101,6 +1122,7 @@
                 }
               }
             },
+            "description": "Creates a PENDING top-up request for the authenticated donor.",
             "url": {
               "raw": "{{baseURL}}/deposits/request",
               "host": [
@@ -1112,6 +1134,35 @@
               ]
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Request top-up succeeded', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "const deposit = responseBody.deposit || responseBody.data?.deposit || responseBody;",
+                  "const depositId = deposit.id || '';",
+                  "",
+                  "if (depositId) {",
+                  "  pm.collectionVariables.set('depositId', depositId.toString());",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'donor');"
+                ]
+              }
+            }
+          ],
           "response": []
         },
         {
@@ -1129,6 +1180,7 @@
             },
             "method": "GET",
             "header": [],
+            "description": "Lists all pending top-up requests for admin approval. Saves first pending id to {{depositId}} when available.",
             "url": {
               "raw": "{{baseURL}}/deposits/pending",
               "host": [
@@ -1140,6 +1192,35 @@
               ]
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('List pending top-ups succeeded', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "let responseBody = [];",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = [];",
+                  "}",
+                  "",
+                  "if (Array.isArray(responseBody) && responseBody.length > 0) {",
+                  "  const firstDepositId = (responseBody[0]?.id || '').toString();",
+                  "  if (firstDepositId) {",
+                  "    pm.collectionVariables.set('depositId', firstDepositId);",
+                  "  }",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'admin');"
+                ]
+              }
+            }
+          ],
           "response": []
         },
         {
@@ -1157,6 +1238,7 @@
             },
             "method": "POST",
             "header": [],
+            "description": "Approves a pending top-up and mints tokens to the donor wallet. Concurrency protection: returns 409 when another mint transaction is already in progress for the same target donor.",
             "url": {
               "raw": "{{baseURL}}/deposits/{{depositId}}/approve",
               "host": [
@@ -1169,6 +1251,47 @@
               ]
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Approve top-up returns success or conflict', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "if (pm.response.code === 409) {",
+                  "  const message = (responseBody.message || '').toString();",
+                  "  pm.test('Approve top-up conflict message is provided', function () {",
+                  "    pm.expect(message).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "} else {",
+                  "  const approvedDeposit = responseBody.deposit || responseBody;",
+                  "  const approvedDepositId = approvedDeposit.id || '';",
+                  "  const approvedStatus = approvedDeposit.status || '';",
+                  "",
+                  "  pm.test('Approve top-up response includes deposit id', function () {",
+                  "    pm.expect(approvedDepositId).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "",
+                  "  pm.test('Approve top-up status is COMPLETED', function () {",
+                  "    pm.expect(approvedStatus).to.eql('COMPLETED');",
+                  "  });",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'admin');"
+                ]
+              }
+            }
+          ],
           "response": []
         }
       ]
