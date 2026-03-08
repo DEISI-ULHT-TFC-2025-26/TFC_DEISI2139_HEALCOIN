@@ -3,12 +3,14 @@ import {
   InternalServerErrorException,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Deposit } from './entities/deposit.entity';
 import { BlockchainWriterService } from '../blockchain-writer/blockchain-writer.service';
 import { DonorsService } from '../donors/donors.service';
+import { LockService } from '../campaigns/lock.service';
 
 @Injectable()
 export class DepositsService {
@@ -17,6 +19,7 @@ export class DepositsService {
     private readonly depositRepository: Repository<Deposit>,
     private readonly blockchainWriterService: BlockchainWriterService,
     private readonly donorsService: DonorsService,
+    private readonly lockService: LockService,
   ) {}
 
   /**
@@ -48,32 +51,59 @@ export class DepositsService {
    * Blockchain mints the tokens and updates the receipt.
    */
   async approveTopUp(depositId: string): Promise<Deposit> {
-    // 1. Find the deposit request
-    const deposit = await this.depositRepository.findOneBy({ id: depositId });
+    // Fetch once to resolve who the mint target is for lock key granularity
+    const initialDeposit = await this.depositRepository.findOneBy({ id: depositId });
 
-    if (!deposit) throw new NotFoundException('Deposit request not found.');
-    if (deposit.status !== 'PENDING') {
-      throw new BadRequestException(
-        `This deposit is already: ${deposit.status}`,
+    if (!initialDeposit) {
+      throw new NotFoundException('Deposit request not found.');
+    }
+
+    const targetUserId = initialDeposit.donorId;
+    const lockKey = `mint_user_${targetUserId}`;
+    const lockConnection = await this.lockService.tryAcquireLock(lockKey);
+
+    if (!lockConnection) {
+      throw new ConflictException(
+        'Ja existe uma transacao em curso para esta carteira.',
       );
     }
 
     try {
-      // 2. Print the money on the blockchain
+      // Re-read inside the critical section to guarantee fresh status validation
+      const deposit = await this.depositRepository.findOneBy({ id: depositId });
+
+      if (!deposit) {
+        throw new NotFoundException('Deposit request not found.');
+      }
+
+      if (deposit.status !== 'PENDING') {
+        throw new BadRequestException(
+          `This deposit is already: ${deposit.status}`,
+        );
+      }
+
       const txHash = await this.blockchainWriterService.mintHealCoins(
         deposit.walletAddress,
         deposit.tokenAmount.toString(),
       );
 
-      // 3. Update the DB record with the blockchain receipt and new status
       deposit.transactionHash = txHash;
       deposit.status = 'COMPLETED';
 
       return await this.depositRepository.save(deposit);
     } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
       throw new InternalServerErrorException(
         'Failed to mint tokens on the Blockchain.',
       );
+    } finally {
+      await this.lockService.releaseLock(lockConnection, lockKey);
     }
   }
 

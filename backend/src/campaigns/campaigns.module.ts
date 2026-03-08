@@ -26,6 +26,6 @@ import { LockService } from './lock.service';
     AutoGoalStrategy,
     ManualAdminStrategy,
   ],
-  exports: [CampaignsService],
+  exports: [CampaignsService, LockService],
 })
 export class CampaignsModule {}

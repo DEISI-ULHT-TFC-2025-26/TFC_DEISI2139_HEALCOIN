@@ -8,6 +8,7 @@ import { Campaign } from '../campaigns/entities/campaign.entity';
 import { WalletsModule } from '../wallets/wallets.module';
 import { BlockchainModule } from '../blockchain/blockchain.module';
 import { BlockchainScannerModule } from '../blockchain-scanner/blockchain-scanner.module';
+import { CampaignsModule } from '../campaigns/campaigns.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { BlockchainScannerModule } from '../blockchain-scanner/blockchain-scanne
     WalletsModule,
     BlockchainModule,
     BlockchainScannerModule,
+    CampaignsModule,
   ],
   controllers: [DonationsController],
   providers: [DonationsService],

@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -10,6 +14,7 @@ import { WalletsService } from '../wallets/wallets.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { Donation } from './entities/donation.entity';
 import { DonationsService } from './donations.service';
+import { LockService } from '../campaigns/lock.service';
 
 describe('DonationsService', () => {
   let service: DonationsService;
@@ -19,6 +24,7 @@ describe('DonationsService', () => {
   let walletsService: jest.Mocked<WalletsService>;
   let blockchainService: jest.Mocked<BlockchainService>;
   let scannerService: jest.Mocked<BlockchainScannerService>;
+  let lockService: jest.Mocked<LockService>;
 
   const mockWallet = {
     id: 'wallet-uuid',
@@ -69,6 +75,10 @@ describe('DonationsService', () => {
           provide: BlockchainScannerService,
           useValue: { getBalance: jest.fn() },
         },
+        {
+          provide: LockService,
+          useValue: { tryAcquireLock: jest.fn(), releaseLock: jest.fn() },
+        },
       ],
     }).compile();
 
@@ -79,6 +89,10 @@ describe('DonationsService', () => {
     walletsService = module.get(WalletsService);
     blockchainService = module.get(BlockchainService);
     scannerService = module.get(BlockchainScannerService);
+    lockService = module.get(LockService);
+
+    lockService.tryAcquireLock.mockResolvedValue({} as any);
+    lockService.releaseLock.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -136,6 +150,22 @@ describe('DonationsService', () => {
       },
     });
     expect((result as any).donor.wallet).toBeUndefined();
+    expect(lockService.releaseLock).toHaveBeenCalledWith(
+      expect.anything(),
+      'tx_user_donor-uuid',
+    );
+  });
+
+  it('should throw conflict when donation lock is already acquired', async () => {
+    lockService.tryAcquireLock.mockResolvedValue(null);
+
+    await expect(
+      service.create('donor-uuid', createDonationDto),
+    ).rejects.toThrow(ConflictException);
+
+    expect(donorRepository.findOne).not.toHaveBeenCalled();
+    expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
+    expect(lockService.releaseLock).not.toHaveBeenCalled();
   });
 
   it('should throw when donor has insufficient balance', async () => {
@@ -152,6 +182,10 @@ describe('DonationsService', () => {
 
     expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
     expect(donationRepository.save).not.toHaveBeenCalled();
+    expect(lockService.releaseLock).toHaveBeenCalledWith(
+      expect.anything(),
+      'tx_user_donor-uuid',
+    );
   });
 
   it('should throw when campaign is not found', async () => {
@@ -164,5 +198,9 @@ describe('DonationsService', () => {
 
     expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
     expect(donationRepository.save).not.toHaveBeenCalled();
+    expect(lockService.releaseLock).toHaveBeenCalledWith(
+      expect.anything(),
+      'tx_user_donor-uuid',
+    );
   });
 });
