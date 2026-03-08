@@ -3,6 +3,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -14,6 +15,7 @@ import { Donation } from '../donations/entities/donation.entity';
 import { CampaignStatus } from './enums/campaign-status.enum';
 import { ValidationStrategyFactory } from './strategies/validation-strategy.factory';
 import { EligibilityResult } from './strategies/domain/eligibility-result';
+import { LockService } from './lock.service';
 
 @Injectable()
 export class CampaignsService {
@@ -26,6 +28,7 @@ export class CampaignsService {
     private donationRepository: Repository<Donation>,
     private blockchainService: BlockchainService,
     private validationStrategyFactory: ValidationStrategyFactory,
+    private lockService: LockService,
   ) {}
 
   async create(dto: CreateCampaignDto) {
@@ -143,115 +146,141 @@ export class CampaignsService {
   }
 
   async executeSettlement(campaignId: string) {
-    const campaign = await this.campaignRepository.findOne({
-      where: { id: campaignId },
-    });
+    const lockConnection = await this.lockService.tryAcquireLock(campaignId);
 
-    if (!campaign) {
-      throw new NotFoundException('Campaign not found');
-    }
-
-    const eligibility = await this.evaluateSettlementEligibility(campaignId);
-
-    if (!eligibility.readyToExecute) {
-      throw new BadRequestException(
-        `Campanha nao elegivel para liquidacao: ${eligibility.reason}`,
+    if (!lockConnection) {
+      throw new ConflictException(
+        'Operacao ja em curso para esta campanha. Tente novamente mais tarde.',
       );
     }
 
-    const lockResult = await this.campaignRepository.update(
-      {
-        id: campaignId,
-        status: In([
-          CampaignStatus.ACTIVE,
-          CampaignStatus.PENDING_VALIDATION,
-        ]),
-      },
-      {
-        status: CampaignStatus.PROCESSING_RELEASE,
-      },
-    );
+    try {
+      const campaign = await this.campaignRepository.findOne({
+        where: { id: campaignId },
+      });
 
-    if (!lockResult.affected) {
-      throw new BadRequestException(
-        'Campaign settlement is already processing or finalized.',
+      if (!campaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      const eligibility = await this.evaluateSettlementEligibility(campaignId);
+
+      if (!eligibility.readyToExecute) {
+        throw new BadRequestException(
+          `Campanha nao elegivel para liquidacao: ${eligibility.reason}`,
+        );
+      }
+
+      const lockResult = await this.campaignRepository.update(
+        {
+          id: campaignId,
+          status: In([
+            CampaignStatus.ACTIVE,
+            CampaignStatus.PENDING_VALIDATION,
+          ]),
+        },
+        {
+          status: CampaignStatus.PROCESSING_RELEASE,
+        },
       );
+
+      if (!lockResult.affected) {
+        throw new BadRequestException(
+          'Campaign settlement is already processing or finalized.',
+        );
+      }
+
+      const releaseTxHash = await this.blockchainService.releaseCampaignFunds(
+        campaign.contractAddress,
+      );
+
+      await this.campaignRepository.update(
+        {
+          id: campaignId,
+          status: CampaignStatus.PROCESSING_RELEASE,
+        },
+        {
+          status: CampaignStatus.COMPLETED,
+          releaseTxHash,
+        },
+      );
+
+      const updatedCampaign = await this.campaignRepository.findOne({
+        where: { id: campaignId },
+      });
+
+      if (!updatedCampaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      return updatedCampaign;
+    } finally {
+      await this.lockService.releaseLock(lockConnection, campaignId);
     }
-
-    const releaseTxHash = await this.blockchainService.releaseCampaignFunds(
-      campaign.contractAddress,
-    );
-
-    await this.campaignRepository.update(
-      {
-        id: campaignId,
-        status: CampaignStatus.PROCESSING_RELEASE,
-      },
-      {
-        status: CampaignStatus.COMPLETED,
-        releaseTxHash,
-      },
-    );
-
-    const updatedCampaign = await this.campaignRepository.findOne({
-      where: { id: campaignId },
-    });
-
-    if (!updatedCampaign) {
-      throw new NotFoundException('Campaign not found');
-    }
-
-    return updatedCampaign;
   }
 
   async cancelCampaign(campaignId: string) {
-    const campaign = await this.campaignRepository.findOne({
-      where: { id: campaignId },
-    });
+    const lockConnection = await this.lockService.tryAcquireLock(campaignId);
 
-    if (!campaign) {
-      throw new NotFoundException('Campaign not found');
-    }
-
-    const cancellableStatuses = [
-      CampaignStatus.ACTIVE,
-      CampaignStatus.PENDING_VALIDATION,
-    ];
-
-    if (!cancellableStatuses.includes(campaign.status)) {
-      throw new BadRequestException(
-        `Campaign cannot be cancelled from status ${campaign.status}.`,
+    if (!lockConnection) {
+      throw new ConflictException(
+        'Operacao ja em curso para esta campanha. Tente novamente mais tarde.',
       );
     }
 
-    const refundTxHash = await this.blockchainService.cancelCampaignOnChain(
-      campaign.contractAddress,
-    );
+    try {
+      const campaign = await this.campaignRepository.findOne({
+        where: { id: campaignId },
+      });
 
-    const updateResult = await this.campaignRepository.update(
-      {
-        id: campaignId,
-        status: In(cancellableStatuses),
-      },
-      {
-        status: CampaignStatus.CANCELLED,
-        refundTxHash,
-      },
-    );
+      if (!campaign) {
+        throw new NotFoundException('Campaign not found');
+      }
 
-    if (!updateResult.affected) {
-      throw new BadRequestException('Campaign cancellation was already finalized.');
+      const cancellableStatuses = [
+        CampaignStatus.ACTIVE,
+        CampaignStatus.PENDING_VALIDATION,
+      ];
+
+      if (!cancellableStatuses.includes(campaign.status)) {
+        throw new BadRequestException(
+          `Campaign cannot be cancelled from status ${campaign.status}.`,
+        );
+      }
+
+      const refundTxHash = await this.blockchainService.cancelCampaignOnChain(
+        campaign.contractAddress,
+      );
+
+      const updateResult = await this.campaignRepository.update(
+        {
+          id: campaignId,
+          status: In(cancellableStatuses),
+        },
+        {
+          status: CampaignStatus.CANCELLED,
+          refundTxHash,
+        },
+      );
+
+      if (!updateResult.affected) {
+        throw new BadRequestException(
+          'Campaign cancellation was already finalized.',
+        );
+      }
+
+      const updatedCampaign = await this.campaignRepository.findOne({
+        where: { id: campaignId },
+      });
+
+      if (!updatedCampaign) {
+        throw new NotFoundException('Campaign not found');
+      }
+
+      return updatedCampaign;
+    } finally {
+      await this.lockService.releaseLock(lockConnection, campaignId);
     }
-
-    const updatedCampaign = await this.campaignRepository.findOne({
-      where: { id: campaignId },
-    });
-
-    if (!updatedCampaign) {
-      throw new NotFoundException('Campaign not found');
-    }
-
-    return updatedCampaign;
   }
 
   private async getConfirmedRaisedAmount(campaignId: string): Promise<number> {

@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   BadRequestException,
+  ConflictException,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { CampaignStatus } from './enums/campaign-status.enum';
 import { ValidationType } from './enums/validation-type.enum';
 import { ValidationStrategyFactory } from './strategies/validation-strategy.factory';
 import { IValidationStrategy } from './strategies/interfaces/validation-strategy.interface';
+import { LockService } from './lock.service';
 
 describe('CampaignsService', () => {
   let service: CampaignsService;
@@ -24,6 +26,7 @@ describe('CampaignsService', () => {
   let donationRepository: jest.Mocked<Repository<Donation>>;
   let blockchainService: jest.Mocked<BlockchainService>;
   let validationStrategyFactory: jest.Mocked<ValidationStrategyFactory>;
+  let lockService: jest.Mocked<LockService>;
 
   const mockInstitution = {
     id: 'institution-uuid-123',
@@ -75,6 +78,11 @@ describe('CampaignsService', () => {
       getStrategy: jest.fn(),
     };
 
+    const mockLockService = {
+      tryAcquireLock: jest.fn(),
+      releaseLock: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CampaignsService,
@@ -98,6 +106,10 @@ describe('CampaignsService', () => {
           provide: ValidationStrategyFactory,
           useValue: mockValidationStrategyFactory,
         },
+        {
+          provide: LockService,
+          useValue: mockLockService,
+        },
       ],
     }).compile();
 
@@ -107,6 +119,10 @@ describe('CampaignsService', () => {
     donationRepository = module.get(getRepositoryToken(Donation));
     blockchainService = module.get(BlockchainService);
     validationStrategyFactory = module.get(ValidationStrategyFactory);
+    lockService = module.get(LockService);
+
+    lockService.tryAcquireLock.mockResolvedValue({} as any);
+    lockService.releaseLock.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -410,24 +426,22 @@ describe('CampaignsService', () => {
 
       expect(blockchainService.releaseCampaignFunds).not.toHaveBeenCalled();
       expect(campaignRepository.update).not.toHaveBeenCalled();
+      expect(lockService.releaseLock).toHaveBeenCalledWith(
+        expect.anything(),
+        mockCampaign.id,
+      );
     });
 
     it('should throw when campaign lock cannot be acquired', async () => {
-      campaignRepository.findOne = jest.fn().mockResolvedValue(mockCampaign as any);
-      jest
-        .spyOn(service, 'evaluateSettlementEligibility')
-        .mockResolvedValue({
-          isEligible: true,
-          reason: 'Ready',
-          readyToExecute: true,
-        } as any);
-      campaignRepository.update.mockResolvedValue({ affected: 0 } as any);
+      lockService.tryAcquireLock.mockResolvedValue(null);
 
       await expect(service.executeSettlement(mockCampaign.id)).rejects.toThrow(
-        BadRequestException,
+        ConflictException,
       );
 
       expect(blockchainService.releaseCampaignFunds).not.toHaveBeenCalled();
+      expect(campaignRepository.update).not.toHaveBeenCalled();
+      expect(lockService.releaseLock).not.toHaveBeenCalled();
     });
 
     it('should execute settlement and mark campaign as completed', async () => {
@@ -477,6 +491,10 @@ describe('CampaignsService', () => {
       );
       expect(result.status).toBe(CampaignStatus.COMPLETED);
       expect(result.releaseTxHash).toBe('0xrelease123');
+      expect(lockService.releaseLock).toHaveBeenCalledWith(
+        expect.anything(),
+        mockCampaign.id,
+      );
     });
   });
 
@@ -490,6 +508,22 @@ describe('CampaignsService', () => {
 
       expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
       expect(campaignRepository.update).not.toHaveBeenCalled();
+      expect(lockService.releaseLock).toHaveBeenCalledWith(
+        expect.anything(),
+        'unknown-campaign-id',
+      );
+    });
+
+    it('should throw when campaign cancellation lock cannot be acquired', async () => {
+      lockService.tryAcquireLock.mockResolvedValue(null);
+
+      await expect(service.cancelCampaign(mockCampaign.id)).rejects.toThrow(
+        ConflictException,
+      );
+
+      expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
+      expect(campaignRepository.update).not.toHaveBeenCalled();
+      expect(lockService.releaseLock).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -509,6 +543,10 @@ describe('CampaignsService', () => {
 
         expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
         expect(campaignRepository.update).not.toHaveBeenCalled();
+        expect(lockService.releaseLock).toHaveBeenCalledWith(
+          expect.anything(),
+          mockCampaign.id,
+        );
       },
     );
 
@@ -542,6 +580,10 @@ describe('CampaignsService', () => {
       );
       expect(result.status).toBe(CampaignStatus.CANCELLED);
       expect(result.refundTxHash).toBe('0xcancel123');
+      expect(lockService.releaseLock).toHaveBeenCalledWith(
+        expect.anything(),
+        mockCampaign.id,
+      );
     });
 
     it('should throw when cancellation update cannot be persisted', async () => {
@@ -554,6 +596,11 @@ describe('CampaignsService', () => {
 
       await expect(service.cancelCampaign(mockCampaign.id)).rejects.toThrow(
         BadRequestException,
+      );
+
+      expect(lockService.releaseLock).toHaveBeenCalledWith(
+        expect.anything(),
+        mockCampaign.id,
       );
     });
   });

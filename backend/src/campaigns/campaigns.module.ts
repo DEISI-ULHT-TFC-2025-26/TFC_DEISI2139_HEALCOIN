@@ -9,6 +9,7 @@ import { Donation } from '../donations/entities/donation.entity';
 import { ValidationStrategyFactory } from './strategies/validation-strategy.factory';
 import { AutoGoalStrategy } from './strategies/implementations/auto-goal.strategy';
 import { ManualAdminStrategy } from './strategies/implementations/manual-admin.strategy';
+import { LockService } from './lock.service';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ManualAdminStrategy } from './strategies/implementations/manual-admin.s
   controllers: [CampaignsController],
   providers: [
     CampaignsService,
+    LockService,
     ValidationStrategyFactory,
     AutoGoalStrategy,
     ManualAdminStrategy,
