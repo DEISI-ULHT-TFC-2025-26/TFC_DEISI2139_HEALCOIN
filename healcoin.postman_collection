@@ -852,6 +852,120 @@
             }
           ],
           "response": []
+        },
+        {
+          "name": "Release Campaign Funds (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "description": "Executes campaign settlement and releases token funds on-chain. Requires ADMIN role and a settlement-eligible campaign.",
+            "url": {
+              "raw": "{{baseURL}}/campaigns/{{campaignId}}/release",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "release"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Release campaign funds request succeeded', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "const releaseTxHash = responseBody.releaseTxHash || responseBody.txHash || '';",
+                  "if (releaseTxHash) {",
+                  "  pm.collectionVariables.set('releaseTxHash', releaseTxHash.toString());",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'admin');"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Cancel Campaign (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "description": "Cancels an active or pending-validation campaign on-chain, switching to pull-based refunds. Requires ADMIN role.",
+            "url": {
+              "raw": "{{baseURL}}/campaigns/{{campaignId}}/cancel",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "cancel"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cancel campaign request succeeded', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "const refundTxHash = responseBody.refundTxHash || responseBody.cancellationTxHash || responseBody.txHash || '';",
+                  "if (refundTxHash) {",
+                  "  pm.collectionVariables.set('refundTxHash', refundTxHash.toString());",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'admin');"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },
@@ -1258,6 +1372,16 @@
     },
     {
       "key": "donationTxHash",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "releaseTxHash",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "refundTxHash",
       "value": "",
       "type": "default"
     }

@@ -18,9 +18,15 @@ contract HealProject is Ownable, Initializable {
     string public patientId;      // Unique identifier for the patient
     string public treatmentType;  // Description of the medical treatment
     uint256 public fundingGoal;   // Target amount to be raised (in wei)
+    bool public isCancelled;      // True when campaign is aborted and refunds are enabled
+    address public donationToken; // Single token accepted by this campaign (set on first donation)
+
+    mapping(address => uint256) public donations; // Donor address => total donated amount
 
     event DonationReceived(address indexed donor, uint256 amount);
     event FundsWithdrawn(address indexed token, address indexed to, uint256 amount);
+    event CampaignCancelled();
+    event RefundClaimed(address indexed donor, uint256 amount);
 
     /**
      * @dev Constructor disables initializers to prevent implementation contract misuse
@@ -54,6 +60,7 @@ contract HealProject is Ownable, Initializable {
         patientId = _patientId;
         treatmentType = _treatmentType;
         fundingGoal = _fundingGoal;
+        isCancelled = false;
     }
 
     /**
@@ -64,7 +71,18 @@ contract HealProject is Ownable, Initializable {
      * - Caller must have approved this contract to spend their tokens
      */
     function donate(address _token, uint256 _amount) external {
+        require(!isCancelled, "campaign cancelled");
+        require(_token != address(0), "token required");
+        require(_amount > 0, "amount must be > 0");
+
+        if (donationToken == address(0)) {
+            donationToken = _token;
+        } else {
+            require(_token == donationToken, "unsupported token");
+        }
+
         IERC20(_token).safeTransferFrom(msg.sender, address(this), _amount);
+        donations[msg.sender] += _amount;
         emit DonationReceived(msg.sender, _amount);
     }
 
@@ -77,7 +95,40 @@ contract HealProject is Ownable, Initializable {
      * - Used to transfer funds to beneficiary institution or burn tokens
      */
     function withdrawToken(address _token, uint256 _amount) external onlyOwner {
+        require(!isCancelled, "campaign cancelled");
         IERC20(_token).safeTransfer(owner(), _amount);
         emit FundsWithdrawn(_token, owner(), _amount);
+    }
+
+    /**
+     * @dev Cancels campaign and enables pull-based refunds for donors.
+     * Requirements:
+     * - Only owner can cancel
+     * - Campaign cannot be already cancelled
+     */
+    function cancelCampaign() external onlyOwner {
+        require(!isCancelled, "campaign already cancelled");
+        isCancelled = true;
+        emit CampaignCancelled();
+    }
+
+    /**
+     * @dev Donor claims their own refund after campaign cancellation.
+     * Uses CEI pattern to prevent reentrancy on external transfer.
+     */
+    function claimRefund() external {
+        require(isCancelled, "campaign not cancelled");
+        require(donationToken != address(0), "token not configured");
+
+        uint256 amount = donations[msg.sender];
+        require(amount > 0, "no refundable balance");
+
+        // Effects
+        donations[msg.sender] = 0;
+
+        // Interaction
+        IERC20(donationToken).safeTransfer(msg.sender, amount);
+
+        emit RefundClaimed(msg.sender, amount);
     }
 }

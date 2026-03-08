@@ -28,6 +28,12 @@ const FACTORY_ABI = [
   'event ProjectCreated(address indexed projectAddress, string patientId)',
 ];
 
+const PROJECT_ABI = [
+  'function donate(address _token, uint256 _amount) external',
+  'function withdrawToken(address _token, uint256 _amount) external',
+  'function cancelCampaign() external',
+];
+
 @Injectable()
 export class BlockchainService implements OnModuleInit {
   private provider: JsonRpcProvider;
@@ -133,9 +139,33 @@ export class BlockchainService implements OnModuleInit {
         signerWallet,
       );
 
+      if (!ethers.isAddress(campaignContractAddress)) {
+        throw new BadRequestException('Invalid campaign contract address.');
+      }
+
       const amountInWei = ethers.parseUnits(normalizedAmount.toString(), 18);
-      const tx = await healTokenContract.transfer(
+      const signerAddress = await signerWallet.getAddress();
+      const allowance = (await healTokenContract.allowance(
+        signerAddress,
         campaignContractAddress,
+      )) as bigint;
+
+      if (allowance < amountInWei) {
+        const approveTx = await healTokenContract.approve(
+          campaignContractAddress,
+          amountInWei,
+        );
+        await approveTx.wait();
+      }
+
+      const campaignContract = new ethers.Contract(
+        campaignContractAddress,
+        PROJECT_ABI,
+        signerWallet,
+      );
+
+      const tx = await campaignContract.donate(
+        this.healTokenAddress,
         amountInWei,
       );
 
@@ -163,6 +193,78 @@ export class BlockchainService implements OnModuleInit {
 
       throw new InternalServerErrorException(
         'Failed to execute blockchain donation transfer.',
+      );
+    }
+  }
+
+  async releaseCampaignFunds(campaignContractAddress: string): Promise<string> {
+    try {
+      if (!ethers.isAddress(campaignContractAddress)) {
+        throw new BadRequestException('Invalid campaign contract address.');
+      }
+
+      const tokenAbi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
+      const healTokenContract = new ethers.Contract(
+        this.healTokenAddress,
+        tokenAbi as any,
+        this.provider,
+      );
+
+      const campaignBalance = (await healTokenContract.balanceOf(
+        campaignContractAddress,
+      )) as bigint;
+
+      if (campaignBalance <= 0n) {
+        throw new BadRequestException('Campaign has no token funds to release.');
+      }
+
+      const campaignContract = new ethers.Contract(
+        campaignContractAddress,
+        PROJECT_ABI,
+        this.wallet,
+      );
+
+      const tx = await campaignContract.withdrawToken(
+        this.healTokenAddress,
+        campaignBalance,
+      );
+
+      await tx.wait();
+      return tx.hash;
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to release campaign funds on Blockchain.',
+      );
+    }
+  }
+
+  async cancelCampaignOnChain(campaignContractAddress: string): Promise<string> {
+    try {
+      if (!ethers.isAddress(campaignContractAddress)) {
+        throw new BadRequestException('Invalid campaign contract address.');
+      }
+
+      const campaignContract = new ethers.Contract(
+        campaignContractAddress,
+        PROJECT_ABI,
+        this.wallet,
+      );
+
+      const tx = await campaignContract.cancelCampaign();
+
+      await tx.wait();
+      return tx.hash;
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to cancel campaign on Blockchain.',
       );
     }
   }

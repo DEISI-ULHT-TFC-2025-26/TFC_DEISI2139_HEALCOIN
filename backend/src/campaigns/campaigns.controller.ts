@@ -1,7 +1,18 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { CampaignsService } from './campaigns.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '../auth/roles.enum';
 
 @Controller('campaigns')
 export class CampaignsController {
@@ -36,5 +47,19 @@ export class CampaignsController {
       search: search ?? '',
       sort: (sort === 'asc' ? 'ASC' : 'DESC') as 'ASC' | 'DESC',
     });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post(':id/release')
+  release(@Param('id') id: string) {
+    return this.campaignsService.executeSettlement(id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post(':id/cancel')
+  cancel(@Param('id') id: string) {
+    return this.campaignsService.cancelCampaign(id);
   }
 }

@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  BadRequestException,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
@@ -51,6 +52,9 @@ describe('CampaignsService', () => {
       create: jest.fn(),
       save: jest.fn(),
       find: jest.fn(),
+      findOne: jest.fn(),
+      update: jest.fn(),
+      createQueryBuilder: jest.fn(),
     };
 
     const mockInstitutionRepository = {
@@ -59,6 +63,8 @@ describe('CampaignsService', () => {
 
     const mockBlockchainService = {
       createCampaignOnBlockchain: jest.fn(),
+      releaseCampaignFunds: jest.fn(),
+      cancelCampaignOnChain: jest.fn(),
     };
 
     const mockDonationRepository = {
@@ -384,6 +390,171 @@ describe('CampaignsService', () => {
       await expect(
         service.evaluateSettlementEligibility('unknown-campaign-id'),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('executeSettlement', () => {
+    it('should throw when campaign is not eligible to execute settlement', async () => {
+      campaignRepository.findOne = jest.fn().mockResolvedValue(mockCampaign as any);
+      jest
+        .spyOn(service, 'evaluateSettlementEligibility')
+        .mockResolvedValue({
+          isEligible: true,
+          reason: 'Aguarda validacao administrativa',
+          readyToExecute: false,
+        } as any);
+
+      await expect(service.executeSettlement(mockCampaign.id)).rejects.toThrow(
+        BadRequestException,
+      );
+
+      expect(blockchainService.releaseCampaignFunds).not.toHaveBeenCalled();
+      expect(campaignRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw when campaign lock cannot be acquired', async () => {
+      campaignRepository.findOne = jest.fn().mockResolvedValue(mockCampaign as any);
+      jest
+        .spyOn(service, 'evaluateSettlementEligibility')
+        .mockResolvedValue({
+          isEligible: true,
+          reason: 'Ready',
+          readyToExecute: true,
+        } as any);
+      campaignRepository.update.mockResolvedValue({ affected: 0 } as any);
+
+      await expect(service.executeSettlement(mockCampaign.id)).rejects.toThrow(
+        BadRequestException,
+      );
+
+      expect(blockchainService.releaseCampaignFunds).not.toHaveBeenCalled();
+    });
+
+    it('should execute settlement and mark campaign as completed', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValueOnce(mockCampaign as any)
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.COMPLETED,
+          releaseTxHash: '0xrelease123',
+        } as any);
+
+      jest
+        .spyOn(service, 'evaluateSettlementEligibility')
+        .mockResolvedValue({
+          isEligible: true,
+          reason: 'Ready',
+          readyToExecute: true,
+        } as any);
+
+      campaignRepository.update
+        .mockResolvedValueOnce({ affected: 1 } as any)
+        .mockResolvedValueOnce({ affected: 1 } as any);
+
+      blockchainService.releaseCampaignFunds.mockResolvedValue('0xrelease123');
+
+      const result = await service.executeSettlement(mockCampaign.id);
+
+      expect(blockchainService.releaseCampaignFunds).toHaveBeenCalledWith(
+        mockCampaign.contractAddress,
+      );
+      expect(campaignRepository.update).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ id: mockCampaign.id }),
+        { status: CampaignStatus.PROCESSING_RELEASE },
+      );
+      expect(campaignRepository.update).toHaveBeenNthCalledWith(
+        2,
+        {
+          id: mockCampaign.id,
+          status: CampaignStatus.PROCESSING_RELEASE,
+        },
+        {
+          status: CampaignStatus.COMPLETED,
+          releaseTxHash: '0xrelease123',
+        },
+      );
+      expect(result.status).toBe(CampaignStatus.COMPLETED);
+      expect(result.releaseTxHash).toBe('0xrelease123');
+    });
+  });
+
+  describe('cancelCampaign', () => {
+    it('should throw NotFoundException when campaign does not exist', async () => {
+      campaignRepository.findOne = jest.fn().mockResolvedValue(null);
+
+      await expect(service.cancelCampaign('unknown-campaign-id')).rejects.toThrow(
+        NotFoundException,
+      );
+
+      expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
+      expect(campaignRepository.update).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      CampaignStatus.PROCESSING_RELEASE,
+      CampaignStatus.COMPLETED,
+      CampaignStatus.CANCELLED,
+    ])(
+      'should throw BadRequestException when status is %s',
+      async (status) => {
+        campaignRepository.findOne = jest
+          .fn()
+          .mockResolvedValue({ ...mockCampaign, status } as any);
+
+        await expect(service.cancelCampaign(mockCampaign.id)).rejects.toThrow(
+          BadRequestException,
+        );
+
+        expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
+        expect(campaignRepository.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it('should cancel eligible campaign and persist refund transaction hash', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.ACTIVE,
+        } as any)
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.CANCELLED,
+          refundTxHash: '0xcancel123',
+        } as any);
+
+      blockchainService.cancelCampaignOnChain.mockResolvedValue('0xcancel123');
+      campaignRepository.update.mockResolvedValue({ affected: 1 } as any);
+
+      const result = await service.cancelCampaign(mockCampaign.id);
+
+      expect(blockchainService.cancelCampaignOnChain).toHaveBeenCalledWith(
+        mockCampaign.contractAddress,
+      );
+      expect(campaignRepository.update).toHaveBeenCalledWith(
+        expect.objectContaining({ id: mockCampaign.id }),
+        {
+          status: CampaignStatus.CANCELLED,
+          refundTxHash: '0xcancel123',
+        },
+      );
+      expect(result.status).toBe(CampaignStatus.CANCELLED);
+      expect(result.refundTxHash).toBe('0xcancel123');
+    });
+
+    it('should throw when cancellation update cannot be persisted', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValue({ ...mockCampaign, status: CampaignStatus.ACTIVE } as any);
+
+      blockchainService.cancelCampaignOnChain.mockResolvedValue('0xcancel123');
+      campaignRepository.update.mockResolvedValue({ affected: 0 } as any);
+
+      await expect(service.cancelCampaign(mockCampaign.id)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 });

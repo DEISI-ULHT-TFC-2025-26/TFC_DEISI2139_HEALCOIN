@@ -46,4 +46,51 @@ describe("HEALCOIN Ecosystem", function () {
     // Verify funds returned to Admin
     expect(await healToken.balanceOf(admin.address)).to.equal(ethers.parseEther("100"));
   });
+
+  it("Should allow pull-based refund after cancellation", async function () {
+    const { healToken, healFactory, donor } = await deployFixture();
+
+    await healFactory.createProject("PT-002", "Treatment Y", ethers.parseEther("500"));
+    const projectAddress = (await healFactory.getProjects())[0];
+    const projectContract = await ethers.getContractAt("HealProject", projectAddress);
+
+    await healToken.mint(donor.address, ethers.parseEther("40"));
+
+    await healToken.connect(donor).approve(projectAddress, ethers.parseEther("40"));
+    await projectContract.connect(donor).donate(await healToken.getAddress(), ethers.parseEther("40"));
+
+    expect(await projectContract.donations(donor.address)).to.equal(ethers.parseEther("40"));
+    expect(await healToken.balanceOf(projectAddress)).to.equal(ethers.parseEther("40"));
+
+    await expect(projectContract.cancelCampaign())
+      .to.emit(projectContract, "CampaignCancelled");
+
+    await expect(projectContract.withdrawToken(await healToken.getAddress(), ethers.parseEther("1")))
+      .to.be.revertedWith("campaign cancelled");
+
+    await expect(projectContract.connect(donor).claimRefund())
+      .to.emit(projectContract, "RefundClaimed")
+      .withArgs(donor.address, ethers.parseEther("40"));
+
+    expect(await projectContract.donations(donor.address)).to.equal(0);
+    expect(await healToken.balanceOf(donor.address)).to.equal(ethers.parseEther("40"));
+    expect(await healToken.balanceOf(projectAddress)).to.equal(0);
+  });
+
+  it("Should block donations once campaign is cancelled", async function () {
+    const { healToken, healFactory, donor } = await deployFixture();
+
+    await healFactory.createProject("PT-003", "Treatment Z", ethers.parseEther("250"));
+    const projectAddress = (await healFactory.getProjects())[0];
+    const projectContract = await ethers.getContractAt("HealProject", projectAddress);
+
+    await healToken.mint(donor.address, ethers.parseEther("10"));
+    await healToken.connect(donor).approve(projectAddress, ethers.parseEther("10"));
+
+    await projectContract.cancelCampaign();
+
+    await expect(
+      projectContract.connect(donor).donate(await healToken.getAddress(), ethers.parseEther("10")),
+    ).to.be.revertedWith("campaign cancelled");
+  });
 });
