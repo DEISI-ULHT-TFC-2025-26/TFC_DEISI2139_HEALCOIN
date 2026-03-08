@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { Donation } from './entities/donation.entity';
 import { Donor } from '../donors/entities/donor.entity';
 import { Campaign } from '../campaigns/entities/campaign.entity';
+import { CampaignStatus } from '../campaigns/enums/campaign-status.enum';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { WalletsService } from '../wallets/wallets.service';
 import { BlockchainService } from '../blockchain/blockchain.service';
@@ -65,6 +66,18 @@ export class DonationsService {
 
       if (!campaign) {
         throw new NotFoundException('Campaign not found with the provided ID.');
+      }
+
+      const nonDonatableStatuses = [
+        CampaignStatus.CANCELLED,
+        CampaignStatus.COMPLETED,
+        CampaignStatus.PROCESSING_RELEASE,
+      ];
+
+      if (nonDonatableStatuses.includes(campaign.status)) {
+        throw new ConflictException(
+          `Campaign is ${campaign.status} and cannot receive donations.`,
+        );
       }
 
       const decryptedWallet = await this.walletsService.getDecryptedWallet(

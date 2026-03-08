@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { BlockchainScannerService } from '../blockchain-scanner/blockchain-scanner.service';
 import { BlockchainService } from '../blockchain/blockchain.service';
 import { Campaign } from '../campaigns/entities/campaign.entity';
+import { CampaignStatus } from '../campaigns/enums/campaign-status.enum';
 import { Donor } from '../donors/entities/donor.entity';
 import { WalletsService } from '../wallets/wallets.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
@@ -40,6 +41,7 @@ describe('DonationsService', () => {
   const mockCampaign = {
     id: 'campaign-uuid',
     contractAddress: '0xABCDEF1234567890123456789012345678901234',
+    status: CampaignStatus.ACTIVE,
   };
 
   const createDonationDto: CreateDonationDto = {
@@ -198,6 +200,25 @@ describe('DonationsService', () => {
 
     expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
     expect(donationRepository.save).not.toHaveBeenCalled();
+    expect(lockService.releaseLock).toHaveBeenCalledWith(
+      expect.anything(),
+      'tx_user_donor-uuid',
+    );
+  });
+
+  it('should throw conflict when campaign is cancelled', async () => {
+    donorRepository.findOne.mockResolvedValue(mockDonor as any);
+    campaignRepository.findOne.mockResolvedValue({
+      ...mockCampaign,
+      status: CampaignStatus.CANCELLED,
+    } as any);
+
+    await expect(
+      service.create('donor-uuid', createDonationDto),
+    ).rejects.toThrow(ConflictException);
+
+    expect(walletsService.getDecryptedWallet).not.toHaveBeenCalled();
+    expect(blockchainService.donateHealCoins).not.toHaveBeenCalled();
     expect(lockService.releaseLock).toHaveBeenCalledWith(
       expect.anything(),
       'tx_user_donor-uuid',

@@ -3,6 +3,7 @@ import {
   OnModuleInit,
   InternalServerErrorException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ethers, Contract, JsonRpcProvider, Wallet } from 'ethers';
@@ -176,9 +177,7 @@ export class BlockchainService implements OnModuleInit {
         throw error;
       }
 
-      const rawMessage = String(
-        error?.shortMessage || error?.reason || error?.message || '',
-      ).toLowerCase();
+      const rawMessage = this.getBlockchainErrorMessage(error);
 
       const insufficientFundsError =
         error?.code === 'INSUFFICIENT_FUNDS' ||
@@ -191,10 +190,46 @@ export class BlockchainService implements OnModuleInit {
         );
       }
 
+      if (rawMessage.includes('campaign cancelled')) {
+        throw new ConflictException(
+          'Campaign is cancelled and does not accept donations.',
+        );
+      }
+
+      if (rawMessage.includes('unsupported token')) {
+        throw new BadRequestException(
+          'Campaign does not accept the provided donation token.',
+        );
+      }
+
+      if (rawMessage.includes('amount must be > 0')) {
+        throw new BadRequestException('Donation amount must be greater than 0.');
+      }
+
       throw new InternalServerErrorException(
         'Failed to execute blockchain donation transfer.',
       );
     }
+  }
+
+  private getBlockchainErrorMessage(error: unknown): string {
+    const err = error as any;
+    const messageCandidates = [
+      err?.shortMessage,
+      err?.reason,
+      err?.message,
+      err?.info?.error?.message,
+      err?.info?.error?.data?.reason,
+      err?.error?.message,
+      err?.error?.reason,
+      err?.data?.message,
+      err?.data?.reason,
+    ];
+
+    return messageCandidates
+      .filter((value): value is string => typeof value === 'string')
+      .join(' ')
+      .toLowerCase();
   }
 
   async releaseCampaignFunds(campaignContractAddress: string): Promise<string> {
