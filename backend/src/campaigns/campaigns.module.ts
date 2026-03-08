@@ -6,6 +6,9 @@ import { Campaign } from './entities/campaign.entity';
 import { Institution } from '../institutions/entities/institution.entity';
 import { BlockchainModule } from '../blockchain/blockchain.module';
 import { Donation } from '../donations/entities/donation.entity';
+import { ValidationStrategyFactory } from './strategies/validation-strategy.factory';
+import { AutoGoalStrategy } from './strategies/implementations/auto-goal.strategy';
+import { ManualAdminStrategy } from './strategies/implementations/manual-admin.strategy';
 
 @Module({
   imports: [
@@ -15,7 +18,12 @@ import { Donation } from '../donations/entities/donation.entity';
     BlockchainModule,
   ],
   controllers: [CampaignsController],
-  providers: [CampaignsService],
+  providers: [
+    CampaignsService,
+    ValidationStrategyFactory,
+    AutoGoalStrategy,
+    ManualAdminStrategy,
+  ],
   exports: [CampaignsService],
 })
 export class CampaignsModule {}

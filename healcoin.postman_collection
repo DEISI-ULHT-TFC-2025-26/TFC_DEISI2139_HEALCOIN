@@ -750,7 +750,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Nova Esperança 2026\",\n  \"description\": \"Angariação para tratamento inovador\",\n  \"targetAmount\": 100,\n  \"institutionId\": \"{{institutionId}}\"\n}",
+              "raw": "{\n  \"title\": \"Nova Esperança 2026\",\n  \"description\": \"Angariação para tratamento inovador\",\n  \"targetAmount\": 100,\n  \"institutionId\": \"{{institutionId}}\",\n  \"validationType\": \"{{campaignValidationType}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1234,6 +1234,11 @@
     {
       "key": "institutionId",
       "value": "",
+      "type": "default"
+    },
+    {
+      "key": "campaignValidationType",
+      "value": "AUTO_GOAL",
       "type": "default"
     },
     {

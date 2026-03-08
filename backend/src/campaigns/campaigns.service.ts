@@ -11,6 +11,8 @@ import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { BlockchainService } from '../blockchain/blockchain.service';
 import { Donation } from '../donations/entities/donation.entity';
 import { CampaignStatus } from './enums/campaign-status.enum';
+import { ValidationStrategyFactory } from './strategies/validation-strategy.factory';
+import { EligibilityResult } from './strategies/domain/eligibility-result';
 
 @Injectable()
 export class CampaignsService {
@@ -22,6 +24,7 @@ export class CampaignsService {
     @InjectRepository(Donation)
     private donationRepository: Repository<Donation>,
     private blockchainService: BlockchainService,
+    private validationStrategyFactory: ValidationStrategyFactory,
   ) {}
 
   async create(dto: CreateCampaignDto) {
@@ -116,6 +119,37 @@ export class CampaignsService {
         raisedAmountByCampaign.get(campaign.id) ?? 0,
       ),
     }));
+  }
+
+  async evaluateSettlementEligibility(campaignId: string): Promise<EligibilityResult> {
+    const campaign = await this.campaignRepository.findOne({
+      where: { id: campaignId },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    const raisedAmount = await this.getConfirmedRaisedAmount(campaign.id);
+    const strategy = this.validationStrategyFactory.getStrategy(
+      campaign.validationType,
+    );
+
+    return strategy.evaluateEligibility({
+      ...campaign,
+      raisedAmount,
+    });
+  }
+
+  private async getConfirmedRaisedAmount(campaignId: string): Promise<number> {
+    const result = await this.donationRepository
+      .createQueryBuilder('donation')
+      .select('COALESCE(SUM(donation.amount_token), 0)', 'raisedAmount')
+      .where('donation.status = :status', { status: 'CONFIRMED' })
+      .andWhere('donation.campaign_id = :campaignId', { campaignId })
+      .getRawOne<{ raisedAmount: string }>();
+
+    return Number(result?.raisedAmount ?? 0);
   }
 
   private buildFundraisingMetrics(campaign: Campaign, raisedAmount: number) {
