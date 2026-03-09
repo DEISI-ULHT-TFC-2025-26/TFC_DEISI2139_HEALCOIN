@@ -1,28 +1,68 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { AuthSessionService } from '../../auth/auth-session.service';
 
-import { AuthSessionService, UserRole } from '../../auth/auth-session.service';
+type ActiveTab = 'donor' | 'institution';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
-  //styleUrl: './login.css',
 })
 export class Login {
-  constructor(
-    private readonly authSession: AuthSessionService,
-    private readonly router: Router
-  ) {}
+  private fb = inject(FormBuilder);
+  private authSession = inject(AuthSessionService);
+  private router = inject(Router);
 
-  signIn(role: UserRole): void {
-    this.authSession.signInAs(role);
-    void this.router.navigateByUrl(this.authSession.getDashboardPathByRole(role));
+  activeTab = signal<ActiveTab>('donor');
+  isLoading = signal(false);
+  errorMessage = signal<string | null>(null);
+  showPassword = signal(false);
+
+  form = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+  });
+
+  get emailControl() { return this.form.get('email')!; }
+  get passwordControl() { return this.form.get('password')!; }
+
+  setTab(tab: ActiveTab): void {
+    this.activeTab.set(tab);
+    this.errorMessage.set(null);
+    this.form.reset();
   }
 
-  clearSession(): void {
-    this.authSession.signOut();
+  togglePassword(): void {
+    this.showPassword.update(v => !v);
   }
 
+  onSubmit(): void {
+    if (this.form.invalid || this.isLoading()) return;
+
+    this.errorMessage.set(null);
+    this.isLoading.set(true);
+    this.form.disable();
+
+    const { email, password } = this.form.value;
+
+    this.authSession.login({ email, password }).subscribe({
+      next: () => {
+        const role = this.authSession.getRole();
+        void this.router.navigateByUrl(this.authSession.getDashboardPathByRole(role));
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.form.enable();
+        if (err.status === 401) {
+          this.errorMessage.set('Email ou palavra-passe incorretos.');
+        } else {
+          this.errorMessage.set('Ocorreu um erro. Por favor tente novamente.');
+        }
+      },
+    });
+  }
 }
