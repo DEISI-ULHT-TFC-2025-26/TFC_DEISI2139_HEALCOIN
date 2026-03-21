@@ -17,6 +17,11 @@ export const routes: Routes = [
     component: Login
   },
   {
+    path: 'dashboard',
+    redirectTo: 'donor-dashboard',
+    pathMatch: 'full'
+  },
+  {
     path: 'donor-dashboard',
     canActivate: [roleGuard('donor')],
     component: DonorDashboard

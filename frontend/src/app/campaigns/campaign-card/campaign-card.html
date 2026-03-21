@@ -28,7 +28,7 @@
 
     <!-- Institution -->
     <p class="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide truncate">
-      {{ campaign.institution?.name ?? 'Instituição desconhecida' }}
+      {{ campaign.institution.name || 'Instituição desconhecida' }}
     </p>
 
     <!-- Title -->

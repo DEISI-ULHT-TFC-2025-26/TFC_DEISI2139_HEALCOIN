@@ -52,7 +52,10 @@ export class Login {
     this.authSession.login({ email, password }).subscribe({
       next: () => {
         const role = this.authSession.getRole();
-        void this.router.navigateByUrl(this.authSession.getDashboardPathByRole(role));
+        void this.router.navigateByUrl(this.authSession.getDashboardPathByRole(role)).then(() => {
+          this.isLoading.set(false);
+          this.form.enable();
+        });
       },
       error: (err) => {
         this.isLoading.set(false);

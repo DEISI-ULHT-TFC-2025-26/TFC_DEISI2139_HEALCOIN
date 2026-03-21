@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { CampaignDto, CampaignQueryDto } from './dto/campaign-response.dto';
 
 export type { CampaignDto as Campaign, CampaignQueryDto } from './dto/campaign-response.dto';
@@ -22,6 +23,6 @@ export class CampaignService {
     if (params.sort !== undefined) {
       httpParams = httpParams.set('sort', params.sort);
     }
-    return this.http.get<CampaignDto[]>('/api/v1/campaigns', { params: httpParams });
+    return this.http.get<CampaignDto[]>(`${environment.apiUrl}/api/v1/campaigns`, { params: httpParams });
   }
 }

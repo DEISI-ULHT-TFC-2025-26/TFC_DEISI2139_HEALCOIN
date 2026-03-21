@@ -44,8 +44,8 @@ export class AuthSessionService {
   login(credentials: any): Observable<any> {
     return this.http.post<any>('/api/v1/auth/login', credentials).pipe(
       tap(response => {
-        if (response && response.token) {
-          localStorage.setItem(this.tokenKey, response.token);
+        if (response && response.access_token) {
+          localStorage.setItem(this.tokenKey, response.access_token);
           // Assuming the backend returns role or we decode JWT here
           const role = response.role || 'donor'; 
           localStorage.setItem(this.roleKey, role);
@@ -73,7 +73,7 @@ export class AuthSessionService {
 
   getDashboardPathByRole(role: UserRole | null): string {
     if (role === 'donor') {
-      return '/donor-dashboard';
+      return '/dashboard'; // As required
     }
     if (role === 'institution') {
       return '/institution-dashboard';

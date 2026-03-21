@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -50,6 +51,27 @@ export class DepositsController {
       message: 'Top-up request submitted! Waiting for Admin approval.',
       deposit,
     };
+  }
+
+  /**
+   * US x: List Donor Deposits
+   * Returns all or top N recent deposits.
+   */
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  async getDonorDeposits(@Request() req, @Query('limit') limit?: string) {
+    const donorId = req.user?.id || req.user?.sub || req.user?.userId;
+
+    if (!donorId) {
+      throw new BadRequestException(
+        'Could not extract Donor ID from access token.',
+      );
+    }
+
+    const parsedLimit = limit ? parseInt(limit, 10) : undefined;
+    
+    // Call the Service to get deposits
+    return this.depositsService.getDonorDeposits(donorId, parsedLimit);
   }
 
   // ==========================================

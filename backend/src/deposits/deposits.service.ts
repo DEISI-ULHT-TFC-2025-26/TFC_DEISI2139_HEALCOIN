@@ -113,4 +113,20 @@ export class DepositsService {
   async findAllPending(): Promise<Deposit[]> {
     return this.depositRepository.find({ where: { status: 'PENDING' } });
   }
+
+  /**
+   * Returns deposits for a specific donor, ordered by most recent first.
+   */
+  async getDonorDeposits(donorId: string, limit?: number): Promise<Deposit[]> {
+    const query = this.depositRepository
+      .createQueryBuilder('deposit')
+      .where('deposit.donorId = :donorId', { donorId })
+      .orderBy('deposit.createdAt', 'DESC');
+
+    if (limit && limit > 0) {
+      query.take(limit);
+    }
+
+    return query.getMany();
+  }
 }

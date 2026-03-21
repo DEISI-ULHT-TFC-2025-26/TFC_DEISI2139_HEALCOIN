@@ -6,7 +6,7 @@ import { AuthSessionService } from '../../auth/auth-session.service';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterLink, CommonModule],
   templateUrl: './navbar.html',
 })
 export class Navbar {
