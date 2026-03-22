@@ -1166,6 +1166,67 @@
           "response": []
         },
         {
+          "name": "List My Deposits (Donor)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{donorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "description": "Lists all deposits for the authenticated donor. Supports optional limit parameter.",
+            "url": {
+              "raw": "{{baseURL}}/deposits?limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "deposits"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('List donor deposits succeeded', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "let responseBody = [];",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = [];",
+                  "}",
+                  "",
+                  "pm.test('Response is an array', function () {",
+                  "  pm.expect(Array.isArray(responseBody)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'donor');"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "List Pending Top-Ups (Admin)",
           "request": {
             "auth": {
