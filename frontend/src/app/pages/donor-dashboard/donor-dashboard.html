@@ -21,7 +21,7 @@
               <div class="h-8 w-24 bg-slate-200 dark:bg-slate-700 rounded animate-pulse mt-1"></div>
             } @else {
               <p class="text-2xl font-bold text-slate-900 dark:text-white">
-                {{ balance()?.healCoinBalance || '0.00' }} <span class="text-blue-600 dark:text-blue-400 text-lg">HEAL</span>
+                {{ (balance()?.healCoinBalance ?? 0) | number:'1.2-2' }} <span class="text-blue-600 dark:text-blue-400 text-lg">{{ balance()?.healCoinSymbol || 'HLC' }}</span>
               </p>
             }
           </div>
