@@ -1,4 +1,7 @@
 export interface DonorBalanceDto {
-  healCoinBalance: number;
-  nativeBalance: number;
+  address: string;
+  balance: string;
+  symbol: string;
+  nativeBalance: string;
+  nativeSymbol: string;
 }

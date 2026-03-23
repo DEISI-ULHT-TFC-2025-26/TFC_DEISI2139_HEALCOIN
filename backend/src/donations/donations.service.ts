@@ -15,6 +15,7 @@ import { WalletsService } from '../wallets/wallets.service';
 import { BlockchainService } from '../blockchain/blockchain.service';
 import { BlockchainScannerService } from '../blockchain-scanner/blockchain-scanner.service';
 import { LockService } from '../campaigns/lock.service';
+import { ListDonationResponseDto } from './dto/list-donations-response.dto';
 
 @Injectable()
 export class DonationsService {
@@ -29,7 +30,7 @@ export class DonationsService {
     private readonly blockchainService: BlockchainService,
     private readonly scannerService: BlockchainScannerService,
     private readonly lockService: LockService,
-  ) {}
+  ) { }
 
   async create(donorId: string, dto: CreateDonationDto) {
     const lockKey = `tx_user_${donorId}`;
@@ -149,5 +150,54 @@ export class DonationsService {
     } finally {
       await this.lockService.releaseLock(lockConnection, lockKey);
     }
+  }
+
+  // Método do ADMIN corrigido e otimizado
+  async findAll(limit?: number): Promise<ListDonationResponseDto[]> {
+    const query = this.donationRepository
+      .createQueryBuilder('donation')
+      .leftJoinAndSelect('donation.donor', 'donor')
+      .leftJoinAndSelect('donation.campaign', 'campaign')
+      .leftJoinAndSelect('campaign.institution', 'institution')
+      .orderBy('donation.donationDate', 'DESC');
+
+    if (limit && limit > 0) {
+      query.take(limit);
+    }
+
+    const donations = await query.getMany();
+    return donations.map((d) => this.mapToResponseDto(d));
+  }
+
+  // Método do DOADOR corrigido (Erro 500 resolvido)
+  async findMyDonations(donorId: string, limit?: number): Promise<ListDonationResponseDto[]> {
+    const query = this.donationRepository
+      .createQueryBuilder('donation')
+      .leftJoinAndSelect('donation.campaign', 'campaign')
+      .leftJoinAndSelect('campaign.institution', 'institution')
+      // Adicionamos o JOIN explícito do doador para o TypeORM entender a relação
+      .leftJoin('donation.donor', 'donor')
+      // Filtramos usando o alias da tabela unida ('donor.id') em vez da coluna não reconhecida
+      .where('donor.id = :donorId', { donorId })
+      .orderBy('donation.donationDate', 'DESC');
+
+    if (limit && limit > 0) {
+      query.take(limit);
+    }
+
+    const donations = await query.getMany();
+    return donations.map((d) => this.mapToResponseDto(d));
+  }
+
+  // Mapeamento seguro (Erro do toISOString() resolvido)
+  private mapToResponseDto(donation: Donation): ListDonationResponseDto {
+    return {
+      id: donation.id,
+      amount: Number(donation.amountToken),
+      // new Date() previne falhas caso a DB devolva uma string em vez de um objeto Date
+      createdAt: new Date(donation.donationDate).toISOString(),
+      txHash: donation.txHash,
+      institutionName: donation.campaign?.institution?.name,
+    };
   }
 }

@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString, Length } from 'class-validator';
+import { IsNotEmpty, IsNumber } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class GetFiscalSummaryDto {
@@ -6,9 +6,4 @@ export class GetFiscalSummaryDto {
   @IsNumber()
   @Type(() => Number)
   year: number;
-
-  @IsNotEmpty()
-  @IsString()
-  @Length(9, 9)
-  nif: string;
 }

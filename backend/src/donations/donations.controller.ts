@@ -2,13 +2,19 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   Post,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
 import { DonationsService } from './donations.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
+import { ListDonationsDto } from './dto/list-donations.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '../auth/roles.enum';
 
 @Controller('donations')
 export class DonationsController {
@@ -24,5 +30,24 @@ export class DonationsController {
     }
 
     return this.donationsService.create(authenticatedUserId, createDonationDto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Get()
+  findAll(@Query() query: ListDonationsDto) {
+    return this.donationsService.findAll(query.limit);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('my')
+  findMyDonations(@Request() req, @Query() query: ListDonationsDto) {
+    const authenticatedUserId = req.user?.userId ?? req.user?.id;
+
+    if (!authenticatedUserId) {
+      throw new BadRequestException('Authenticated user ID is missing.');
+    }
+
+    return this.donationsService.findMyDonations(authenticatedUserId, query.limit);
   }
 }

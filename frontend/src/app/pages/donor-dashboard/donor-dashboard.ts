@@ -7,7 +7,7 @@ import { FiscalService } from './services/fiscal.service';
 import { DonorBalanceDto } from './services/dtos/donor.dto';
 import { DonationDto } from './services/dtos/donation.dto';
 import { DepositDto } from './services/dtos/deposit.dto';
-import { FiscalReportDto } from './services/dtos/fiscal.dto';
+import { FiscalReportSummaryDto } from './services/dtos/fiscal.dto';
 import { CampaignService } from '../../campaigns/campaign.service';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
@@ -35,7 +35,7 @@ export class DonorDashboard implements OnInit {
   balance = signal<DonorBalanceDto | null>(null);
   donations = signal<DonationDto[]>([]);
   deposits = signal<DepositDto[]>([]);
-  fiscalReports = signal<FiscalReportDto[]>([]);
+  fiscalReports = signal<FiscalReportSummaryDto[]>([]);
   recentCampaigns = signal<CampaignDto[]>([]);
 
   // UI States
@@ -47,6 +47,11 @@ export class DonorDashboard implements OnInit {
   isTopUpModalOpen = signal(false);
   isToppingUp = signal(false);
   topUpAmount = signal<number>(100);
+
+  // Fiscal States
+  isFiscalModalOpen = signal(false);
+  isGeneratingFiscal = signal(false);
+  fiscalYear = signal<number>(new Date().getFullYear() - 1);
 
   ngOnInit(): void {
     this.loadBalance();
@@ -67,7 +72,7 @@ export class DonorDashboard implements OnInit {
   }
 
   loadDonations(): void {
-    this.donationService.getDonations().subscribe({
+    this.donationService.getDonations(5).subscribe({
       next: (data) => {
         this.donations.set(data || []);
         this.isLoadingDonations.set(false);
@@ -87,7 +92,7 @@ export class DonorDashboard implements OnInit {
   }
 
   loadFiscalReports(): void {
-    this.fiscalService.getAllReports().subscribe({
+    this.fiscalService.getMyReports(5).subscribe({
       next: (data) => {
         this.fiscalReports.set(data || []);
         this.isLoadingFiscal.set(false);
@@ -135,14 +140,38 @@ export class DonorDashboard implements OnInit {
     });
   }
 
-  generateNewReport(): void {
-    // For demonstration, trigger a generation 
-    // Usually implies user input like NIF, skipping to generic for UI completeness
-    this.fiscalService.generateReport({ nif: '', year: new Date().getFullYear() }).subscribe({
+  openFiscalModal(): void {
+    this.isFiscalModalOpen.set(true);
+  }
+
+  closeFiscalModal(): void {
+    this.isFiscalModalOpen.set(false);
+  }
+
+  setFiscalYear(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.fiscalYear.set(Number(input.value));
+  }
+
+  generateFiscalReport(): void {
+    if (this.isGeneratingFiscal()) return;
+    this.isGeneratingFiscal.set(true);
+
+    this.fiscalService.generateReport(this.fiscalYear()).subscribe({
       next: () => {
-        this.loadFiscalReports();
+        this.isGeneratingFiscal.set(false);
+        this.closeFiscalModal();
+        this.loadFiscalReports(); // Refresh the list
+      },
+      error: (err) => {
+        console.error('Failure generating fiscal report', err);
+        this.isGeneratingFiscal.set(false);
       }
     });
+  }
+
+  openReportDetails(id: string): void {
+    console.log('Abrir detalhes do report:', id);
   }
 
   viewAllDeposits(): void {

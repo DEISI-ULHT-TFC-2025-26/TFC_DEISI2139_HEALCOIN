@@ -1,12 +1,12 @@
-export interface FiscalReportDto {
+export interface FiscalReportSummaryDto {
+  id: string;
   year: number;
   totalDonated: number;
-  status: string;
-  generatedAt?: string;
-  pdfUrl?: string; // Optional if there's a download link
+  status: string; // 'CURRENT' ou 'OBSOLETE'
+  generatedAt: string;
 }
 
-export interface GetFiscalSummaryDto {
-  nif: string;
+export interface GenerateFiscalReportDto {
   year: number;
 }
+

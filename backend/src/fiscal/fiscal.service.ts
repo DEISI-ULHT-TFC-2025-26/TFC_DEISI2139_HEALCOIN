@@ -9,6 +9,7 @@ import { Donation } from '../donations/entities/donation.entity';
 import { FiscalReport } from './entities/fiscal-report.entity';
 import { Donor } from '../donors/entities/donor.entity';
 import { FiscalReportStatus } from './enums/fiscal-report-status.enum';
+import { ListFiscalReportResponseDto } from './dto/list-fiscal-report-response.dto';
 
 @Injectable()
 export class FiscalService {
@@ -28,73 +29,57 @@ export class FiscalService {
    * OPTIMIZATION: If a report already exists and data hasn't changed,
    * returns the existing one instead of creating duplicates.
    */
-  async generateReport(nif: string, year: number): Promise<FiscalReport> {
+  async generateReport(donorId: string, year: number): Promise<FiscalReport> {
     // 1. Validate Donor existence
     const donor = await this.donorRepository.findOne({
-      where: { fiscalId: nif },
+      where: { id: donorId },
     });
     if (!donor) {
-      throw new NotFoundException(`No donor found with NIF ${nif}`);
+      throw new NotFoundException(`No donor found with ID ${donorId}`);
     }
 
-    // 2. Fetch all CONFIRMED donations for the requested year
-    const allDonations = await this.donationRepository.find({
-      where: {
-        donorNif: nif,
-        status: 'CONFIRMED',
-      },
-      relations: ['campaign'],
-      order: { donationDate: 'ASC' },
-    });
+    const nif = donor.fiscalId;
 
-    // Filter by year in memory (Simple approach for MVP)
+    // 2. Fetch all CONFIRMED donations for the requested year
+    const allDonations = await this.donationRepository
+      .createQueryBuilder('donation')
+      .leftJoinAndSelect('donation.campaign', 'campaign')
+      .leftJoin('donation.donor', 'donor')
+      .where('donor.id = :donorId', { donorId })
+      .andWhere('donation.status = :status', { status: 'CONFIRMED' })
+      .orderBy('donation.donationDate', 'ASC')
+      .getMany();
+
+    // Filter by year in memory to ensure we only process the exact requested year
     const donationsOfYear = allDonations.filter(
       (d) => new Date(d.donationDate).getFullYear() === year,
     );
 
     if (donationsOfYear.length === 0) {
       throw new BadRequestException(
-        `No confirmed donations found for NIF ${nif} in ${year}.`,
+        `No confirmed donations found for Donor in ${year}.`,
       );
     }
 
-    // 3. Calculate Current Metrics (Total Amount & Count)
+    // 3. Calculate Current Metrics (Total Amount)
     const currentTotal = donationsOfYear.reduce(
       (acc, curr) => acc + Number(curr.amountFiat),
       0,
     );
-    const currentCount = donationsOfYear.length;
 
-    // 4. Check for an existing CURRENT report
+    // 4. Check for an existing CURRENT report and mark it as OBSOLETE
     const existingReport = await this.reportRepository.findOne({
       where: {
-        donorNif: nif,
+        donor: { id: donorId },
         year: year,
         status: FiscalReportStatus.CURRENT,
       },
     });
 
-    // --- SMART CHECK START ---
     if (existingReport) {
-      // Optimization: If Total Amount AND Number of Donations are the same,
-      // we assume nothing changed. Return the existing report.
-      if (
-        Number(existingReport.totalDonated) === currentTotal &&
-        existingReport.details?.length === currentCount
-      ) {
-        // Log for debugging
-        console.log(
-          `Report for ${nif}/${year} is up to date. Returning existing.`,
-        );
-        return existingReport;
-      }
-
-      // If data changed, mark the old one as OBSOLETE
-      console.log(`Data changed for ${nif}/${year}. Generating new version.`);
       existingReport.status = FiscalReportStatus.OBSOLETE;
       await this.reportRepository.save(existingReport);
     }
-    // --- SMART CHECK END ---
 
     // 5. Prepare the Snapshot (List of donations details)
     const detailsSnapshot = donationsOfYear.map((d) => ({
@@ -108,7 +93,7 @@ export class FiscalService {
 
     // 6. Create and Save the NEW Report
     const newReport = this.reportRepository.create({
-      donor: donor, // Link to Donor Entity
+      donor: donor,
       donorNif: nif,
       year: year,
       totalDonated: currentTotal,
@@ -122,10 +107,10 @@ export class FiscalService {
   /**
    * Get the current valid report for a user/year
    */
-  async findCurrent(nif: string, year: number): Promise<FiscalReport> {
+  async findCurrent(donorId: string, year: number): Promise<FiscalReport> {
     const report = await this.reportRepository.findOne({
       where: {
-        donorNif: nif,
+        donor: { id: donorId },
         year: year,
         status: FiscalReportStatus.CURRENT,
       },
@@ -138,5 +123,52 @@ export class FiscalService {
     }
 
     return report;
+  }
+
+  /**
+   * Get the history of fiscal reports for a specific donor
+   */
+  async findMyReports(donorId: string, limit?: number): Promise<ListFiscalReportResponseDto[]> {
+    const query = this.reportRepository
+      .createQueryBuilder('report')
+      .leftJoinAndSelect('report.donor', 'donor')
+      .where('donor.id = :donorId', { donorId })
+      .orderBy('report.generatedAt', 'DESC');
+
+    if (limit && limit > 0) {
+      query.take(limit);
+    }
+
+    const reports = await query.getMany();
+    return reports.map(r => this.mapToResponseDto(r));
+  }
+
+  /**
+   * Get the history of all fiscal reports in the system
+   */
+  async findAllReports(limit?: number): Promise<ListFiscalReportResponseDto[]> {
+    const query = this.reportRepository
+      .createQueryBuilder('report')
+      .leftJoinAndSelect('report.donor', 'donor')
+      .orderBy('report.generatedAt', 'DESC');
+
+    if (limit && limit > 0) {
+      query.take(limit);
+    }
+
+    const reports = await query.getMany();
+    return reports.map(r => this.mapToResponseDto(r));
+  }
+
+  private mapToResponseDto(report: FiscalReport): ListFiscalReportResponseDto {
+    return {
+      id: report.id,
+      year: report.year,
+      totalDonated: Number(report.totalDonated),
+      status: report.status,
+      generatedAt: new Date(report.generatedAt).toISOString(),
+      donorName: report.donor ? `${report.donor.firstName} ${report.donor.lastName}`.trim() : undefined,
+      donorNif: report.donorNif || report.donor?.fiscalId,
+    };
   }
 }
