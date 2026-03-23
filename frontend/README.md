@@ -1,59 +1,65 @@
-# HealcoinApp
+# HealCoin Frontend (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.5.
+Aplicacao web da plataforma HealCoin (SPA Angular).
 
-## Development server
+## O que este servico faz
 
-To start a local development server, run:
+- Interface para doadores e instituicoes.
+- Fluxos de autenticacao e dashboards.
+- Consumo da API do backend via proxy local.
 
-```bash
-ng serve
-```
+## Requisitos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js 20+
+- npm 10+
+- Arquivo `.env` configurado na raiz do monorepo
 
-## Code scaffolding
+## Execucao recomendada (Docker)
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Na raiz do monorepo:
 
 ```bash
-ng generate --help
+docker-compose up -d frontend backend postgres
 ```
 
-## Building
+Frontend (Docker/Nginx): `http://localhost:${FRONTEND_PORT}` (default `http://localhost:8080`)
 
-To build the project run:
+### Proxy de API
+
+No ambiente Docker, o Nginx do frontend encaminha chamadas `/api/v1/*` para o servico `backend:3000`.
+
+Variaveis relevantes:
+
+- `PORT` (porta exposta do backend no host)
+- `FRONTEND_PORT` (porta exposta do frontend no host)
+
+## Scripts
 
 ```bash
-ng build
+npm run start   # equivalente ao ng serve
+npm run build   # build de producao
+npm run watch   # build em watch (development)
+npm run test    # testes (Vitest via ng test)
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Build
 
 ```bash
-ng test
+cd frontend
+npm run build
 ```
 
-## Running end-to-end tests
+Arquivos gerados ficam em `dist/`.
 
-For end-to-end (e2e) testing, run:
+## Troubleshooting rapido
+
+- Erro de chamada para API:
+	- Verifique se o backend esta em execucao.
+	- Em Docker, a API e encaminhada por Nginx para `backend:3000`.
+
+- Problemas de build:
 
 ```bash
-ng e2e
+rm -rf .angular/cache
+npm install
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

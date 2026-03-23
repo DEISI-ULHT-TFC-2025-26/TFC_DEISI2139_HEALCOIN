@@ -5,9 +5,9 @@ services:
   postgres:
     image: postgres:15
     container_name: healcoin_db
-    # Maps the external port to the internal port using the .env file variables
+    # Maps host port (variable) to the default internal PostgreSQL port
     ports:
-      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+      - "${POSTGRES_PORT:-5432}:5432"
     # Automatically loads all environment variables from the .env file
     env_file:
       - .env
@@ -27,9 +27,9 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: healcoin_api
-    # Maps the backend port (e.g., 3000) using the .env file
+    # Maps host backend port to container internal port 3000
     ports:
-      - "${PORT}:${PORT}"
+      - "${BACKEND_PORT:-3000}:3000"
     env_file:
       - .env
     environment:
@@ -49,7 +49,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: healcoin_fe
-    # Maps the custom frontend port from .env (defaults to 8080) to Nginx's internal port 80
+    # Maps host frontend port to Nginx's internal port 80
     ports:
       - "${FRONTEND_PORT:-8080}:80"
     networks:

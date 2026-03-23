@@ -1,0 +1,145 @@
+﻿[33mÔØ»[39m Building...
+[32mÔ£ö[39m Building...
+Application bundle generation failed. [4.052 seconds] - 2026-03-21T17:33:05.367Z
+
+node.exe : 
+[1m[33m[33mÔû▓ [43;
+33m[[43;30mWARNING[43
+;33m][0m [1mNG8102: 
+The left side of this 
+nullish coalescing 
+operation does not 
+include 'null' or 
+'undefined' in its 
+type, therefore the 
+'??' operator can be 
+safely removed.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Users\nelso\AppData
+\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: ([1m[33m[33   
+ mÔ...r-compiler][    
+0m:String) [], Rem    
+oteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+
+    src/app/campaigns/c
+ampaign-card/campaign-c
+ard.html:31:9:
+[37m      31 Ôöé      
+ {{ [32mcampaign.insti
+tution.name ?? 
+'Institui├º├úo 
+desconhecid[37ma' }}
+         ÔòÁ          
+[32m~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~[0m
+
+  Warning occurs in 
+the template of 
+component CampaignCard.
+
+    src/app/campaigns/c
+ampaign-card/campaign-c
+ard.ts:9:15:
+[37m      9 Ôöé   
+templateUrl: [32m'./ca
+mpaign-card.html'[37m,
+        ÔòÁ            
+    [32m~~~~~~~~~~~~~~
+~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31
+m[[41;97mERROR[41;31m
+][0m [1mTS2551: 
+Property 
+'institutionName' does 
+not exist on type 
+'DonationHistoryDto'. 
+Did you mean 
+'institution'?[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/pages/donor
+-dashboard/donor-dashbo
+ard.html:322:101:
+[37m      322 Ôöé 
+...um text-slate-900 
+dark:text-white">{{ don
+ation.[32minstitutionN
+ame[37m }}
+          ÔòÁ          
+                       
+                  [32m
+~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+DonorDashboard.
+
+    src/app/pages/donor
+-dashboard/donor-dashbo
+ard.ts:24:15:
+[37m      24 Ôöé   
+templateUrl: [32m'./do
+nor-dashboard.html'[37
+m,
+         ÔòÁ           
+     [32m~~~~~~~~~~~~~
+~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97
+mERROR[41;31m][0m 
+[1mTS2339: Property 
+'createdAt' does not 
+exist on type 'Donation
+HistoryDto'.[0m 
+[1m[35m[plugin 
+angular-compiler][0m
+
+    src/app/pages/donor
+-dashboard/donor-dashbo
+ard.html:326:104:
+[37m      326 Ôöé 
+...ate-500 dark:text-sl
+ate-400">{{ formatDate(
+donation.[32mcreatedAt
+[37m) }}
+          ÔòÁ          
+                       
+                       
+[32m~~~~~~~~~[0m
+
+  Error occurs in the 
+template of component 
+DonorDashboard.
+
+    src/app/pages/donor
+-dashboard/donor-dashbo
+ard.ts:24:15:
+[37m      24 Ôöé   
+templateUrl: [32m'./do
+nor-dashboard.html'[37
+m,
+         ÔòÁ           
+     [32m~~~~~~~~~~~~~
+~~~~~~~~~~~[0m
+
+[39m[22m

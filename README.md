@@ -31,4 +31,57 @@ O projeto segue uma arquitetura **Monorepo** dividida em três camadas principai
 ├── /blockchain     # Contratos Inteligentes, Testes e Scripts de Deploy
 ├── /backend        # API Central, Serviços Web3 e Lógica de Negócio
 ├── /frontend       # Aplicação Web (SPA)
-└── docker-compose.yml  # Configuração da Base de Dados Local
+└── docker-compose.yml  # Configuração local (DB + serviços opcionais)
+```
+
+---
+
+## 🚀 Setup Rápido (Docker)
+
+### 1) Configurar variáveis de ambiente
+
+```bash
+cp .env.example .env
+```
+
+### 2) Subir stack
+
+```bash
+docker-compose up -d
+```
+
+### 3) Endpoints
+
+- Frontend: `http://localhost:${FRONTEND_PORT}` (default `http://localhost:8080`)
+- API: `http://localhost:${PORT}/api/v1` (default `http://localhost:3000/api/v1`)
+- PostgreSQL: `localhost:${POSTGRES_PORT}` (default `5432`)
+
+---
+
+## 📘 Documentação por Serviço
+
+- Backend: [backend/README.md](backend/README.md)
+- Frontend: [frontend/README.md](frontend/README.md)
+- Blockchain: [blockchain/README.md](blockchain/README.md)
+
+---
+
+## 🧪 Comandos Úteis
+
+```bash
+# executar stack completa via Docker
+docker-compose up -d
+
+# parar stack
+docker-compose down
+```
+
+```bash
+# acompanhar logs
+docker-compose logs -f
+
+# reiniciar apenas a API
+docker-compose restart backend
+```
+
+Para detalhes de scripts, testes e troubleshooting, consulte os READMEs de cada pasta.
