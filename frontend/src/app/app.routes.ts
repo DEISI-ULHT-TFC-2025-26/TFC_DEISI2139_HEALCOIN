@@ -4,6 +4,7 @@ import { LandingPageComponent } from './pages/landing-page/landing-page';
 import { Login } from './pages/login/login';
 import { DonorDashboard } from './pages/donor-dashboard/donor-dashboard';
 import { InstitutionDashboard } from './pages/institution-dashboard/institution-dashboard';
+import { FiscalList } from './pages/fiscal-list/fiscal-list';
 
 export const routes: Routes = [
   {
@@ -25,6 +26,11 @@ export const routes: Routes = [
     path: 'donor-dashboard',
     canActivate: [roleGuard('donor')],
     component: DonorDashboard
+  },
+  {
+    path: 'fiscal-list',
+    canActivate: [roleGuard('donor')],
+    component: FiscalList
   },
   {
     path: 'institution-dashboard',

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { WalletService } from './services/wallet.service';
 import { DonationService } from './services/donation.service';
 import { DepositService } from './services/deposit.service';
@@ -31,6 +32,7 @@ export class DonorDashboard implements OnInit {
   private depositService = inject(DepositService);
   private fiscalService = inject(FiscalService);
   private campaignService = inject(CampaignService);
+  private router = inject(Router);
 
   balance = signal<DonorBalanceDto | null>(null);
   donations = signal<DonationDto[]>([]);
@@ -184,5 +186,9 @@ export class DonorDashboard implements OnInit {
       },
       error: (err) => console.error('Error fetching all deposits', err)
     });
+  }
+
+  navigateToFiscalList(): void {
+    this.router.navigate(['/fiscal-list']);
   }
 }
