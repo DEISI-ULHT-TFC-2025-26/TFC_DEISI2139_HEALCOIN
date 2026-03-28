@@ -3,6 +3,9 @@
 > **Trabalho Final de Curso (TFC) - Engenharia Informática**
 > *Universidade Lusófona*
 
+Estado do documento: baseline operacional atual (atualizado em 2026-03-28)
+Objetivo do documento: visão global do monorepo e guia rápido de execução
+
 ## 📖 Sobre o Projeto
 O **HEALCOIN** é uma plataforma híbrida de financiamento descentralizado focada na saúde, especificamente no tratamento do Pé Diabético. Desenvolvido em parceria com a **Hotsmile Lda**, a entidade promotora do projeto, a solução utiliza a tecnologia Blockchain (Layer 2) para garantir a transparência total das doações e viabilizar micro-transações através de baixos custos operacionais.
 
@@ -44,6 +47,12 @@ O projeto segue uma arquitetura **Monorepo** dividida em três camadas principai
 cp .env.example .env
 ```
 
+PowerShell (Windows):
+
+```powershell
+Copy-Item .env.example .env
+```
+
 ### 2) Subir stack
 
 ```bash
@@ -58,6 +67,23 @@ docker-compose up -d
 - API: `http://localhost:${PORT}/api/v1` (default `http://localhost:3000/api/v1`)
 - PostgreSQL: `localhost:${POSTGRES_PORT}` (default `5432`)
 
+### 4) Autenticação (estado atual)
+
+- Login único via `POST /api/v1/auth/login`.
+- O backend responde com `access_token` (JWT Bearer).
+- O JWT inclui:
+	- `sub`: id do perfil (donor/admin/institution)
+	- `role`: `donor` | `admin` | `institution`
+	- `accountId`: id interno da conta de autenticação
+- Credenciais ficam centralizadas em `auth_accounts`.
+- As tabelas de perfil (`donors`, `admins`, `institutions`) guardam dados de domínio, não a password.
+
+Regras de criação de utilizadores:
+
+- `donor`: registo público.
+- `admin`: criação protegida por role `admin`.
+- `institution`: criação protegida por role `admin`.
+
 ---
 
 ## 📘 Documentação por Serviço
@@ -65,6 +91,7 @@ docker-compose up -d
 - Backend: [backend/README.md](backend/README.md)
 - Frontend: [frontend/README.md](frontend/README.md)
 - Blockchain: [blockchain/README.md](blockchain/README.md)
+- Modelo de Dados (PostgreSQL): [docs/database-data-model.md](docs/database-data-model.md)
 
 ---
 
@@ -86,4 +113,4 @@ docker-compose logs -f
 docker-compose restart backend
 ```
 
-Para detalhes de scripts, testes e troubleshooting, consulte os READMEs de cada pasta.
+Para detalhes de scripts, testes e resolução de problemas, consulte os READMEs de cada pasta.

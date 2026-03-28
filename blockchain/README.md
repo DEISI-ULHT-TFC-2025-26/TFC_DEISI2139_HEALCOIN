@@ -2,6 +2,9 @@
 
 Camada de smart contracts da plataforma HealCoin.
 
+Estado do documento: implementado e alinhado com a camada blockchain atual (2026-03-28)
+Objetivo do documento: referência operacional do serviço blockchain
+
 ## O que este serviço faz
 
 - Define o token ERC-20 (`HealToken.sol`).

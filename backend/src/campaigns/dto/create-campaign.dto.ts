@@ -8,6 +8,7 @@ import {
   IsUUID,
 } from 'class-validator';
 import { ValidationType } from '../enums/validation-type.enum';
+import { CampaignModelType } from '../enums/campaign-model-type.enum';
 
 /**
  * Data Transfer Object for creating a new Campaign
@@ -37,4 +38,12 @@ export class CreateCampaignDto {
   @IsOptional()
   @IsObject()
   validationMetadata?: Record<string, unknown>;
+
+  @IsOptional()
+  @IsEnum(CampaignModelType)
+  modelType?: CampaignModelType;
+
+  @IsOptional()
+  @IsNumber()
+  minClinicalAmount?: number;
 }

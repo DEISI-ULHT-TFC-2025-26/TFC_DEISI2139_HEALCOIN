@@ -19,9 +19,6 @@ export class Institution {
   @Column({ unique: true })
   email: string;
 
-  @Column({ select: false })
-  password: string;
-
   @Column()
   name: string;
 

@@ -20,7 +20,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         // Automatically load entities registered via TypeOrmModule.forFeature()
         autoLoadEntities: true,
 
-        // DEV ONLY: Automatically syncs schema changes. Disable in production.
+        // Legacy project behavior: always sync schema on startup.
         synchronize: true,
       }),
     }),

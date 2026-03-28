@@ -5,6 +5,7 @@ import {
   Param,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { CampaignsService } from './campaigns.service';
@@ -13,6 +14,8 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
+import { SubmitCampaignDocsDto } from './dto/submit-campaign-docs.dto';
+import { ReviewCampaignDto } from './dto/review-campaign.dto';
 
 @Controller('campaigns')
 export class CampaignsController {
@@ -45,8 +48,53 @@ export class CampaignsController {
     return this.campaignsService.findAll({
       limit: limit ? parseInt(limit, 10) : 10,
       search: search ?? '',
-      sort: (sort === 'asc' ? 'ASC' : 'DESC') as 'ASC' | 'DESC',
+      sort: sort === 'asc' ? 'ASC' : 'DESC',
     });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.INSTITUTION)
+  @Post(':id/docs')
+  submitDocs(
+    @Param('id') id: string,
+    @Body() dto: SubmitCampaignDocsDto,
+    @Req() req: { user?: { userId?: string; role?: Role } },
+  ) {
+    return this.campaignsService.submitCampaignDocuments(
+      id,
+      dto,
+      req.user?.userId ?? null,
+      req.user?.role ?? null,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post(':id/escrow')
+  moveToEscrow(@Param('id') id: string) {
+    return this.campaignsService.moveToEscrowAfterGoal(id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post(':id/review')
+  review(
+    @Param('id') id: string,
+    @Body() dto: ReviewCampaignDto,
+    @Req() req: { user?: { userId?: string } },
+  ) {
+    return this.campaignsService.reviewCampaign(
+      id,
+      dto,
+      req.user?.userId ?? '',
+    );
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.INSTITUTION)
+  @Get(':id/audit')
+  audit(@Param('id') id: string) {
+    return this.campaignsService.getCampaignAudit(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

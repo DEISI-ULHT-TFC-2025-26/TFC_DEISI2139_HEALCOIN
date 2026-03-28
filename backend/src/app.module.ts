@@ -15,6 +15,7 @@ import { FiscalModule } from './fiscal/fiscal.module';
 import { BlockchainModule } from './blockchain/blockchain.module';
 import { BlockchainWriterModule } from './blockchain-writer/blockchain-writer.module';
 import { DepositsModule } from './deposits/deposits.module';
+import { AuthAccountsModule } from './auth-accounts/auth-accounts.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { DepositsModule } from './deposits/deposits.module';
     BlockchainModule,
     BlockchainWriterModule,
     DepositsModule,
+    AuthAccountsModule,
   ],
   controllers: [AppController],
   providers: [

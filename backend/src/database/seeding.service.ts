@@ -1,8 +1,7 @@
 import { Injectable, OnApplicationBootstrap, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcrypt';
 import { AdminsService } from '../admins/admins.service';
-import { Role } from '../auth/roles.enum';
+import { AuthAccountsService } from '../auth-accounts/auth-accounts.service';
 
 @Injectable()
 export class SeedingService implements OnApplicationBootstrap {
@@ -10,6 +9,7 @@ export class SeedingService implements OnApplicationBootstrap {
 
   constructor(
     private readonly adminsService: AdminsService,
+    private readonly authAccountsService: AuthAccountsService,
     private readonly configService: ConfigService,
   ) {}
 
@@ -27,9 +27,9 @@ export class SeedingService implements OnApplicationBootstrap {
       return;
     }
 
-    // Check availability in Admins table
-    const existingAdmin = await this.adminsService.findByEmail(adminEmail);
-    if (existingAdmin) {
+    const existingAccount =
+      await this.authAccountsService.findByEmail(adminEmail);
+    if (existingAccount) {
       this.logger.log(`Seed check: Admin user (${adminEmail}) already exists.`);
       return;
     }
@@ -37,18 +37,16 @@ export class SeedingService implements OnApplicationBootstrap {
     this.logger.log(`Seeding initial Admin user: ${adminEmail}...`);
 
     try {
-      const hashedPassword = await bcrypt.hash(adminPassword, 10);
-
-      await this.adminsService.createAdminSeed({
+      await this.adminsService.create({
         name: adminName,
         email: adminEmail,
-        password: hashedPassword,
-        role: Role.ADMIN,
+        password: adminPassword,
       });
 
       this.logger.log('Admin user created successfully via Seed.');
-    } catch (error) {
-      this.logger.error('Failed to seed admin user', error.stack);
+    } catch (error: unknown) {
+      const stack = error instanceof Error ? error.stack : undefined;
+      this.logger.error('Failed to seed admin user', stack);
     }
   }
 }

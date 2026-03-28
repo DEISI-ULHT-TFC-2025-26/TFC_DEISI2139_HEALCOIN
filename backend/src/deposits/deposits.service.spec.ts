@@ -76,7 +76,9 @@ describe('DepositsService', () => {
     depositRepository.findOneBy.mockResolvedValue(mockDeposit);
     lockService.tryAcquireLock.mockResolvedValue(null);
 
-    await expect(service.approveTopUp('dep-1')).rejects.toThrow(ConflictException);
+    await expect(service.approveTopUp('dep-1')).rejects.toThrow(
+      ConflictException,
+    );
 
     expect(blockchainWriterService.mintHealCoins).not.toHaveBeenCalled();
     expect(lockService.releaseLock).not.toHaveBeenCalled();
@@ -111,7 +113,9 @@ describe('DepositsService', () => {
   it('should throw when deposit is not found before lock', async () => {
     depositRepository.findOneBy.mockResolvedValue(null);
 
-    await expect(service.approveTopUp('missing')).rejects.toThrow(NotFoundException);
+    await expect(service.approveTopUp('missing')).rejects.toThrow(
+      NotFoundException,
+    );
 
     expect(lockService.tryAcquireLock).not.toHaveBeenCalled();
     expect(blockchainWriterService.mintHealCoins).not.toHaveBeenCalled();
@@ -123,7 +127,9 @@ describe('DepositsService', () => {
       .mockResolvedValueOnce(mockDeposit)
       .mockResolvedValueOnce({ ...mockDeposit, status: 'COMPLETED' });
 
-    await expect(service.approveTopUp('dep-1')).rejects.toThrow(BadRequestException);
+    await expect(service.approveTopUp('dep-1')).rejects.toThrow(
+      BadRequestException,
+    );
 
     expect(blockchainWriterService.mintHealCoins).not.toHaveBeenCalled();
     expect(lockService.releaseLock).toHaveBeenCalledWith(
@@ -137,7 +143,9 @@ describe('DepositsService', () => {
     depositRepository.findOneBy
       .mockResolvedValueOnce(mockDeposit)
       .mockResolvedValueOnce(mockDeposit);
-    blockchainWriterService.mintHealCoins.mockRejectedValue(new Error('mint failed'));
+    blockchainWriterService.mintHealCoins.mockRejectedValue(
+      new Error('mint failed'),
+    );
 
     await expect(service.approveTopUp('dep-1')).rejects.toThrow(
       InternalServerErrorException,

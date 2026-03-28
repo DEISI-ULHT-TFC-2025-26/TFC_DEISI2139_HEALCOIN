@@ -35,7 +35,6 @@ export class DepositsController {
 
     // Fail-safe: If the ID is completely missing from the token
     if (!donorId) {
-      console.log('JWT Payload content:', req.user);
       throw new BadRequestException(
         'Could not extract Donor ID from access token.',
       );
@@ -69,7 +68,7 @@ export class DepositsController {
     }
 
     const parsedLimit = limit ? parseInt(limit, 10) : undefined;
-    
+
     // Call the Service to get deposits
     return this.depositsService.getDonorDeposits(donorId, parsedLimit);
   }

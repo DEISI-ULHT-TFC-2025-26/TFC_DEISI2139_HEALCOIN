@@ -2,17 +2,32 @@
 
 Aplicação web da plataforma HealCoin (SPA Angular).
 
+Estado do documento: implementado e alinhado com o frontend atual (2026-03-28)
+Objetivo do documento: referência operacional do serviço frontend
+
 ## O que este serviço faz
 
 - Interface para doadores e instituições.
 - Fluxos de autenticação e dashboards.
 - Consumo da API do backend via proxy local.
 
+## Autenticação no Frontend (atual)
+
+- Login via `POST /api/v1/auth/login`.
+- O backend retorna `access_token` (JWT).
+- O frontend envia o token em `Authorization: Bearer <token>` através do interceptor HTTP.
+
+Notas de role:
+
+- As guards de rota do frontend estão orientadas para `donor` e `institution`.
+- Fluxos de administração existem no backend/API, mas o frontend atual não está estruturado como dashboard de admin.
+- O claim `role` vem no JWT; ao integrar novos fluxos, preferir obter role a partir do token para manter consistência com o backend.
+
 ## Requisitos
 
 - Node.js 20+
 - npm 10+
-- Arquivo `.env` configurado na raiz do monorepo
+- Ficheiro `.env` configurado na raiz do monorepo
 
 ## Execução recomendada (Docker)
 
@@ -30,8 +45,8 @@ No ambiente Docker, o Nginx do frontend encaminha chamadas `/api/v1/*` para o se
 
 Variáveis relevantes:
 
-- `PORT` (porta exposta do backend no host)
 - `FRONTEND_PORT` (porta exposta do frontend no host)
+- `PORT` e `BACKEND_HOST` (usadas no `ng serve` via `proxy.conf.js` para encaminhar `/api/v1/*`)
 
 ## Scripts
 
@@ -49,7 +64,7 @@ cd frontend
 npm run build
 ```
 
-Arquivos gerados ficam em `dist/`.
+Ficheiros gerados ficam em `dist/`.
 
 ## Troubleshooting rápido
 

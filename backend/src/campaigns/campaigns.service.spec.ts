@@ -18,12 +18,23 @@ import { ValidationType } from './enums/validation-type.enum';
 import { ValidationStrategyFactory } from './strategies/validation-strategy.factory';
 import { IValidationStrategy } from './strategies/interfaces/validation-strategy.interface';
 import { LockService } from './lock.service';
+import { CampaignDocument } from './entities/campaign-document.entity';
+import { CampaignReview } from './entities/campaign-review.entity';
+import { CampaignOnchainAudit } from './entities/campaign-onchain-audit.entity';
+import { Role } from '../auth/roles.enum';
+import { CampaignReviewDecision } from './enums/campaign-review-decision.enum';
+import { CampaignModelType } from './enums/campaign-model-type.enum';
 
 describe('CampaignsService', () => {
   let service: CampaignsService;
   let campaignRepository: jest.Mocked<Repository<Campaign>>;
   let institutionRepository: jest.Mocked<Repository<Institution>>;
   let donationRepository: jest.Mocked<Repository<Donation>>;
+  let campaignDocumentRepository: jest.Mocked<Repository<CampaignDocument>>;
+  let campaignReviewRepository: jest.Mocked<Repository<CampaignReview>>;
+  let campaignOnchainAuditRepository: jest.Mocked<
+    Repository<CampaignOnchainAudit>
+  >;
   let blockchainService: jest.Mocked<BlockchainService>;
   let validationStrategyFactory: jest.Mocked<ValidationStrategyFactory>;
   let lockService: jest.Mocked<LockService>;
@@ -74,6 +85,24 @@ describe('CampaignsService', () => {
       createQueryBuilder: jest.fn(),
     };
 
+    const mockCampaignDocumentRepository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      find: jest.fn(),
+    };
+
+    const mockCampaignReviewRepository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      find: jest.fn(),
+    };
+
+    const mockCampaignOnchainAuditRepository = {
+      create: jest.fn(),
+      save: jest.fn(),
+      find: jest.fn(),
+    };
+
     const mockValidationStrategyFactory = {
       getStrategy: jest.fn(),
     };
@@ -99,6 +128,18 @@ describe('CampaignsService', () => {
           useValue: mockDonationRepository,
         },
         {
+          provide: getRepositoryToken(CampaignDocument),
+          useValue: mockCampaignDocumentRepository,
+        },
+        {
+          provide: getRepositoryToken(CampaignReview),
+          useValue: mockCampaignReviewRepository,
+        },
+        {
+          provide: getRepositoryToken(CampaignOnchainAudit),
+          useValue: mockCampaignOnchainAuditRepository,
+        },
+        {
           provide: BlockchainService,
           useValue: mockBlockchainService,
         },
@@ -117,6 +158,13 @@ describe('CampaignsService', () => {
     campaignRepository = module.get(getRepositoryToken(Campaign));
     institutionRepository = module.get(getRepositoryToken(Institution));
     donationRepository = module.get(getRepositoryToken(Donation));
+    campaignDocumentRepository = module.get(
+      getRepositoryToken(CampaignDocument),
+    );
+    campaignReviewRepository = module.get(getRepositoryToken(CampaignReview));
+    campaignOnchainAuditRepository = module.get(
+      getRepositoryToken(CampaignOnchainAudit),
+    );
     blockchainService = module.get(BlockchainService);
     validationStrategyFactory = module.get(ValidationStrategyFactory);
     lockService = module.get(LockService);
@@ -145,6 +193,7 @@ describe('CampaignsService', () => {
 
     it('should successfully create a campaign with blockchain contract', async () => {
       // Arrange
+      campaignRepository.findOne.mockResolvedValue(null);
       institutionRepository.findOne.mockResolvedValue(mockInstitution as any);
       blockchainService.createCampaignOnBlockchain.mockResolvedValue(
         '0xCampaignContract456',
@@ -156,6 +205,12 @@ describe('CampaignsService', () => {
       const result = await service.create(createCampaignDto);
 
       // Assert
+      expect(campaignRepository.findOne).toHaveBeenCalledWith({
+        where: {
+          title: createCampaignDto.title,
+          institution: { id: createCampaignDto.institutionId },
+        },
+      });
       expect(institutionRepository.findOne).toHaveBeenCalledWith({
         where: { id: createCampaignDto.institutionId },
       });
@@ -172,6 +227,8 @@ describe('CampaignsService', () => {
         status: CampaignStatus.ACTIVE,
         validationType: createCampaignDto.validationType,
         validationMetadata: createCampaignDto.validationMetadata,
+        modelType: CampaignModelType.ALL_OR_NOTHING,
+        minClinicalAmount: null,
         institution: mockInstitution,
       });
       expect(campaignRepository.save).toHaveBeenCalled();
@@ -185,6 +242,7 @@ describe('CampaignsService', () => {
         ...createCampaignDto,
         description: undefined,
       };
+      campaignRepository.findOne.mockResolvedValue(null);
       institutionRepository.findOne.mockResolvedValue(mockInstitution as any);
       blockchainService.createCampaignOnBlockchain.mockResolvedValue(
         '0xCampaignContract789',
@@ -205,6 +263,7 @@ describe('CampaignsService', () => {
 
     it('should throw NotFoundException if institution does not exist', async () => {
       // Arrange
+      campaignRepository.findOne.mockResolvedValue(null);
       institutionRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
@@ -225,6 +284,7 @@ describe('CampaignsService', () => {
         ...mockInstitution,
         walletAddress: null,
       };
+      campaignRepository.findOne.mockResolvedValue(null);
       institutionRepository.findOne.mockResolvedValue(
         institutionWithoutWallet as any,
       );
@@ -243,6 +303,7 @@ describe('CampaignsService', () => {
 
     it('should throw InternalServerErrorException if blockchain deployment fails', async () => {
       // Arrange
+      campaignRepository.findOne.mockResolvedValue(null);
       institutionRepository.findOne.mockResolvedValue(mockInstitution as any);
       blockchainService.createCampaignOnBlockchain.mockRejectedValue(
         new Error('Gas limit exceeded'),
@@ -260,6 +321,7 @@ describe('CampaignsService', () => {
 
     it('should propagate blockchain error message', async () => {
       // Arrange
+      campaignRepository.findOne.mockResolvedValue(null);
       institutionRepository.findOne.mockResolvedValue(mockInstitution as any);
       blockchainService.createCampaignOnBlockchain.mockRejectedValue(
         new Error('Insufficient funds'),
@@ -268,6 +330,64 @@ describe('CampaignsService', () => {
       // Act & Assert
       await expect(service.create(createCampaignDto)).rejects.toThrow(
         'Blockchain deployment failed: Insufficient funds',
+      );
+    });
+
+    it('should throw ConflictException when campaign title already exists', async () => {
+      // Arrange
+      institutionRepository.findOne.mockResolvedValue(mockInstitution as any);
+      campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
+
+      // Act & Assert
+      await expect(service.create(createCampaignDto)).rejects.toThrow(
+        ConflictException,
+      );
+      await expect(service.create(createCampaignDto)).rejects.toThrow(
+        'Campaign title already exists for this institution',
+      );
+
+      expect(institutionRepository.findOne).toHaveBeenCalledWith({
+        where: { id: createCampaignDto.institutionId },
+      });
+      expect(
+        blockchainService.createCampaignOnBlockchain,
+      ).not.toHaveBeenCalled();
+      expect(campaignRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('should trim campaign title before checking and creating', async () => {
+      // Arrange
+      const dtoWithSpaces = {
+        ...createCampaignDto,
+        title: '   Diabetes Treatment PT-001   ',
+      };
+      campaignRepository.findOne.mockResolvedValue(null);
+      institutionRepository.findOne.mockResolvedValue(mockInstitution as any);
+      blockchainService.createCampaignOnBlockchain.mockResolvedValue(
+        '0xCampaignContract456',
+      );
+      campaignRepository.create.mockReturnValue(mockCampaign as any);
+      campaignRepository.save.mockResolvedValue(mockCampaign as any);
+
+      // Act
+      await service.create(dtoWithSpaces);
+
+      // Assert
+      expect(campaignRepository.findOne).toHaveBeenCalledWith({
+        where: {
+          title: 'Diabetes Treatment PT-001',
+          institution: { id: dtoWithSpaces.institutionId },
+        },
+      });
+      expect(blockchainService.createCampaignOnBlockchain).toHaveBeenCalledWith(
+        'Diabetes Treatment PT-001',
+        dtoWithSpaces.description,
+        dtoWithSpaces.targetAmount,
+      );
+      expect(campaignRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Diabetes Treatment PT-001',
+        }),
       );
     });
   });
@@ -377,7 +497,9 @@ describe('CampaignsService', () => {
         }),
       };
 
-      campaignRepository.findOne = jest.fn().mockResolvedValue(mockCampaign as any);
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValue(mockCampaign as any);
       donationRepository.createQueryBuilder.mockReturnValue({
         select: jest.fn().mockReturnThis(),
         where: jest.fn().mockReturnThis(),
@@ -386,7 +508,9 @@ describe('CampaignsService', () => {
       } as any);
       validationStrategyFactory.getStrategy.mockReturnValue(strategy);
 
-      const result = await service.evaluateSettlementEligibility(mockCampaign.id);
+      const result = await service.evaluateSettlementEligibility(
+        mockCampaign.id,
+      );
 
       expect(validationStrategyFactory.getStrategy).toHaveBeenCalledWith(
         mockCampaign.validationType,
@@ -409,16 +533,247 @@ describe('CampaignsService', () => {
     });
   });
 
+  describe('moveToEscrowAfterGoal', () => {
+    it('should move campaign to docs pending when goal is reached', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.ACTIVE,
+        } as any)
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.DOCS_PENDING,
+        } as any);
+      campaignRepository.update.mockResolvedValue({ affected: 1 } as any);
+      jest.spyOn(service, 'evaluateSettlementEligibility').mockResolvedValue({
+        isEligible: true,
+        reason: 'Meta atingida',
+        readyToExecute: false,
+      } as any);
+
+      const result = await service.moveToEscrowAfterGoal(mockCampaign.id);
+
+      expect(campaignRepository.update).toHaveBeenCalledWith(
+        {
+          id: mockCampaign.id,
+          status: expect.anything(),
+        },
+        expect.objectContaining({
+          status: CampaignStatus.DOCS_PENDING,
+          goalReachedAt: expect.any(Date),
+          docsDeadlineAt: expect.any(Date),
+        }),
+      );
+      expect(result.status).toBe(CampaignStatus.DOCS_PENDING);
+    });
+
+    it('should throw when campaign is not eligible for escrow transition', async () => {
+      campaignRepository.findOne = jest.fn().mockResolvedValue({
+        ...mockCampaign,
+        status: CampaignStatus.ACTIVE,
+      } as any);
+      jest.spyOn(service, 'evaluateSettlementEligibility').mockResolvedValue({
+        isEligible: false,
+        reason: 'Meta ainda nao atingida',
+        readyToExecute: false,
+      } as any);
+
+      await expect(
+        service.moveToEscrowAfterGoal(mockCampaign.id),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(campaignRepository.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('submitCampaignDocuments', () => {
+    const docsDto = {
+      bundleHash: '0xabc123',
+      storageProvider: 's3',
+      storageRef: 's3://bucket/campaign/abc',
+    };
+
+    it('should submit docs and move campaign to clinical review', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.DOCS_PENDING,
+          institution: { id: 'institution-uuid-123' },
+        } as any)
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.CLINICAL_REVIEW,
+        } as any);
+
+      campaignDocumentRepository.create.mockReturnValue({} as any);
+      campaignDocumentRepository.save.mockResolvedValue({} as any);
+      campaignOnchainAuditRepository.create.mockReturnValue({} as any);
+      campaignOnchainAuditRepository.save.mockResolvedValue({} as any);
+      campaignRepository.update.mockResolvedValue({ affected: 1 } as any);
+
+      const result = await service.submitCampaignDocuments(
+        mockCampaign.id,
+        docsDto,
+        'institution-uuid-123',
+        Role.INSTITUTION,
+      );
+
+      expect(campaignDocumentRepository.save).toHaveBeenCalled();
+      expect(campaignOnchainAuditRepository.save).toHaveBeenCalled();
+      expect(campaignRepository.update).toHaveBeenCalledWith(
+        {
+          id: mockCampaign.id,
+          status: expect.anything(),
+        },
+        expect.objectContaining({
+          status: CampaignStatus.CLINICAL_REVIEW,
+          reviewStartedAt: expect.any(Date),
+        }),
+      );
+      expect(result.status).toBe(CampaignStatus.CLINICAL_REVIEW);
+    });
+
+    it('should block institution from submitting docs to a campaign it does not own', async () => {
+      campaignRepository.findOne = jest.fn().mockResolvedValue({
+        ...mockCampaign,
+        status: CampaignStatus.DOCS_PENDING,
+        institution: { id: 'institution-owner' },
+      } as any);
+
+      await expect(
+        service.submitCampaignDocuments(
+          mockCampaign.id,
+          docsDto,
+          'institution-other',
+          Role.INSTITUTION,
+        ),
+      ).rejects.toThrow(ConflictException);
+
+      expect(campaignDocumentRepository.save).not.toHaveBeenCalled();
+      expect(campaignRepository.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reviewCampaign', () => {
+    it('should approve campaign and move to approved for release', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.CLINICAL_REVIEW,
+        } as any)
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.APPROVED_FOR_RELEASE,
+        } as any);
+
+      campaignReviewRepository.create.mockReturnValue({} as any);
+      campaignReviewRepository.save.mockResolvedValue({} as any);
+      campaignOnchainAuditRepository.create.mockReturnValue({} as any);
+      campaignOnchainAuditRepository.save.mockResolvedValue({} as any);
+      campaignRepository.update.mockResolvedValue({ affected: 1 } as any);
+
+      const result = await service.reviewCampaign(
+        mockCampaign.id,
+        {
+          decision: CampaignReviewDecision.APPROVED,
+          reason: 'Clinically valid',
+          decisionHash: '0xdecisionHash',
+        },
+        'admin-uuid-1',
+      );
+
+      expect(campaignRepository.update).toHaveBeenCalledWith(
+        { id: mockCampaign.id, status: CampaignStatus.CLINICAL_REVIEW },
+        expect.objectContaining({
+          status: CampaignStatus.APPROVED_FOR_RELEASE,
+          reviewDecidedAt: expect.any(Date),
+          approvedForReleaseAt: expect.any(Date),
+        }),
+      );
+      expect(result.status).toBe(CampaignStatus.APPROVED_FOR_RELEASE);
+    });
+
+    it('should reject campaign and move to cancelled with refund window', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.CLINICAL_REVIEW,
+        } as any)
+        .mockResolvedValueOnce({
+          ...mockCampaign,
+          status: CampaignStatus.CANCELLED,
+        } as any);
+
+      campaignReviewRepository.create.mockReturnValue({} as any);
+      campaignReviewRepository.save.mockResolvedValue({} as any);
+      campaignOnchainAuditRepository.create.mockReturnValue({} as any);
+      campaignOnchainAuditRepository.save.mockResolvedValue({} as any);
+      campaignRepository.update.mockResolvedValue({ affected: 1 } as any);
+
+      const result = await service.reviewCampaign(
+        mockCampaign.id,
+        {
+          decision: CampaignReviewDecision.REJECTED,
+          reason: 'Missing critical docs',
+          decisionHash: '0xdecisionHash2',
+        },
+        'admin-uuid-2',
+      );
+
+      expect(campaignRepository.update).toHaveBeenCalledWith(
+        { id: mockCampaign.id, status: CampaignStatus.CLINICAL_REVIEW },
+        expect.objectContaining({
+          status: CampaignStatus.CANCELLED,
+          cancellationReasonCode: 'CLINICAL_REJECTED',
+          refundWindowOpensAt: expect.any(Date),
+          refundWindowClosesAt: expect.any(Date),
+        }),
+      );
+      expect(result.status).toBe(CampaignStatus.CANCELLED);
+    });
+  });
+
+  describe('getCampaignAudit', () => {
+    it('should return audit payload with docs, reviews and on-chain events', async () => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValue(mockCampaign as any);
+      campaignDocumentRepository.find.mockResolvedValue([
+        { id: 'doc-1' },
+      ] as any);
+      campaignReviewRepository.find.mockResolvedValue([
+        { id: 'review-1' },
+      ] as any);
+      campaignOnchainAuditRepository.find.mockResolvedValue([
+        { id: 'event-1' },
+      ] as any);
+
+      const result = await service.getCampaignAudit(mockCampaign.id);
+
+      expect(result).toEqual({
+        campaignId: mockCampaign.id,
+        status: mockCampaign.status,
+        documents: [{ id: 'doc-1' }],
+        reviews: [{ id: 'review-1' }],
+        onchainEvents: [{ id: 'event-1' }],
+      });
+    });
+  });
+
   describe('executeSettlement', () => {
     it('should throw when campaign is not eligible to execute settlement', async () => {
-      campaignRepository.findOne = jest.fn().mockResolvedValue(mockCampaign as any);
-      jest
-        .spyOn(service, 'evaluateSettlementEligibility')
-        .mockResolvedValue({
-          isEligible: true,
-          reason: 'Aguarda validacao administrativa',
-          readyToExecute: false,
-        } as any);
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValue(mockCampaign as any);
+      jest.spyOn(service, 'evaluateSettlementEligibility').mockResolvedValue({
+        isEligible: true,
+        reason: 'Aguarda validacao administrativa',
+        readyToExecute: false,
+      } as any);
 
       await expect(service.executeSettlement(mockCampaign.id)).rejects.toThrow(
         BadRequestException,
@@ -454,13 +809,11 @@ describe('CampaignsService', () => {
           releaseTxHash: '0xrelease123',
         } as any);
 
-      jest
-        .spyOn(service, 'evaluateSettlementEligibility')
-        .mockResolvedValue({
-          isEligible: true,
-          reason: 'Ready',
-          readyToExecute: true,
-        } as any);
+      jest.spyOn(service, 'evaluateSettlementEligibility').mockResolvedValue({
+        isEligible: true,
+        reason: 'Ready',
+        readyToExecute: true,
+      } as any);
 
       campaignRepository.update
         .mockResolvedValueOnce({ affected: 1 } as any)
@@ -502,9 +855,9 @@ describe('CampaignsService', () => {
     it('should throw NotFoundException when campaign does not exist', async () => {
       campaignRepository.findOne = jest.fn().mockResolvedValue(null);
 
-      await expect(service.cancelCampaign('unknown-campaign-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.cancelCampaign('unknown-campaign-id'),
+      ).rejects.toThrow(NotFoundException);
 
       expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
       expect(campaignRepository.update).not.toHaveBeenCalled();
@@ -530,25 +883,22 @@ describe('CampaignsService', () => {
       CampaignStatus.PROCESSING_RELEASE,
       CampaignStatus.COMPLETED,
       CampaignStatus.CANCELLED,
-    ])(
-      'should throw BadRequestException when status is %s',
-      async (status) => {
-        campaignRepository.findOne = jest
-          .fn()
-          .mockResolvedValue({ ...mockCampaign, status } as any);
+    ])('should throw BadRequestException when status is %s', async (status) => {
+      campaignRepository.findOne = jest
+        .fn()
+        .mockResolvedValue({ ...mockCampaign, status } as any);
 
-        await expect(service.cancelCampaign(mockCampaign.id)).rejects.toThrow(
-          BadRequestException,
-        );
+      await expect(service.cancelCampaign(mockCampaign.id)).rejects.toThrow(
+        BadRequestException,
+      );
 
-        expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
-        expect(campaignRepository.update).not.toHaveBeenCalled();
-        expect(lockService.releaseLock).toHaveBeenCalledWith(
-          expect.anything(),
-          mockCampaign.id,
-        );
-      },
-    );
+      expect(blockchainService.cancelCampaignOnChain).not.toHaveBeenCalled();
+      expect(campaignRepository.update).not.toHaveBeenCalled();
+      expect(lockService.releaseLock).toHaveBeenCalledWith(
+        expect.anything(),
+        mockCampaign.id,
+      );
+    });
 
     it('should cancel eligible campaign and persist refund transaction hash', async () => {
       campaignRepository.findOne = jest
@@ -573,10 +923,10 @@ describe('CampaignsService', () => {
       );
       expect(campaignRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({ id: mockCampaign.id }),
-        {
+        expect.objectContaining({
           status: CampaignStatus.CANCELLED,
           refundTxHash: '0xcancel123',
-        },
+        }),
       );
       expect(result.status).toBe(CampaignStatus.CANCELLED);
       expect(result.refundTxHash).toBe('0xcancel123');
@@ -587,9 +937,10 @@ describe('CampaignsService', () => {
     });
 
     it('should throw when cancellation update cannot be persisted', async () => {
-      campaignRepository.findOne = jest
-        .fn()
-        .mockResolvedValue({ ...mockCampaign, status: CampaignStatus.ACTIVE } as any);
+      campaignRepository.findOne = jest.fn().mockResolvedValue({
+        ...mockCampaign,
+        status: CampaignStatus.ACTIVE,
+      } as any);
 
       blockchainService.cancelCampaignOnChain.mockResolvedValue('0xcancel123');
       campaignRepository.update.mockResolvedValue({ affected: 0 } as any);

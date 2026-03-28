@@ -203,7 +203,9 @@ export class BlockchainService implements OnModuleInit {
       }
 
       if (rawMessage.includes('amount must be > 0')) {
-        throw new BadRequestException('Donation amount must be greater than 0.');
+        throw new BadRequestException(
+          'Donation amount must be greater than 0.',
+        );
       }
 
       throw new InternalServerErrorException(
@@ -250,7 +252,9 @@ export class BlockchainService implements OnModuleInit {
       )) as bigint;
 
       if (campaignBalance <= 0n) {
-        throw new BadRequestException('Campaign has no token funds to release.');
+        throw new BadRequestException(
+          'Campaign has no token funds to release.',
+        );
       }
 
       const campaignContract = new ethers.Contract(
@@ -277,7 +281,9 @@ export class BlockchainService implements OnModuleInit {
     }
   }
 
-  async cancelCampaignOnChain(campaignContractAddress: string): Promise<string> {
+  async cancelCampaignOnChain(
+    campaignContractAddress: string,
+  ): Promise<string> {
     try {
       if (!ethers.isAddress(campaignContractAddress)) {
         throw new BadRequestException('Invalid campaign contract address.');

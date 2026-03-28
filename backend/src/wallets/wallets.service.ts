@@ -44,7 +44,7 @@ export class WalletsService {
     // 4. Persist to database
     try {
       return await this.walletRepository.save(wallet);
-    } catch (error) {
+    } catch {
       throw new InternalServerErrorException('Failed to create wallet');
     }
   }

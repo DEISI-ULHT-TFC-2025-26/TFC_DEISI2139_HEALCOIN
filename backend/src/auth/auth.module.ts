@@ -4,14 +4,12 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
-import { DonorsModule } from '../donors/donors.module';
-import { AdminsModule } from '../admins/admins.module';
 import { JwtStrategy } from './jwt.strategy';
+import { AuthAccountsModule } from '../auth-accounts/auth-accounts.module';
 
 @Module({
   imports: [
-    DonorsModule,
-    AdminsModule,
+    AuthAccountsModule,
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],

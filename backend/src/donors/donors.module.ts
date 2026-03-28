@@ -4,8 +4,8 @@ import { DonorsService } from './donors.service';
 import { DonorsController } from './donors.controller';
 import { Donor } from './entities/donor.entity';
 import { WalletsModule } from '../wallets/wallets.module';
-import { AdminsModule } from '../admins/admins.module';
 import { BlockchainScannerModule } from '../blockchain-scanner/blockchain-scanner.module';
+import { AuthAccountsModule } from '../auth-accounts/auth-accounts.module';
 
 @Module({
   imports: [
@@ -14,9 +14,7 @@ import { BlockchainScannerModule } from '../blockchain-scanner/blockchain-scanne
 
     // Import WalletsModule to make WalletsService available
     WalletsModule,
-
-    // Import AdminsModule so DonorsService can use AdminsService (for email checks)
-    AdminsModule,
+    AuthAccountsModule,
     BlockchainScannerModule,
   ],
   controllers: [DonorsController],

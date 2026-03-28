@@ -38,7 +38,10 @@ export class LockService {
     }
   }
 
-  async releaseLock(lockConnection: QueryRunner, lockKey: string): Promise<void> {
+  async releaseLock(
+    lockConnection: QueryRunner,
+    lockKey: string,
+  ): Promise<void> {
     if (!lockConnection) {
       return;
     }

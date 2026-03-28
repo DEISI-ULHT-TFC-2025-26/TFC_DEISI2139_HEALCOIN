@@ -30,7 +30,7 @@ export class DonationsService {
     private readonly blockchainService: BlockchainService,
     private readonly scannerService: BlockchainScannerService,
     private readonly lockService: LockService,
-  ) { }
+  ) {}
 
   async create(donorId: string, dto: CreateDonationDto) {
     const lockKey = `tx_user_${donorId}`;
@@ -45,7 +45,9 @@ export class DonationsService {
     try {
       const donationAmount = Number(dto.amount);
       if (!Number.isFinite(donationAmount) || donationAmount <= 0) {
-        throw new BadRequestException('Donation amount must be greater than 0.');
+        throw new BadRequestException(
+          'Donation amount must be greater than 0.',
+        );
       }
 
       const donor = await this.donorRepository.findOne({
@@ -170,7 +172,10 @@ export class DonationsService {
   }
 
   // Método do DOADOR corrigido (Erro 500 resolvido)
-  async findMyDonations(donorId: string, limit?: number): Promise<ListDonationResponseDto[]> {
+  async findMyDonations(
+    donorId: string,
+    limit?: number,
+  ): Promise<ListDonationResponseDto[]> {
     const query = this.donationRepository
       .createQueryBuilder('donation')
       .leftJoinAndSelect('donation.campaign', 'campaign')

@@ -9,12 +9,15 @@ import * as bcrypt from 'bcrypt';
 import { Institution } from './entities/institution.entity';
 import { CreateInstitutionDto } from './dto/create-institution.dto';
 import { UpdateInstitutionDto } from './dto/update-institution.dto';
+import { Role } from '../auth/roles.enum';
+import { AuthAccountsService } from '../auth-accounts/auth-accounts.service';
 
 @Injectable()
 export class InstitutionsService {
   constructor(
     @InjectRepository(Institution)
     private readonly institutionRepository: Repository<Institution>,
+    private readonly authAccountsService: AuthAccountsService,
   ) {}
 
   async create(
@@ -31,18 +34,34 @@ export class InstitutionsService {
       throw new ConflictException('Email or Fiscal ID already exists');
     }
 
+    const existingAccount = await this.authAccountsService.findByEmail(email);
+    if (existingAccount) {
+      throw new ConflictException('Email already in use');
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const institution = this.institutionRepository.create({
       ...rest,
-      password: hashedPassword,
     });
 
-    // Critical Fix: TypeScript prevents direct conversion from Array to Object.
-    // We cast to 'unknown' first to clear the type, then to 'Institution'.
-    return (await this.institutionRepository.save(
+    const savedInstitution = (await this.institutionRepository.save(
       institution,
     )) as unknown as Institution;
+
+    try {
+      await this.authAccountsService.create({
+        email,
+        passwordHash: hashedPassword,
+        role: Role.INSTITUTION,
+        profileId: savedInstitution.id,
+      });
+    } catch (error) {
+      await this.institutionRepository.remove(savedInstitution);
+      throw error;
+    }
+
+    return savedInstitution;
   }
 
   async findAll(): Promise<Institution[]> {
@@ -78,4 +97,5 @@ export class InstitutionsService {
     const institution = await this.findOne(id);
     await this.institutionRepository.remove(institution);
   }
+
 }

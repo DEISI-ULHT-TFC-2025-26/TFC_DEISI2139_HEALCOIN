@@ -90,6 +90,7 @@
                   "}",
                   "",
                   "const token = responseBody.access_token || responseBody.accessToken || responseBody.token;",
+                  "const defaultRole = 'admin';",
                   "",
                   "pm.test('Login response contains token', function () {",
                   "  pm.expect(token).to.be.a('string').and.not.empty;",
@@ -98,31 +99,18 @@
                   "if (token) {",
                   "  pm.collectionVariables.set('accessToken', token);",
                   "",
-                  "  let role = '';",
+                  "  let payload = {};",
                   "  try {",
                   "    const base64Url = token.split('.')[1] || '';",
                   "    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');",
                   "    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);",
-                  "    const payload = JSON.parse(atob(padded));",
-                  "    role = (payload.role || payload.userRole || '').toString().toLowerCase();",
+                  "    payload = JSON.parse(atob(padded));",
                   "  } catch (error) {",
-                  "    role = '';",
+                  "    payload = {};",
                   "  }",
                   "",
-                  "  if (!role) {",
-                  "    role = 'admin';",
-                  "  }",
-                  "",
-                  "  let subjectId = '';",
-                  "  try {",
-                  "    const base64Url = token.split('.')[1] || '';",
-                  "    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');",
-                  "    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);",
-                  "    const payload = JSON.parse(atob(padded));",
-                  "    subjectId = (payload.sub || payload.userId || payload.id || '').toString();",
-                  "  } catch (error) {",
-                  "    subjectId = '';",
-                  "  }",
+                  "  const role = (payload.role || payload.userRole || defaultRole).toString().toLowerCase();",
+                  "  const subjectId = (payload.sub || payload.userId || payload.id || '').toString();",
                   "",
                   "  if (role === 'admin') {",
                   "    pm.collectionVariables.set('adminAccessToken', token);",
@@ -133,6 +121,11 @@
                   "    pm.collectionVariables.set('donorAccessToken', token);",
                   "    if (subjectId) {",
                   "      pm.collectionVariables.set('donorId', subjectId);",
+                  "    }",
+                  "  } else if (role === 'institution') {",
+                  "    pm.collectionVariables.set('institutionAccessToken', token);",
+                  "    if (subjectId) {",
+                  "      pm.collectionVariables.set('institutionId', subjectId);",
                   "    }",
                   "  }",
                   "",
@@ -191,6 +184,7 @@
                   "}",
                   "",
                   "const token = responseBody.access_token || responseBody.accessToken || responseBody.token;",
+                  "const defaultRole = 'donor';",
                   "",
                   "pm.test('Login response contains token', function () {",
                   "  pm.expect(token).to.be.a('string').and.not.empty;",
@@ -199,31 +193,18 @@
                   "if (token) {",
                   "  pm.collectionVariables.set('accessToken', token);",
                   "",
-                  "  let role = '';",
+                  "  let payload = {};",
                   "  try {",
                   "    const base64Url = token.split('.')[1] || '';",
                   "    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');",
                   "    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);",
-                  "    const payload = JSON.parse(atob(padded));",
-                  "    role = (payload.role || payload.userRole || '').toString().toLowerCase();",
+                  "    payload = JSON.parse(atob(padded));",
                   "  } catch (error) {",
-                  "    role = '';",
+                  "    payload = {};",
                   "  }",
                   "",
-                  "  if (!role) {",
-                  "    role = 'donor';",
-                  "  }",
-                  "",
-                  "  let subjectId = '';",
-                  "  try {",
-                  "    const base64Url = token.split('.')[1] || '';",
-                  "    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');",
-                  "    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);",
-                  "    const payload = JSON.parse(atob(padded));",
-                  "    subjectId = (payload.sub || payload.userId || payload.id || '').toString();",
-                  "  } catch (error) {",
-                  "    subjectId = '';",
-                  "  }",
+                  "  const role = (payload.role || payload.userRole || defaultRole).toString().toLowerCase();",
+                  "  const subjectId = (payload.sub || payload.userId || payload.id || '').toString();",
                   "",
                   "  if (role === 'admin') {",
                   "    pm.collectionVariables.set('adminAccessToken', token);",
@@ -234,6 +215,105 @@
                   "    pm.collectionVariables.set('donorAccessToken', token);",
                   "    if (subjectId) {",
                   "      pm.collectionVariables.set('donorId', subjectId);",
+                  "    }",
+                  "  } else if (role === 'institution') {",
+                  "    pm.collectionVariables.set('institutionAccessToken', token);",
+                  "    if (subjectId) {",
+                  "      pm.collectionVariables.set('institutionId', subjectId);",
+                  "    }",
+                  "  }",
+                  "",
+                  "  pm.collectionVariables.set('activeRole', role);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login (Institution)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{institutionEmail}}\",\n  \"password\": \"{{institutionPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/auth/login",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "const token = responseBody.access_token || responseBody.accessToken || responseBody.token;",
+                  "const defaultRole = 'institution';",
+                  "",
+                  "pm.test('Login response contains token', function () {",
+                  "  pm.expect(token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "if (token) {",
+                  "  pm.collectionVariables.set('accessToken', token);",
+                  "",
+                  "  let payload = {};",
+                  "  try {",
+                  "    const base64Url = token.split('.')[1] || '';",
+                  "    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');",
+                  "    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);",
+                  "    payload = JSON.parse(atob(padded));",
+                  "  } catch (error) {",
+                  "    payload = {};",
+                  "  }",
+                  "",
+                  "  const role = (payload.role || payload.userRole || defaultRole).toString().toLowerCase();",
+                  "  const subjectId = (payload.sub || payload.userId || payload.id || '').toString();",
+                  "",
+                  "  if (role === 'admin') {",
+                  "    pm.collectionVariables.set('adminAccessToken', token);",
+                  "    if (subjectId) {",
+                  "      pm.collectionVariables.set('adminId', subjectId);",
+                  "    }",
+                  "  } else if (role === 'donor') {",
+                  "    pm.collectionVariables.set('donorAccessToken', token);",
+                  "    if (subjectId) {",
+                  "      pm.collectionVariables.set('donorId', subjectId);",
+                  "    }",
+                  "  } else if (role === 'institution') {",
+                  "    pm.collectionVariables.set('institutionAccessToken', token);",
+                  "    if (subjectId) {",
+                  "      pm.collectionVariables.set('institutionId', subjectId);",
                   "    }",
                   "  }",
                   "",
@@ -596,17 +676,51 @@
               ]
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "const institutionId = responseBody.id || responseBody.institution?.id || responseBody.data?.id || '';",
+                  "if (institutionId) {",
+                  "  pm.collectionVariables.set('institutionId', institutionId.toString());",
+                  "}",
+                  "let requestBody = {};",
+                  "try {",
+                  "  requestBody = JSON.parse(pm.request.body?.raw || '{}');",
+                  "} catch (error) {",
+                  "  requestBody = {};",
+                  "}",
+                  "",
+                  "if (requestBody.email) {",
+                  "  pm.collectionVariables.set('institutionEmail', requestBody.email.toString());",
+                  "}",
+                  "if (requestBody.password) {",
+                  "  pm.collectionVariables.set('institutionPassword', requestBody.password.toString());",
+                  "}"
+                ]
+              }
+            }
+          ],
           "response": []
         },
         {
-          "name": "List Institutions",
+          "name": "List Institutions (Authenticated)",
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{donorAccessToken}}",
+                  "value": "{{accessToken}}",
                   "type": "string"
                 }
               ]
@@ -626,14 +740,14 @@
           "response": []
         },
         {
-          "name": "Get Institution By ID",
+          "name": "Get Institution By ID (Authenticated)",
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{donorAccessToken}}",
+                  "value": "{{accessToken}}",
                   "type": "string"
                 }
               ]
@@ -750,7 +864,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Nova Esperança 2026\",\n  \"description\": \"Angariação para tratamento inovador\",\n  \"targetAmount\": 100,\n  \"institutionId\": \"{{institutionId}}\",\n  \"validationType\": \"{{campaignValidationType}}\"\n}",
+              "raw": "{\n  \"title\": \"Nova Esperança 2026\",\n  \"description\": \"Angariação para tratamento inovador\",\n  \"targetAmount\": 100,\n  \"institutionId\": \"{{institutionId}}\",\n  \"validationType\": \"{{campaignValidationType}}\",\n  \"modelType\": \"{{campaignModelType}}\",\n  \"minClinicalAmount\": {{campaignMinClinicalAmount}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -767,20 +881,34 @@
               ]
             }
           },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "const campaignId = responseBody.id || responseBody.campaign?.id || responseBody.data?.id || '';",
+                  "if (campaignId) {",
+                  "  pm.collectionVariables.set('campaignId', campaignId.toString());",
+                  "}"
+                ]
+              }
+            }
+          ],
           "response": []
         },
         {
-          "name": "List Campaigns",
+          "name": "List Campaigns (Public)",
           "request": {
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{donorAccessToken}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             },
             "method": "GET",
             "header": [],
@@ -847,6 +975,262 @@
                   "}",
                   "",
                   "pm.collectionVariables.set('activeRole', 'donor');"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Move Campaign To Escrow (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/campaigns/{{campaignId}}/escrow",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "escrow"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Escrow request returns success or conflict', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 409]);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  pm.test('Escrow status moved to docs phase', function () {",
+                  "    pm.expect(['DOCS_PENDING', 'GOAL_REACHED_ESCROW', 'CLINICAL_REVIEW']).to.include(responseBody.status);",
+                  "  });",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'admin');"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Submit Campaign Docs (Institution)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{institutionAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bundleHash\": \"0xdocsHash\",\n  \"storageProvider\": \"s3\",\n  \"storageRef\": \"s3://healcoin/docs/campaign-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/campaigns/{{campaignId}}/docs",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "docs"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Submit docs returns success or known validation error', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 409]);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  pm.test('Campaign moved to clinical review', function () {",
+                  "    pm.expect(responseBody.status).to.eql('CLINICAL_REVIEW');",
+                  "  });",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'institution');"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Review Campaign (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"Clinical validation approved\",\n  \"decisionHash\": \"0xdecisionHash\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/campaigns/{{campaignId}}/review",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "review"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Review request returns success or validation error', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 409]);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  pm.test('Review transitioned campaign state', function () {",
+                  "    pm.expect(['APPROVED_FOR_RELEASE', 'CANCELLED']).to.include(responseBody.status);",
+                  "  });",
+                  "}",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'admin');"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get Campaign Audit (Admin/Institution)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/campaigns/{{campaignId}}/audit",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "audit"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Campaign audit request succeeds', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "let responseBody = {};",
+                  "try {",
+                  "  responseBody = pm.response.json();",
+                  "} catch (error) {",
+                  "  responseBody = {};",
+                  "}",
+                  "",
+                  "pm.test('Audit payload has expected collections', function () {",
+                  "  pm.expect(responseBody).to.have.property('documents');",
+                  "  pm.expect(responseBody).to.have.property('reviews');",
+                  "  pm.expect(responseBody).to.have.property('onchainEvents');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('activeRole', 'admin');"
                 ]
               }
             }
@@ -1086,6 +1470,73 @@
               }
             }
           ],
+          "response": []
+        },
+        {
+          "name": "List My Donations (Donor)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{donorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/donations/my?limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "donations",
+                "my"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Donations (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/donations?limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "donations"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
           "response": []
         }
       ]
@@ -1439,6 +1890,73 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get My Fiscal Reports",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{donorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/fiscal/my?limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "fiscal",
+                "my"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Fiscal Reports (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/fiscal?limit=10",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "fiscal"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }
@@ -1461,6 +1979,11 @@
     },
     {
       "key": "donorAccessToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "institutionAccessToken",
       "value": "",
       "type": "default"
     },
@@ -1505,6 +2028,16 @@
       "type": "default"
     },
     {
+      "key": "institutionEmail",
+      "value": "foundation@healcoin.com",
+      "type": "default"
+    },
+    {
+      "key": "institutionPassword",
+      "value": "passwordSegura123",
+      "type": "default"
+    },
+    {
       "key": "donorAddress",
       "value": "Rua do ISEP",
       "type": "default"
@@ -1537,6 +2070,16 @@
     {
       "key": "campaignValidationType",
       "value": "AUTO_GOAL",
+      "type": "default"
+    },
+    {
+      "key": "campaignModelType",
+      "value": "ALL_OR_NOTHING",
+      "type": "default"
+    },
+    {
+      "key": "campaignMinClinicalAmount",
+      "value": "0",
       "type": "default"
     },
     {

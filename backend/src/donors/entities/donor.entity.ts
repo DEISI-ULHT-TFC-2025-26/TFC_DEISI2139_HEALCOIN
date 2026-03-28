@@ -18,9 +18,6 @@ export class Donor {
   @Column({ unique: true })
   email: string;
 
-  @Column({ select: false })
-  password: string;
-
   @Column({ name: 'first_name' })
   firstName: string;
 

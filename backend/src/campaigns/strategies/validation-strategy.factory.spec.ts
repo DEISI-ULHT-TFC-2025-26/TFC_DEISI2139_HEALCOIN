@@ -25,8 +25,8 @@ describe('ValidationStrategyFactory', () => {
   });
 
   it('should throw for unsupported validation type', () => {
-    expect(() =>
-      factory.getStrategy('INVALID_TYPE' as ValidationType),
-    ).toThrow(BadRequestException);
+    expect(() => factory.getStrategy('INVALID_TYPE' as ValidationType)).toThrow(
+      BadRequestException,
+    );
   });
 });

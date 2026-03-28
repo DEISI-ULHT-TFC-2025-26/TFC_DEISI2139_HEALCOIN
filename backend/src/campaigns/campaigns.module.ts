@@ -10,11 +10,21 @@ import { ValidationStrategyFactory } from './strategies/validation-strategy.fact
 import { AutoGoalStrategy } from './strategies/implementations/auto-goal.strategy';
 import { ManualAdminStrategy } from './strategies/implementations/manual-admin.strategy';
 import { LockService } from './lock.service';
+import { CampaignDocument } from './entities/campaign-document.entity';
+import { CampaignReview } from './entities/campaign-review.entity';
+import { CampaignOnchainAudit } from './entities/campaign-onchain-audit.entity';
 
 @Module({
   imports: [
     // Registers repositories for Campaign, Institution and Donation entities
-    TypeOrmModule.forFeature([Campaign, Institution, Donation]),
+    TypeOrmModule.forFeature([
+      Campaign,
+      Institution,
+      Donation,
+      CampaignDocument,
+      CampaignReview,
+      CampaignOnchainAudit,
+    ]),
     // Imports BlockchainModule to allow usage of BlockchainService
     BlockchainModule,
   ],

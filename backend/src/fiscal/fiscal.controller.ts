@@ -1,4 +1,13 @@
-import { BadRequestException, Body, Controller, Get, Post, Query, Request, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { FiscalService } from './fiscal.service';
 import { GetFiscalSummaryDto } from './dto/get-fiscal-summary.dto';
 import { ListFiscalReportsDto } from './dto/list-fiscal-reports.dto';

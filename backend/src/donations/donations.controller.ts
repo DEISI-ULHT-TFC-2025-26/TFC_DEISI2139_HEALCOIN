@@ -48,6 +48,9 @@ export class DonationsController {
       throw new BadRequestException('Authenticated user ID is missing.');
     }
 
-    return this.donationsService.findMyDonations(authenticatedUserId, query.limit);
+    return this.donationsService.findMyDonations(
+      authenticatedUserId,
+      query.limit,
+    );
   }
 }

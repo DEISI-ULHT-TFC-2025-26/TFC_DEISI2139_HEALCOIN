@@ -52,7 +52,9 @@ export class DepositsService {
    */
   async approveTopUp(depositId: string): Promise<Deposit> {
     // Fetch once to resolve who the mint target is for lock key granularity
-    const initialDeposit = await this.depositRepository.findOneBy({ id: depositId });
+    const initialDeposit = await this.depositRepository.findOneBy({
+      id: depositId,
+    });
 
     if (!initialDeposit) {
       throw new NotFoundException('Deposit request not found.');

@@ -6,7 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, QueryFailedError, Repository } from 'typeorm';
 import { Campaign } from './entities/campaign.entity';
 import { Institution } from '../institutions/entities/institution.entity';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
@@ -16,6 +16,15 @@ import { CampaignStatus } from './enums/campaign-status.enum';
 import { ValidationStrategyFactory } from './strategies/validation-strategy.factory';
 import { EligibilityResult } from './strategies/domain/eligibility-result';
 import { LockService } from './lock.service';
+import { CampaignModelType } from './enums/campaign-model-type.enum';
+import { SubmitCampaignDocsDto } from './dto/submit-campaign-docs.dto';
+import { ReviewCampaignDto } from './dto/review-campaign.dto';
+import { CampaignDocument } from './entities/campaign-document.entity';
+import { CampaignReview } from './entities/campaign-review.entity';
+import { CampaignOnchainAudit } from './entities/campaign-onchain-audit.entity';
+import { CampaignOnchainEventType } from './enums/campaign-onchain-event-type.enum';
+import { CampaignReviewDecision } from './enums/campaign-review-decision.enum';
+import { Role } from '../auth/roles.enum';
 
 @Injectable()
 export class CampaignsService {
@@ -26,12 +35,20 @@ export class CampaignsService {
     private institutionRepository: Repository<Institution>,
     @InjectRepository(Donation)
     private donationRepository: Repository<Donation>,
+    @InjectRepository(CampaignDocument)
+    private campaignDocumentRepository: Repository<CampaignDocument>,
+    @InjectRepository(CampaignReview)
+    private campaignReviewRepository: Repository<CampaignReview>,
+    @InjectRepository(CampaignOnchainAudit)
+    private campaignOnchainAuditRepository: Repository<CampaignOnchainAudit>,
     private blockchainService: BlockchainService,
     private validationStrategyFactory: ValidationStrategyFactory,
     private lockService: LockService,
   ) {}
 
   async create(dto: CreateCampaignDto) {
+    const normalizedTitle = dto.title.trim();
+
     const institution = await this.institutionRepository.findOne({
       where: { id: dto.institutionId },
     });
@@ -44,11 +61,24 @@ export class CampaignsService {
       throw new NotFoundException('Institution has no wallet address');
     }
 
+    const existingCampaign = await this.campaignRepository.findOne({
+      where: {
+        title: normalizedTitle,
+        institution: { id: institution.id },
+      },
+    });
+
+    if (existingCampaign) {
+      throw new ConflictException(
+        'Campaign title already exists for this institution',
+      );
+    }
+
     let contractAddress: string;
 
     try {
       contractAddress = await this.blockchainService.createCampaignOnBlockchain(
-        dto.title,
+        normalizedTitle,
         dto.description || '',
         dto.targetAmount,
       );
@@ -59,17 +89,41 @@ export class CampaignsService {
     }
 
     const campaign = this.campaignRepository.create({
-      title: dto.title,
+      title: normalizedTitle,
       description: dto.description,
       targetAmount: dto.targetAmount,
       contractAddress: contractAddress,
       status: CampaignStatus.ACTIVE,
       validationType: dto.validationType,
       validationMetadata: dto.validationMetadata ?? null,
+      modelType: dto.modelType ?? CampaignModelType.ALL_OR_NOTHING,
+      minClinicalAmount: dto.minClinicalAmount ?? null,
       institution: institution,
     });
 
-    return this.campaignRepository.save(campaign);
+    try {
+      return await this.campaignRepository.save(campaign);
+    } catch (error) {
+      if (this.isUniqueViolation(error)) {
+        throw new ConflictException(
+          'Campaign title already exists for this institution',
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  private isUniqueViolation(error: unknown): boolean {
+    if (!(error instanceof QueryFailedError)) {
+      return false;
+    }
+
+    const driverError = error as QueryFailedError & {
+      driverError?: { code?: string };
+    };
+
+    return driverError.driverError?.code === '23505';
   }
 
   async findAll(
@@ -125,7 +179,9 @@ export class CampaignsService {
     }));
   }
 
-  async evaluateSettlementEligibility(campaignId: string): Promise<EligibilityResult> {
+  async evaluateSettlementEligibility(
+    campaignId: string,
+  ): Promise<EligibilityResult> {
     const campaign = await this.campaignRepository.findOne({
       where: { id: campaignId },
     });
@@ -143,6 +199,44 @@ export class CampaignsService {
       ...campaign,
       raisedAmount,
     });
+  }
+
+  async moveToEscrowAfterGoal(campaignId: string) {
+    const campaign = await this.getCampaignOrThrow(campaignId);
+
+    if (
+      ![CampaignStatus.ACTIVE, CampaignStatus.PENDING_VALIDATION].includes(
+        campaign.status,
+      )
+    ) {
+      throw new BadRequestException(
+        `Campaign cannot move to escrow from status ${campaign.status}.`,
+      );
+    }
+
+    const eligibility = await this.evaluateSettlementEligibility(campaignId);
+
+    if (!eligibility.isEligible) {
+      throw new BadRequestException(
+        `Campaign is not eligible yet: ${eligibility.reason}`,
+      );
+    }
+
+    const now = new Date();
+
+    await this.campaignRepository.update(
+      {
+        id: campaignId,
+        status: In([CampaignStatus.ACTIVE, CampaignStatus.PENDING_VALIDATION]),
+      },
+      {
+        status: CampaignStatus.DOCS_PENDING,
+        goalReachedAt: campaign.goalReachedAt ?? now,
+        docsDeadlineAt: this.addDays(now, 30),
+      },
+    );
+
+    return this.getCampaignOrThrow(campaignId);
   }
 
   async executeSettlement(campaignId: string) {
@@ -177,6 +271,7 @@ export class CampaignsService {
           status: In([
             CampaignStatus.ACTIVE,
             CampaignStatus.PENDING_VALIDATION,
+            CampaignStatus.APPROVED_FOR_RELEASE,
           ]),
         },
         {
@@ -240,6 +335,10 @@ export class CampaignsService {
       const cancellableStatuses = [
         CampaignStatus.ACTIVE,
         CampaignStatus.PENDING_VALIDATION,
+        CampaignStatus.GOAL_REACHED_ESCROW,
+        CampaignStatus.DOCS_PENDING,
+        CampaignStatus.CLINICAL_REVIEW,
+        CampaignStatus.APPROVED_FOR_RELEASE,
       ];
 
       if (!cancellableStatuses.includes(campaign.status)) {
@@ -260,6 +359,9 @@ export class CampaignsService {
         {
           status: CampaignStatus.CANCELLED,
           refundTxHash,
+          cancellationReasonCode: 'ADMIN_CANCELLED',
+          refundWindowOpensAt: new Date(),
+          refundWindowClosesAt: this.addDays(new Date(), 180),
         },
       );
 
@@ -281,6 +383,169 @@ export class CampaignsService {
     } finally {
       await this.lockService.releaseLock(lockConnection, campaignId);
     }
+  }
+
+  async submitCampaignDocuments(
+    campaignId: string,
+    dto: SubmitCampaignDocsDto,
+    submittedBy: string | null,
+    submittedByRole: Role | null,
+  ) {
+    const campaign = await this.campaignRepository.findOne({
+      where: { id: campaignId },
+      relations: ['institution'],
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    const allowedStatuses = [
+      CampaignStatus.GOAL_REACHED_ESCROW,
+      CampaignStatus.DOCS_PENDING,
+    ];
+
+    if (!allowedStatuses.includes(campaign.status)) {
+      throw new BadRequestException(
+        `Campaign cannot receive documents from status ${campaign.status}.`,
+      );
+    }
+
+    if (
+      submittedByRole === Role.INSTITUTION &&
+      campaign.institution?.id !== submittedBy
+    ) {
+      throw new ConflictException(
+        'Institution can only submit documents for own campaigns.',
+      );
+    }
+
+    await this.campaignDocumentRepository.save(
+      this.campaignDocumentRepository.create({
+        campaign,
+        bundleHash: dto.bundleHash,
+        storageProvider: dto.storageProvider,
+        storageRef: dto.storageRef,
+        submittedBy,
+      }),
+    );
+
+    await this.campaignOnchainAuditRepository.save(
+      this.campaignOnchainAuditRepository.create({
+        campaign,
+        eventType: CampaignOnchainEventType.DOCS_HASH_SUBMITTED,
+        payloadHash: dto.bundleHash,
+      }),
+    );
+
+    await this.campaignRepository.update(
+      { id: campaignId, status: In(allowedStatuses) },
+      {
+        status: CampaignStatus.CLINICAL_REVIEW,
+        reviewStartedAt: new Date(),
+      },
+    );
+
+    return this.getCampaignOrThrow(campaignId);
+  }
+
+  async reviewCampaign(
+    campaignId: string,
+    dto: ReviewCampaignDto,
+    reviewerAdminId: string,
+  ) {
+    if (!reviewerAdminId) {
+      throw new BadRequestException('Reviewer admin id is required.');
+    }
+
+    const campaign = await this.getCampaignOrThrow(campaignId);
+
+    if (campaign.status !== CampaignStatus.CLINICAL_REVIEW) {
+      throw new BadRequestException(
+        `Campaign cannot be reviewed from status ${campaign.status}.`,
+      );
+    }
+
+    await this.campaignReviewRepository.save(
+      this.campaignReviewRepository.create({
+        campaign,
+        reviewerAdminId,
+        decision: dto.decision,
+        reason: dto.reason ?? null,
+        decisionHash: dto.decisionHash ?? null,
+      }),
+    );
+
+    await this.campaignOnchainAuditRepository.save(
+      this.campaignOnchainAuditRepository.create({
+        campaign,
+        eventType: CampaignOnchainEventType.CLINICAL_DECISION_RECORDED,
+        payloadHash: dto.decisionHash ?? null,
+      }),
+    );
+
+    if (dto.decision === CampaignReviewDecision.APPROVED) {
+      await this.campaignRepository.update(
+        { id: campaignId, status: CampaignStatus.CLINICAL_REVIEW },
+        {
+          status: CampaignStatus.APPROVED_FOR_RELEASE,
+          reviewDecidedAt: new Date(),
+          approvedForReleaseAt: new Date(),
+        },
+      );
+    } else {
+      await this.campaignRepository.update(
+        { id: campaignId, status: CampaignStatus.CLINICAL_REVIEW },
+        {
+          status: CampaignStatus.CANCELLED,
+          reviewDecidedAt: new Date(),
+          cancellationReasonCode: 'CLINICAL_REJECTED',
+          refundWindowOpensAt: new Date(),
+          refundWindowClosesAt: this.addDays(new Date(), 180),
+        },
+      );
+    }
+
+    return this.getCampaignOrThrow(campaignId);
+  }
+
+  async getCampaignAudit(campaignId: string) {
+    const campaign = await this.getCampaignOrThrow(campaignId);
+
+    const [documents, reviews, onchainEvents] = await Promise.all([
+      this.campaignDocumentRepository.find({
+        where: { campaign: { id: campaignId } },
+        order: { submittedAt: 'DESC' },
+      }),
+      this.campaignReviewRepository.find({
+        where: { campaign: { id: campaignId } },
+        order: { decidedAt: 'DESC' },
+      }),
+      this.campaignOnchainAuditRepository.find({
+        where: { campaign: { id: campaignId } },
+        order: { createdAt: 'DESC' },
+      }),
+    ]);
+
+    return {
+      campaignId: campaign.id,
+      status: campaign.status,
+      documents,
+      reviews,
+      onchainEvents,
+    };
+  }
+
+  private async getCampaignOrThrow(campaignId: string): Promise<Campaign> {
+    const campaign = await this.campaignRepository.findOne({
+      where: { id: campaignId },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    return campaign;
   }
 
   private async getConfirmedRaisedAmount(campaignId: string): Promise<number> {
@@ -319,5 +584,11 @@ export class CampaignsService {
       exceededAmount,
       progressPercent,
     };
+  }
+
+  private addDays(baseDate: Date, days: number): Date {
+    const nextDate = new Date(baseDate);
+    nextDate.setDate(nextDate.getDate() + days);
+    return nextDate;
   }
 }

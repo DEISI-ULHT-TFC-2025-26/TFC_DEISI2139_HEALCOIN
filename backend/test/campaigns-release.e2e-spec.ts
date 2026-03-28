@@ -21,7 +21,9 @@ describe('Campaigns Release Endpoint (e2e)', () => {
   let executeSettlementMock: jest.MockedFunction<
     (campaignId: string) => Promise<any>
   >;
-  let cancelCampaignMock: jest.MockedFunction<(campaignId: string) => Promise<any>>;
+  let cancelCampaignMock: jest.MockedFunction<
+    (campaignId: string) => Promise<any>
+  >;
   let campaignsService: {
     executeSettlement: (campaignId: string) => Promise<any>;
     cancelCampaign: (campaignId: string) => Promise<any>;

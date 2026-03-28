@@ -55,6 +55,7 @@ describe('WalletsService', () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     jest.clearAllMocks();
   });
 
@@ -64,14 +65,11 @@ describe('WalletsService', () => {
 
   // --- TEST CASE: SUCCESSFUL CREATION ---
   it('should generate, encrypt and save a wallet when valid type is provided', async () => {
-    const mockEthersWallet = {
-      address: '0x1234567890abcdef',
-      privateKey: '0xprivatekeyabcdef',
-    };
+    const mockEthersWallet = ethers.Wallet.createRandom();
 
     const ethersSpy = jest
       .spyOn(ethers.Wallet, 'createRandom')
-      .mockReturnValue(mockEthersWallet as any);
+      .mockReturnValue(mockEthersWallet);
 
     const result = await service.createWallet(WalletOwnerType.DONOR);
 

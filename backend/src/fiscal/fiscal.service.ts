@@ -128,7 +128,10 @@ export class FiscalService {
   /**
    * Get the history of fiscal reports for a specific donor
    */
-  async findMyReports(donorId: string, limit?: number): Promise<ListFiscalReportResponseDto[]> {
+  async findMyReports(
+    donorId: string,
+    limit?: number,
+  ): Promise<ListFiscalReportResponseDto[]> {
     const query = this.reportRepository
       .createQueryBuilder('report')
       .leftJoinAndSelect('report.donor', 'donor')
@@ -140,7 +143,7 @@ export class FiscalService {
     }
 
     const reports = await query.getMany();
-    return reports.map(r => this.mapToResponseDto(r));
+    return reports.map((r) => this.mapToResponseDto(r));
   }
 
   /**
@@ -157,7 +160,7 @@ export class FiscalService {
     }
 
     const reports = await query.getMany();
-    return reports.map(r => this.mapToResponseDto(r));
+    return reports.map((r) => this.mapToResponseDto(r));
   }
 
   private mapToResponseDto(report: FiscalReport): ListFiscalReportResponseDto {
@@ -167,7 +170,9 @@ export class FiscalService {
       totalDonated: Number(report.totalDonated),
       status: report.status,
       generatedAt: new Date(report.generatedAt).toISOString(),
-      donorName: report.donor ? `${report.donor.firstName} ${report.donor.lastName}`.trim() : undefined,
+      donorName: report.donor
+        ? `${report.donor.firstName} ${report.donor.lastName}`.trim()
+        : undefined,
       donorNif: report.donorNif || report.donor?.fiscalId,
     };
   }

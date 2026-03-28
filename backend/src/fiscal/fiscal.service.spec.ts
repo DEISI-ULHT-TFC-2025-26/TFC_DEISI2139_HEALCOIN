@@ -133,10 +133,12 @@ describe('FiscalService', () => {
       donorRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(service.generateReport('non-existent-uuid', 2024)).rejects.toThrow(NotFoundException);
-      await expect(service.generateReport('non-existent-uuid', 2024)).rejects.toThrow(
-        'No donor found with ID non-existent-uuid',
-      );
+      await expect(
+        service.generateReport('non-existent-uuid', 2024),
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        service.generateReport('non-existent-uuid', 2024),
+      ).rejects.toThrow('No donor found with ID non-existent-uuid');
     });
 
     it('should throw BadRequestException when no confirmed donations found for year', async () => {
@@ -145,7 +147,9 @@ describe('FiscalService', () => {
       mockQueryBuilder.getMany.mockResolvedValue([]);
 
       // Act & Assert
-      await expect(service.generateReport('donor-uuid', 2024)).rejects.toThrow(BadRequestException);
+      await expect(service.generateReport('donor-uuid', 2024)).rejects.toThrow(
+        BadRequestException,
+      );
       await expect(service.generateReport('donor-uuid', 2024)).rejects.toThrow(
         'No confirmed donations found for Donor in 2024.',
       );
@@ -265,7 +269,9 @@ describe('FiscalService', () => {
       reportRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(service.findCurrent('donor-uuid', 2024)).rejects.toThrow(NotFoundException);
+      await expect(service.findCurrent('donor-uuid', 2024)).rejects.toThrow(
+        NotFoundException,
+      );
       await expect(service.findCurrent('donor-uuid', 2024)).rejects.toThrow(
         'No report generated yet. Please generate one first.',
       );

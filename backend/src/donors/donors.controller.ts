@@ -47,8 +47,10 @@ export class DonorsController {
   @UseGuards(JwtAuthGuard)
   @Get('balance')
   async getMyBalance(@Request() req) {
+    const donorId = req.user?.userId ?? req.user?.id;
+
     // 1. Garante que o doador existe usando o teu findOne original intacto
-    const donor = await this.donorsService.findOne(req.user.id);
+    const donor = await this.donorsService.findOne(donorId);
 
     // 2. Vai buscar apenas a carteira com a tua nova função
     const wallet = await this.donorsService.getWalletByDonorId(donor.id);

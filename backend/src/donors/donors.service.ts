@@ -11,8 +11,9 @@ import { Donor } from './entities/donor.entity';
 import { CreateDonorDto } from './dto/create-donor.dto';
 import { WalletsService } from '../wallets/wallets.service';
 import { WalletOwnerType } from '../wallets/wallet-owner.enum';
-import { AdminsService } from '../admins/admins.service';
 import { Wallet } from '../wallets/entities/wallet.entity';
+import { AuthAccountsService } from '../auth-accounts/auth-accounts.service';
+import { Role } from '../auth/roles.enum';
 
 @Injectable()
 export class DonorsService {
@@ -20,7 +21,7 @@ export class DonorsService {
     @InjectRepository(Donor)
     private readonly donorRepository: Repository<Donor>,
     private readonly walletsService: WalletsService,
-    private readonly adminsService: AdminsService,
+    private readonly authAccountsService: AuthAccountsService,
   ) {}
 
   /**
@@ -39,9 +40,9 @@ export class DonorsService {
       throw new ConflictException('Email or Fiscal ID already exists');
     }
 
-    // 2. Validation: Check if exists in Admins table (Global Email Uniqueness)
-    const existingAdmin = await this.adminsService.findByEmail(email);
-    if (existingAdmin) {
+    // 2. Validation: Check global email uniqueness in auth accounts
+    const existingAccount = await this.authAccountsService.findByEmail(email);
+    if (existingAccount) {
       throw new ConflictException('Email already in use');
     }
 
@@ -50,6 +51,7 @@ export class DonorsService {
 
     // 3. Wallet is MANDATORY for Donors
     let newWallet: Wallet | null = null;
+    let savedDonor: Donor | null = null;
 
     try {
       newWallet = await this.walletsService.createWallet(WalletOwnerType.DONOR);
@@ -58,14 +60,23 @@ export class DonorsService {
         ...rest,
         email,
         fiscalId,
-        password: hashedPassword,
         wallet: newWallet,
       });
 
-      const savedDonor = await this.donorRepository.save(donor);
-      delete (savedDonor as any).password;
-      return savedDonor;
-    } catch (error) {
+      savedDonor = await this.donorRepository.save(donor);
+
+      await this.authAccountsService.create({
+        email,
+        passwordHash: hashedPassword,
+        role: Role.DONOR,
+        profileId: savedDonor.id,
+      });
+
+      return this.findOne(savedDonor.id);
+    } catch (_error) {
+      if (savedDonor) {
+        await this.donorRepository.remove(savedDonor);
+      }
       if (newWallet) {
         await this.walletsService.removeWallet(newWallet.id);
       }
@@ -81,13 +92,6 @@ export class DonorsService {
     const donor = await this.donorRepository.findOneBy({ id });
     if (!donor) throw new NotFoundException(`Donor with ID ${id} not found`);
     return donor;
-  }
-
-  async findByEmail(email: string): Promise<Donor | null> {
-    return this.donorRepository.findOne({
-      where: { email },
-      select: ['id', 'email', 'password', 'firstName', 'lastName', 'role'],
-    });
   }
 
   async getWalletByDonorId(donorId: string): Promise<Wallet> {
