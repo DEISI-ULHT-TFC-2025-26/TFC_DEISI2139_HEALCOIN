@@ -138,7 +138,6 @@ export class DonationsService {
           firstName: donor.firstName,
           lastName: donor.lastName,
           fiscalId: donor.fiscalId,
-          role: donor.role,
         },
         campaign: {
           id: campaign.id,

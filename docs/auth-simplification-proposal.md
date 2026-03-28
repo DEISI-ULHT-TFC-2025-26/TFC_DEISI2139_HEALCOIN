@@ -31,7 +31,7 @@ A equipa assume reset de base de dados em cada novo deployment, então a altera�
 - JWT com `sub`, `email`, `role`, `accountId`
 - `sub` permanece como id de perfil por compatibilidade com endpoints existentes
 - Proteção de rotas via `JwtAuthGuard` + `RolesGuard`
-- Tabelas de perfil (`donors`, `admins`, `institutions`) não persistem password
+- Tabelas de perfil (`donors`, `admins`, `institutions`) não persistem `password` nem `role`
 
 ## Modelo Implementado
 
@@ -57,6 +57,7 @@ Observação: o modelo implementado usa `profile_id` e `role`; `profile_type` n�
 3. Tabelas de perfil deixam de ser fonte de password para autenticação.
 4. `role` usada no JWT passa a vir sempre de `auth_accounts`.
 5. Guardas de autorização (`RolesGuard`) permanecem sem mudança de comportamento.
+6. Tabelas de perfil não duplicam `role`, evitando drift com autorização.
 
 ## Plano de Implementação Executado (sem migração de dados)
 
@@ -120,8 +121,9 @@ Observação: o modelo implementado usa `profile_id` e `role`; `profile_type` n�
 1. Concluído: autenticação centralizada em `auth_accounts`.
 2. Concluído: criação de donor/admin/institution passa a criar conta de autenticação associada.
 3. Concluído: remoção de password das entidades de perfil.
-4. Concluído: e2e de registo + login por role e cenários de falha de autenticação.
-5. Validado: modelo atual corresponde ao código em `backend/src/auth/auth.service.ts` e `backend/src/auth-accounts/entities/auth-account.entity.ts`.
+4. Concluído: remoção de `role` redundante das entidades de perfil (`Admin`, `Donor`), mantendo `role` canónica em `auth_accounts`.
+5. Concluído: e2e de registo + login por role e cenários de falha de autenticação.
+6. Validado: modelo atual corresponde ao código em `backend/src/auth/auth.service.ts` e `backend/src/auth-accounts/entities/auth-account.entity.ts`.
 
 ## Fora de Escopo desta mudança
 

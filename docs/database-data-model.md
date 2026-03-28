@@ -62,12 +62,31 @@ Notas:
 - A tabela campaigns possui constraint única por instituição + título.
 - campaign_documents, campaign_reviews e campaign_onchain_audit referenciam campaigns com cascade no delete.
 - wallets foi modelada para associação 1:1 com donor ou institution.
+- A role de autenticação/autorização é canónica em auth_accounts.role.
+- As tabelas de perfil (admins, donors e institutions) não devem duplicar a role.
 
 ## 4) Regras de Integridade e Negócio
 
 - O fluxo de status de campanhas deve respeitar a máquina de estados definida no backend.
 - Mutações financeiras críticas devem usar lock transacional/advisory lock para evitar condições de corrida.
 - Operações de settlement/refund devem manter consistência entre estado off-chain e eventos on-chain.
+- A autorização por perfil deve consumir role a partir do JWT, derivado de auth_accounts.role.
+- Evitar redundância de role nas tabelas de domínio para prevenir drift entre dados de perfil e dados de autenticação.
+
+### 4.1) Diretriz de Fonte Única para Role
+
+- Fonte única: auth_accounts.role.
+- Tabelas de perfil (admins, donors, institutions): armazenam apenas dados de perfil (identidade e contacto), sem role.
+- Guards e endpoints protegidos: validam role via payload JWT (role) e não por colunas de perfil.
+
+### 4.2) Decisão Arquitetural (Resumo)
+
+Decisão | Antes | Agora | Impacto
+--- | --- | --- | ---
+Fonte de role | role distribuída entre tabelas de perfil e autenticação | role centralizada em auth_accounts.role | Menor risco de inconsistência
+Autorização | Possível ambiguidade de origem de role | JWT sempre derivado de auth_accounts | Regras de acesso mais previsíveis
+Modelo de perfil | Perfil podia duplicar dado de autorização | Perfil guarda apenas dados de domínio | Menor acoplamento entre autenticação e domínio
+Manutenção | Mudança de role exigia sincronização entre fontes | Mudança de role num ponto único | Evolução mais simples e segura
 
 ## 5) Dicionário de Dados (Template por Tabela)
 
@@ -122,14 +141,15 @@ npx typeorm-ts-node-commonjs -d src/database/typeorm.datasource.ts migration:gen
 ```
 
 Atenção:
-- Garantir exatamente um DataSource exportado em src/database/typeorm.datasource.ts.
+- No estado atual do projeto, o backend usa synchronize: true em src/database/database.module.ts e não possui src/database/typeorm.datasource.ts.
+- Se optar por voltar a migrações versionadas, criar e manter um único DataSource dedicado para CLI antes de executar o comando acima.
 - Em alterações com novas colunas NOT NULL, prever backfill para dados legados.
 
 ## 8) Próximos Passos Recomendados
 
 1. Completar o dicionário de dados para campaigns, donations, donors e wallets (prioridade alta).
 2. Adicionar imagem exportada do ERD (opcional) para apresentações do TFC.
-3. Revisar este documento em cada PR que contenha migração.
+3. Revisar este documento em cada PR que contenha migração ou refatoração de entidades/autenticação.
 
 ---
 

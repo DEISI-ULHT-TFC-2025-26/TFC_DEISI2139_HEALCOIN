@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Role } from '../../auth/roles.enum';
 
 @Entity('admins')
 export class Admin {
@@ -17,13 +16,6 @@ export class Admin {
 
   @Column()
   name: string;
-
-  @Column({
-    type: 'enum',
-    enum: Role,
-    default: Role.ADMIN,
-  })
-  role: Role;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

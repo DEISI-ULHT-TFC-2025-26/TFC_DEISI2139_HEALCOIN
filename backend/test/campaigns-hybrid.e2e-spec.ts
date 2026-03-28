@@ -15,16 +15,32 @@ import { CampaignsService } from '../src/campaigns/campaigns.service';
 import { JwtAuthGuard } from '../src/auth/jwt-auth.guard';
 import { RolesGuard } from '../src/auth/roles.guard';
 import { CampaignStatus } from '../src/campaigns/enums/campaign-status.enum';
+import { CampaignReviewDecision } from '../src/campaigns/enums/campaign-review-decision.enum';
 import { Role } from '../src/auth/roles.enum';
 
 describe('Campaigns Hybrid Endpoints (e2e)', () => {
   let app: INestApplication<App>;
 
+  type SubmitCampaignDocumentsResult = Awaited<
+    ReturnType<CampaignsService['submitCampaignDocuments']>
+  >;
+  type MoveToEscrowAfterGoalResult = Awaited<
+    ReturnType<CampaignsService['moveToEscrowAfterGoal']>
+  >;
+  type ReviewCampaignResult = Awaited<
+    ReturnType<CampaignsService['reviewCampaign']>
+  >;
+  type GetCampaignAuditResult = Awaited<
+    ReturnType<CampaignsService['getCampaignAudit']>
+  >;
+
   const campaignsService = {
-    submitCampaignDocuments: jest.fn(),
-    moveToEscrowAfterGoal: jest.fn(),
-    reviewCampaign: jest.fn(),
-    getCampaignAudit: jest.fn(),
+    submitCampaignDocuments: jest.fn<
+      CampaignsService['submitCampaignDocuments']
+    >(),
+    moveToEscrowAfterGoal: jest.fn<CampaignsService['moveToEscrowAfterGoal']>(),
+    reviewCampaign: jest.fn<CampaignsService['reviewCampaign']>(),
+    getCampaignAudit: jest.fn<CampaignsService['getCampaignAudit']>(),
   };
 
   beforeEach(async () => {
@@ -33,28 +49,36 @@ describe('Campaigns Hybrid Endpoints (e2e)', () => {
     campaignsService.reviewCampaign.mockReset();
     campaignsService.getCampaignAudit.mockReset();
 
-    campaignsService.submitCampaignDocuments.mockResolvedValue({
-      id: 'campaign-1',
-      status: CampaignStatus.CLINICAL_REVIEW,
-    });
+    campaignsService.submitCampaignDocuments.mockResolvedValue(
+      {
+        id: 'campaign-1',
+        status: CampaignStatus.CLINICAL_REVIEW,
+      } as SubmitCampaignDocumentsResult,
+    );
 
-    campaignsService.moveToEscrowAfterGoal.mockResolvedValue({
-      id: 'campaign-1',
-      status: CampaignStatus.DOCS_PENDING,
-    });
+    campaignsService.moveToEscrowAfterGoal.mockResolvedValue(
+      {
+        id: 'campaign-1',
+        status: CampaignStatus.DOCS_PENDING,
+      } as MoveToEscrowAfterGoalResult,
+    );
 
-    campaignsService.reviewCampaign.mockResolvedValue({
-      id: 'campaign-1',
-      status: CampaignStatus.APPROVED_FOR_RELEASE,
-    });
+    campaignsService.reviewCampaign.mockResolvedValue(
+      {
+        id: 'campaign-1',
+        status: CampaignStatus.APPROVED_FOR_RELEASE,
+      } as ReviewCampaignResult,
+    );
 
-    campaignsService.getCampaignAudit.mockResolvedValue({
-      campaignId: 'campaign-1',
-      status: CampaignStatus.CLINICAL_REVIEW,
-      documents: [],
-      reviews: [],
-      onchainEvents: [],
-    });
+    campaignsService.getCampaignAudit.mockResolvedValue(
+      {
+        campaignId: 'campaign-1',
+        status: CampaignStatus.CLINICAL_REVIEW,
+        documents: [],
+        reviews: [],
+        onchainEvents: [],
+      } as GetCampaignAuditResult,
+    );
 
     const jwtAuthGuardMock = {
       canActivate: (context: any) => {
@@ -210,7 +234,7 @@ describe('Campaigns Hybrid Endpoints (e2e)', () => {
 
   describe('POST /campaigns/:id/review', () => {
     const payload = {
-      decision: 'APPROVED',
+      decision: CampaignReviewDecision.APPROVED,
       reason: 'Clinical validation passed',
       decisionHash: '0xdecisionHash',
     };

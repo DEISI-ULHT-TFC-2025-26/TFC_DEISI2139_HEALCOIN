@@ -32,7 +32,6 @@ describe('DonorsService', () => {
     firstName: 'John',
     lastName: 'Doe',
     fiscalId: '123456789',
-    role: Role.DONOR,
   } as Donor;
 
   const mockWallet = {

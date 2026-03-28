@@ -25,7 +25,7 @@ Modelo de dados de autenticação:
 
 - `auth_accounts` é a fonte única de credenciais (`email`, `password_hash`, `role`, `profile_id`).
 - `donors`, `admins` e `institutions` guardam apenas dados de perfil/domínio.
-- Password não é persistida nas tabelas de perfil.
+- `password` e `role` não são persistidos nas tabelas de perfil.
 
 Autorização:
 

@@ -75,8 +75,8 @@ docker-compose up -d
 	- `sub`: id do perfil (donor/admin/institution)
 	- `role`: `donor` | `admin` | `institution`
 	- `accountId`: id interno da conta de autenticação
-- Credenciais ficam centralizadas em `auth_accounts`.
-- As tabelas de perfil (`donors`, `admins`, `institutions`) guardam dados de domínio, não a password.
+- Credenciais e autorização (role) ficam centralizadas em `auth_accounts`.
+- As tabelas de perfil (`donors`, `admins`, `institutions`) guardam apenas dados de domínio (sem `password` e sem `role`).
 
 Regras de criação de utilizadores:
 

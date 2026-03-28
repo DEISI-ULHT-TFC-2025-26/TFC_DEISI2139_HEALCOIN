@@ -23,7 +23,6 @@ describe('AdminsService', () => {
     id: 'admin-uuid-123',
     email: 'admin@test.com',
     name: 'Admin User',
-    role: Role.ADMIN,
   } as Admin;
 
   beforeEach(async () => {
@@ -83,7 +82,6 @@ describe('AdminsService', () => {
     expect(adminRepository.create).toHaveBeenCalledWith({
       email: dto.email,
       name: dto.name,
-      role: Role.ADMIN,
     });
     expect(authAccountsService.create).toHaveBeenCalledWith({
       email: dto.email,

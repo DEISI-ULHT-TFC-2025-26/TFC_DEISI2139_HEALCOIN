@@ -8,7 +8,6 @@ import {
   OneToOne,
 } from 'typeorm';
 import { Wallet } from '../../wallets/entities/wallet.entity';
-import { Role } from '../../auth/roles.enum';
 
 @Entity('donors')
 export class Donor {
@@ -23,13 +22,6 @@ export class Donor {
 
   @Column({ name: 'last_name', nullable: true }) // Admin might not have last name
   lastName: string;
-
-  @Column({
-    type: 'enum',
-    enum: Role,
-    default: Role.DONOR,
-  })
-  role: Role;
 
   // --- Fields that Admin does NOT have (Nullable) ---
 

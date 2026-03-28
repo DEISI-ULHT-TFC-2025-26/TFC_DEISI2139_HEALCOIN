@@ -33,7 +33,6 @@ export class AdminsService {
     const admin = this.adminRepository.create({
       email,
       name,
-      role: Role.ADMIN,
     });
 
     const savedAdmin = await this.adminRepository.save(admin);
@@ -89,7 +88,6 @@ export class AdminsService {
     const newAdmin = this.adminRepository.create({
       email: seedData.email,
       name: seedData.name,
-      role: Role.ADMIN,
     });
 
     const savedAdmin = await this.adminRepository.save(newAdmin);
