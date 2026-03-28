@@ -1,457 +1,105 @@
-# Project Context - Backend API & Frontend Stack
+﻿# HealCoin Frontend Rules
 
-This document serves as a comprehensive reference for the development
-team regarding the structure, endpoints, and the specific frontend
-technology stack used in this project.
+Documento de referencia para desenvolvimento frontend no monorepo HealCoin.
 
 ------------------------------------------------------------------------
 
-# 🎨 Design System & UI Rules (Figma Based)
+# 1. Objetivo e Escopo
 
-To ensure visual consistency between Angular and Figma, the following interface guidelines must be followed:
+Este ficheiro define as regras obrigatorias de UI, arquitetura e integracao API para a aplicacao Angular.
 
-## 1. Color Palette (Tailwind Map)
+Escopo:
 
-The colors are based on a "Clean & Trust" aesthetic, typical of financial/blockchain platforms.
-
--   **Primary (Action):** `bg-blue-600` (`#1D4ED8`) - Used for primary buttons, active states, and highlight icons.
--   **Surface/Background:**
-    -   General: `bg-slate-50` (`#F8FAFC`).
-    -   Cards/Content: `bg-white` (`#FFFFFF`).
--   **Status Indicators:**
-    -   **Success (Approved/Processed):** `text-emerald-500`.
-    -   **Warning (Pending):** `text-amber-500`.
-    -   **Danger (Rejected):** `text-rose-500`.
--   **Typography Colors:**
-    -   Headings: `text-slate-900`.
-    -   Body/Labels: `text-slate-600`.
-    -   Links/Hashes: `text-blue-500` (especially for blockchain TX Hashes).
-
-## 2. Typography and Style
-
--   **Font:** Modern Sans-serif (e.g., Inter or System Sans). It should prioritize legibility and a technical look.
--   **UI Components:**
-    -   **Borders:** `rounded-xl` (12px) for campaign cards and login areas.
-    -   **Shadows:** `shadow-sm` or `shadow-md` to create subtle elevation for cards over the light gray background.
-    -   **Inputs:** Thin gray borders with internal icons (`Lucide` or `Heroicons`) for quick visual feedback.
-
-## 3. Visual Feedback (UX)
-
--   **Progress Bars:** Should use a light gray background and primary blue filling to indicate the campaign fundraising status.
--   **Dark Mode:** The interface includes a dark mode toggle (moon icon in the top-right corner).
+- Interface web (SPA Angular)
+- Consumo da API NestJS
+- Regras de design system e consistencia visual
 
 ------------------------------------------------------------------------
 
-# 1. Frontend Technology Stack & Design System
-
-The frontend is built with a modern, reactive architecture designed to
-match the "Clean & Trust" aesthetic established in the Figma designs.
-
--   **Framework:** **Angular** (TypeScript).
--   **Styling:** **Tailwind CSS** using a utility-first approach for
-    responsive and consistent design.
--   **Design Language:**
-    -   **Primary Color:** Blue-600 (`#1D4ED8`) for actions and primary
-        branding.
-    -   **Status Colors:** Emerald-500 for success, Amber-500 for
-        pending, and Rose-500 for rejected states.
-    -   **Geometry:** High use of `rounded-xl` (12px) for cards and
-        input fields to maintain a modern feel.
--   **Icons:** **Lucide-Angular** or **Heroicons**, utilizing
-    thin-stroke icons for a professional, technical look.
--   **State Management & Reactivity:** **RxJS** (Observables) for
-    managing asynchronous API streams and real-time blockchain balance
-    updates.
--   **Theming:** Native support for **Dark Mode**, accessible via a
-    toggle in the top-right header.
--   **HTTP Client:** Angular `HttpClient` configured to interact with
-    the NestJS REST API using the **JWT Bearer Token** stored in
-    `LocalStorage`.
--   **Authentication Storage:** `LocalStorage` or `SessionStorage` to
-    persist the **JWT Bearer Token**.
-
-------------------------------------------------------------------------
-
-# 2. Authentication and Authorization
-
-The API utilizes **JWT (JSON Web Tokens)** to handle security via the
-`JwtAuthGuard`.
-
-## Getting the Token
-
-The token is returned after a successful login at:
-
-`POST /auth/login`
-
-## Sending the Token (Frontend)
-
-To access protected routes, the JWT token must be sent in the **Header**
-of all HTTP requests using the **Bearer format**:
-
-``` http
-Authorization: Bearer <your_jwt_token_here>
-```
-
-## Roles
-
-Some routes use the `RolesGuard`.
-
--   These routes are restricted to **Administrators (`Role.ADMIN`)**
--   Other protected routes are accessible to **any authenticated user
-    with a valid JWT**
-
-------------------------------------------------------------------------
-
-# 3. Endpoints Mapping
-
-Below is the complete list of endpoints grouped by their respective
-controllers.
-
-------------------------------------------------------------------------
-
-# 🔐 Authentication (`/auth`)
-
-### POST `/auth/login`
-
--   **Access:** Public
--   **Description:** Validates user credentials (`email` and `password`
-    via `LoginDto`)
--   **Response:** `200 OK` with JWT token on success
-
-------------------------------------------------------------------------
-
-# 🛡️ Admins (`/admins`)
-
-⚠️ **All routes require:** - `JwtAuthGuard` - `RolesGuard` -
-`Role.ADMIN`
-
-### POST `/admins`
-
-Creates a new administrator.
-
-**DTO:** `CreateAdminDto`
-
-### GET `/admins`
-
-Retrieves a list of all administrators.
-
-### GET `/admins/:id`
-
-Retrieves a specific administrator.
-
-**Parameters** - `id` → UUID
-
-------------------------------------------------------------------------
-
-# 👥 Donors (`/donors`)
-
-### POST `/donors`
-
--   **Access:** Public
--   **Description:** Registers a new donor
-
-**DTO:** `CreateDonorDto`
-
-### GET `/donors`
-
--   **Access:** Admin only
--   **Guards:** JWT + ADMIN
-
-Returns a list of all donors.
-
-### GET `/donors/profile`
-
--   **Access:** Authenticated users
-
-Returns the **profile of the currently authenticated donor**.
-
-### GET `/donors/balance`
-
--   **Access:** Authenticated users
-
-Reads and returns:
-
--   **HLC (HealCoins) balance**
--   **Native blockchain balance**
-
-Data is fetched **directly from the blockchain** using the donor wallet
-address.
-
-### GET `/donors/:id`
-
--   **Access:** Admin only
-
-Returns details of a specific donor.
-
-------------------------------------------------------------------------
-
-# 🎯 Campaigns (`/campaigns`)
-
-⚠️ **All routes require JWT authentication**
-
-### POST `/campaigns`
-
-Creates a new campaign.
-
-**DTO:** `CreateCampaignDto`
-
-**Behavior**
-
--   Deploys a **smart contract on the blockchain**
--   Returns the created campaign with the **contract address**
-
-### GET `/campaigns`
-
-Returns an array of **all campaigns**, including their **institution
-relations**.
-
-------------------------------------------------------------------------
-
-# 💰 Deposits / Top-ups (`/deposits`)
-
-### POST `/deposits/request`
-
-Simulates a **fiat top-up to a crypto wallet**.
-
-**Requirements**
-
--   Valid JWT token
-
-**Body**
-
-``` json
-{
-  "fiatAmount": number
-}
-```
-
-**Behavior**
-
--   Extracts donor ID safely from JWT payload
-
-### GET `/deposits/pending`
-
--   **Access:** Admin only
-
-Returns a list of **pending deposit requests** awaiting approval.
-
-### POST `/deposits/:id/approve`
-
--   **Access:** Admin only
-
-Approves a deposit and triggers **HealCoin minting on the blockchain**.
-
-------------------------------------------------------------------------
-
-# ❤️ Donations (`/donations`)
-
-### POST `/donations`
-
-Creates a new donation.
-
-**DTO:** `CreateDonationDto`
-
-**Behavior**
-
--   Extracts the authenticated user ID from the JWT (`userId` or `id`)
-
-------------------------------------------------------------------------
-
-# 🏢 Institutions (`/institutions`)
-
-### POST `/institutions`
-
--   **Access:** Admin only
-
-Creates a new institution.
-
-**DTO:** `CreateInstitutionDto`
-
-### GET `/institutions`
-
--   **Access:** Authenticated users
-
-Returns all institutions.
-
-### GET `/institutions/:id`
-
-Returns details of a specific institution.
-
-### PATCH `/institutions/:id`
-
--   **Access:** Admin only
-
-Updates institution data.
-
-**DTO:** `UpdateInstitutionDto`
-
-### DELETE `/institutions/:id`
-
--   **Access:** Admin only
-
-Deletes a specific institution.
-
-------------------------------------------------------------------------
-
-# 📄 Fiscal Reports (`/fiscal`)
-
-⚠️ **All routes require JWT authentication**
-
-### POST `/fiscal/generate`
-
-Generates or retrieves a **Portuguese fiscal report (Modelo 25)**.
-
-**DTO:** `GetFiscalSummaryDto`
-
-**Body**
-
-``` json
-{
-  "nif": string,
-  "year": number
-}
-```
-
-### GET `/fiscal/current`
-
-Retrieves the **current fiscal report**.
-
-**Query Parameters**
-
-    ?nif=<nif>&year=<year>
-
-Uses the same DTO:
-
-`GetFiscalSummaryDto`
-
----
-
-# ⚙️ HealCoin Development Rules
-
-These rules define the mandatory development standards to ensure architectural consistency, UI alignment with Figma, and proper data flow across the HealCoin platform.
-
----
-
-## 1. Architecture
-
-The **Frontend (Angular)** must never directly access **NestJS services**.
-
-All communication between the frontend and backend must happen strictly through **HTTP requests** using Angular's `HttpClient`.
-
-The frontend must only consume the **REST API exposed by the NestJS backend**.
-
-Correct architecture flow:
+# 2. Stack e Arquitetura
+
+- Framework: Angular (TypeScript)
+- Estilizacao: Tailwind CSS
+- Reatividade: RxJS (Observables)
+- HTTP: HttpClient com JWT Bearer
+- Icones: Lucide ou Heroicons
+
+Fluxo arquitetural obrigatorio:
 
 ```
-Angular Component
+Componente Angular
       ↓
-Angular Service
+Servico Angular
       ↓
 HttpClient
       ↓
-NestJS REST API
+API REST NestJS
 ```
 
-This ensures:
+Nunca aceder diretamente a servicos do backend fora de HTTP.
 
-- Proper separation of concerns
-- Secure API access
-- Maintainable frontend architecture
+------------------------------------------------------------------------
 
----
+# 3. Design System (Figma)
 
-## 2. UI / UX (Design System)
+Padrao visual obrigatorio:
 
-The user interface must **strictly follow the Figma design system**.
+- Cor primaria: `bg-blue-600` (`#1D4ED8`)
+- Fundo principal: `bg-slate-50`
+- Superficies/cards: `bg-white` + `shadow-sm` ou `shadow-md`
+- Bordas principais: `rounded-xl`
+- Tipografia: sans-serif moderna (Inter ou equivalente)
 
-### Required visual standards
+Cores de estado:
 
-- **Border radius:** `rounded-xl` (12px)
-- **Primary color:** `#1D4ED8`
-- **Main background:** `bg-slate-50`
-- **Cards / surfaces:** `bg-white` with `shadow-sm` or `shadow-md`
+- Sucesso: `text-emerald-500`
+- Pendente: `text-amber-500`
+- Erro/Rejeitado: `text-rose-500`
 
-These standards must be applied consistently across all components.
+UX:
 
----
+- Barra de progresso deve usar fundo neutro com preenchimento azul primario.
+- Dark mode deve manter contraste e legibilidade.
 
-## 3. Typography and Icons
+------------------------------------------------------------------------
 
-Use **modern sans-serif fonts** for readability and a professional technical appearance.
+# 4. Seguranca e Integracao API
 
-Recommended fonts:
+Autenticacao:
 
-- `Inter`
-- `System Sans`
-- or equivalent modern sans-serif fonts
+- Token obtido em `POST /auth/login`.
+- Enviar JWT no header:
 
-Icons must come exclusively from:
-
-- **Lucide**
-- **Heroicons**
-
-Avoid introducing additional icon libraries to maintain visual consistency.
-
----
-
-## 4. Data Flow and State Management
-
-All asynchronous data handling must use **RxJS Observables**.
-
-### Rules
-
-- Angular services must return **Observables**
-- Avoid unnecessary conversions to `Promise`
-- Use `pipe()` operators to transform streams
-
-Example:
-
-```typescript
-getCampaigns(): Observable<Campaign[]> {
-  return this.http.get<Campaign[]>(`${environment.apiUrl}/campaigns`);
-}
+```http
+Authorization: Bearer <token>
 ```
 
-This guarantees reactive data handling and easier state management.
+Regras:
 
----
+- Rotas admin exigem JWT + role ADMIN.
+- Rotas autenticadas exigem token valido.
+- Servicos frontend devem encapsular chamadas de API; evitar logica HTTP em componentes.
 
-## 5. UI State Feedback
+------------------------------------------------------------------------
 
-Interface states must follow the **design system status colors**.
+# 5. Qualidade e Consistencia de Codigo
 
-| State | Color |
-|------|------|
-| Success | `emerald-500` |
-| Pending | `amber-500` |
-| Error / Rejected | `rose-500` |
+- Componentes pequenos e focados.
+- Logica de negocio/API em servicos.
+- Reutilizar componentes e utilitarios antes de criar novos.
+- Preferir Observables a Promises quando nao houver necessidade real de conversao.
+- Manter nomenclatura e estrutura alinhadas com o restante projeto.
 
-These colors must be used for:
+------------------------------------------------------------------------
 
-- notifications
-- badges
-- transaction states
-- validation messages
-- request statuses
+# 6. Comandos Uteis
 
----
+```bash
+npm run start
+npm run build
+npm run test
+```
 
-## 6. Code Consistency
+------------------------------------------------------------------------
 
-The following coding practices are mandatory:
-
-- Keep **Angular components small and focused**
-- API logic must reside in **Angular services**
-- Avoid heavy logic inside **components**
-- Reuse components whenever possible
-- Follow the **design system consistently**
-
----
-
-Following these rules ensures:
-
-- consistent UI implementation
-- clean architecture
-- maintainable frontend code
-- correct integration between Angular and NestJS
-- scalable project structure
+Seguir estas regras garante consistencia visual, arquitetura limpa e integracao segura com a API.

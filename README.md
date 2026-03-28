@@ -50,6 +50,8 @@ cp .env.example .env
 docker-compose up -d
 ```
 
+> Nota: a camada `blockchain` não sobe via `docker-compose` por padrão; para compilar/testar contratos, consulte `blockchain/README.md`.
+
 ### 3) Endpoints
 
 - Frontend: `http://localhost:${FRONTEND_PORT}` (default `http://localhost:8080`)

@@ -13,7 +13,8 @@
 - **Tech Stack**: NestJS (API) | Angular (Frontend) | Hardhat/Solidity (Smart Contracts)
 - **Smart Features**: Role-based access, campaign validation strategies, wallet management, blockchain integration
 
-See [README.md](../../README.md) for the full project description.
+See [README.md](../README.md) for the full project description.
+Service-specific documentation is also available in [backend/README.md](../backend/README.md), [frontend/README.md](../frontend/README.md), and [blockchain/README.md](../blockchain/README.md).
 
 ---
 

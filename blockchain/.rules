@@ -1,0 +1,81 @@
+﻿# HealCoin Blockchain Rules
+
+Documento de referencia para desenvolvimento da camada blockchain no monorepo HealCoin.
+
+------------------------------------------------------------------------
+
+# 1. Objetivo e Escopo
+
+Este ficheiro define as regras obrigatorias para contratos Solidity, seguranca on-chain e integracao com backend.
+
+Escopo:
+
+- Contratos `HealToken.sol`, `HealProject.sol`, `HealFactory.sol`
+- Build e testes Hardhat
+- Integracao de enderecos/ABI com backend
+
+------------------------------------------------------------------------
+
+# 2. Stack e Arquitetura
+
+- Framework: Hardhat
+- Linguagem: Solidity
+- Bibliotecas: OpenZeppelin Contracts v5
+- Rede alvo: Polygon L2
+- Tipos gerados: `typechain-types/`
+
+Regras:
+
+- Manter invariantes de negocio dentro dos contratos.
+- Emitir eventos claros para mudancas de estado relevantes.
+
+------------------------------------------------------------------------
+
+# 3. Fluxos On-Chain Obrigatorios
+
+Fluxo de doacao:
+
+1. `approve()` no token
+2. `donate()` no contrato de campanha
+
+Nao usar transferencias ERC-20 diretas para contrato de projeto sem chamada de funcao de negocio.
+
+Fluxo de reembolso:
+
+- Usar pull pattern com `claimRefund()`.
+- Evitar loops de push refund.
+
+------------------------------------------------------------------------
+
+# 4. Seguranca de Contratos
+
+- Aplicar CEI (Checks-Effects-Interactions).
+- Atualizar estado interno antes de interacoes externas.
+- Definir controlo de acesso explicito para funcoes privilegiadas.
+- Evitar suposicoes implicitas sobre o `msg.sender`.
+
+------------------------------------------------------------------------
+
+# 5. Qualidade e Testes
+
+Para cada mudanca de contrato:
+
+- Compilar com sucesso
+- Executar testes de contrato
+- Validar eventos, reverts e cenarios limite
+
+Manter scripts de deploy alinhados com construtores e configuracao de rede.
+
+------------------------------------------------------------------------
+
+# 6. Comandos Uteis
+
+```bash
+npx hardhat compile
+npx hardhat test
+npx hardhat run scripts/deploy.ts --network hardhat
+```
+
+------------------------------------------------------------------------
+
+Seguir estas regras garante contratos seguros, previsiveis e integrados com o restante stack HealCoin.
