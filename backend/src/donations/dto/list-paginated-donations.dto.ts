@@ -1,0 +1,11 @@
+import { IsOptional, IsInt, Min } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { ListDonationsDto } from './list-donations.dto';
+
+export class ListPaginatedDonationsDto extends ListDonationsDto {
+  @IsOptional()
+  @Transform(({ value }) => parseInt(value, 10))
+  @IsInt()
+  @Min(1)
+  page?: number = 1;
+}

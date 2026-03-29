@@ -44,7 +44,7 @@ export class CampaignsService {
     private blockchainService: BlockchainService,
     private validationStrategyFactory: ValidationStrategyFactory,
     private lockService: LockService,
-  ) {}
+  ) { }
 
   async create(dto: CreateCampaignDto) {
     const normalizedTitle = dto.title.trim();
@@ -177,6 +177,64 @@ export class CampaignsService {
         raisedAmountByCampaign.get(campaign.id) ?? 0,
       ),
     }));
+  }
+
+  async findPaginated(
+    options: { page: number; limit: number; search: string; sort: 'ASC' | 'DESC' } = {
+      page: 1,
+      limit: 10,
+      search: '',
+      sort: 'DESC',
+    },
+  ) {
+    const { page, limit, search, sort } = options;
+    const skip = (page - 1) * limit;
+
+    const qb = this.campaignRepository
+      .createQueryBuilder('campaign')
+      .leftJoinAndSelect('campaign.institution', 'institution')
+      .orderBy('campaign.createdAt', sort)
+      .skip(skip)
+      .take(limit);
+
+    if (search && search.trim().length > 0) {
+      const term = `%${search.trim()}%`;
+      qb.where(
+        'LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term)',
+        { term },
+      );
+    }
+
+    const [campaigns, total] = await qb.getManyAndCount();
+
+    if (!campaigns.length) {
+      return { data: [], total, page, limit };
+    }
+
+    const campaignIds = campaigns.map((campaign) => campaign.id);
+
+    const totals = await this.donationRepository
+      .createQueryBuilder('donation')
+      .select('donation.campaign_id', 'campaignId')
+      .addSelect('COALESCE(SUM(donation.amount_token), 0)', 'raisedAmount')
+      .where('donation.status = :status', { status: 'CONFIRMED' })
+      .andWhere('donation.campaign_id IN (:...campaignIds)', { campaignIds })
+      .groupBy('donation.campaign_id')
+      .getRawMany<{ campaignId: string; raisedAmount: string }>();
+
+    const raisedAmountByCampaign = new Map<string, number>(
+      totals.map((row) => [row.campaignId, Number(row.raisedAmount)]),
+    );
+
+    const data = campaigns.map((campaign) => ({
+      ...campaign,
+      ...this.buildFundraisingMetrics(
+        campaign,
+        raisedAmountByCampaign.get(campaign.id) ?? 0,
+      ),
+    }));
+
+    return { data, total, page, limit };
   }
 
   async evaluateSettlementEligibility(

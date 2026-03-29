@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { WalletService } from './services/wallet.service';
@@ -182,5 +182,13 @@ export class DonorDashboard implements OnInit {
 
   navigateToFiscalList(): void {
     this.router.navigate(['/fiscal-list']);
+  }
+
+  MapsToCampaignList(): void {
+    this.router.navigate(['/campaign-list']);
+  }
+
+  MapsToDonationList(): void {
+    this.router.navigate(['/donation-list']);
   }
 }

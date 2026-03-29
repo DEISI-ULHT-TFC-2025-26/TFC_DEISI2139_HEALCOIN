@@ -16,6 +16,7 @@ import { BlockchainService } from '../blockchain/blockchain.service';
 import { BlockchainScannerService } from '../blockchain-scanner/blockchain-scanner.service';
 import { LockService } from '../campaigns/lock.service';
 import { ListDonationResponseDto } from './dto/list-donations-response.dto';
+import { PaginatedDonationResponseDto } from './dto/paginated-donation-response.dto';
 
 @Injectable()
 export class DonationsService {
@@ -193,6 +194,33 @@ export class DonationsService {
     return donations.map((d) => this.mapToResponseDto(d));
   }
 
+  async findMyDonationsPaginated(
+    donorId: string,
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<PaginatedDonationResponseDto> {
+    const skip = (page - 1) * limit;
+
+    const [donations, total] = await this.donationRepository
+      .createQueryBuilder('donation')
+      .leftJoinAndSelect('donation.campaign', 'campaign')
+      .leftJoinAndSelect('campaign.institution', 'institution')
+      .leftJoin('donation.donor', 'donor')
+      .where('donor.id = :donorId', { donorId })
+      .orderBy('donation.donationDate', 'DESC')
+      .skip(skip)
+      .take(limit)
+      .getManyAndCount();
+
+    return {
+      data: donations.map((d) => this.mapToPaginatedResponseDto(d)),
+      total,
+      page,
+      limit,
+      lastPage: Math.ceil(total / limit),
+    };
+  }
+
   // Mapeamento seguro (Erro do toISOString() resolvido)
   private mapToResponseDto(donation: Donation): ListDonationResponseDto {
     return {
@@ -202,6 +230,13 @@ export class DonationsService {
       createdAt: new Date(donation.donationDate).toISOString(),
       txHash: donation.txHash,
       institutionName: donation.campaign?.institution?.name,
+    };
+  }
+
+  private mapToPaginatedResponseDto(donation: Donation): any {
+    return {
+      ...this.mapToResponseDto(donation),
+      status: donation.status,
     };
   }
 }

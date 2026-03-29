@@ -19,7 +19,7 @@ import { ReviewCampaignDto } from './dto/review-campaign.dto';
 
 @Controller('campaigns')
 export class CampaignsController {
-  constructor(private readonly campaignsService: CampaignsService) {}
+  constructor(private readonly campaignsService: CampaignsService) { }
 
   /**
    * Creates a new campaign and deploys its smart contract on blockchain
@@ -46,6 +46,29 @@ export class CampaignsController {
     @Query('sort') sort?: string,
   ) {
     return this.campaignsService.findAll({
+      limit: limit ? parseInt(limit, 10) : 10,
+      search: search ?? '',
+      sort: sort === 'asc' ? 'ASC' : 'DESC',
+    });
+  }
+
+  /**
+   * Retrieves a paginated list of campaigns — no auth required.
+   * Supports optional query params:
+   *   - page: page number (default: 1)
+   *   - limit: number of campaigns to return (default: 10)
+   *   - search: filter by campaign title or institution name
+   *   - sort: 'asc' (oldest first) | 'desc' (newest first, default)
+   */
+  @Get('paginated')
+  findPaginated(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('sort') sort?: string,
+  ) {
+    return this.campaignsService.findPaginated({
+      page: page ? parseInt(page, 10) : 1,
       limit: limit ? parseInt(limit, 10) : 10,
       search: search ?? '',
       sort: sort === 'asc' ? 'ASC' : 'DESC',
