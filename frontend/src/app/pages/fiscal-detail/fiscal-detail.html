@@ -1,0 +1,108 @@
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Header Section -->
+    <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-4">
+        <button (click)="goBack()" class="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
+          <lucide-icon name="arrow-left" class="w-5 h-5"></lucide-icon>
+        </button>
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Detalhes da Declaração</h1>
+          <p class="text-slate-600 dark:text-slate-400">Dados fiscais para o ano {{ report()?.year }}</p>
+        </div>
+      </div>
+      <button (click)="printReport()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-lg shadow-sm transition-colors">
+        <lucide-icon name="printer" class="w-4 h-4"></lucide-icon>
+        Imprimir
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <div class="flex flex-col gap-6">
+        <div class="h-32 bg-white dark:bg-slate-800 rounded-2xl animate-pulse shadow-sm border border-slate-100 dark:border-slate-700"></div>
+        <div class="h-96 bg-white dark:bg-slate-800 rounded-2xl animate-pulse shadow-sm border border-slate-100 dark:border-slate-700"></div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700 text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-900/20 mb-4 text-rose-500">
+          <lucide-icon name="info" class="w-6 h-6"></lucide-icon>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{{ errorMessage() }}</h3>
+        <button (click)="goBack()" class="text-blue-600 hover:text-blue-700 font-medium">Voltar à lista</button>
+      </div>
+    } @else {
+      <!-- Report Metadata Summary -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center text-center">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ano Fiscal</span>
+          <span class="text-2xl font-black text-slate-900 dark:text-white">{{ report()?.year }}</span>
+        </div>
+        
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center text-center">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Estado</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase"
+            [ngClass]="report()?.status === 'CURRENT' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400'">
+            {{ report()?.status === 'CURRENT' ? 'Atual' : 'Obsoleto' }}
+          </span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col items-center text-center">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Total Doado</span>
+          <span class="text-2xl font-black text-blue-600 dark:text-blue-400">€{{ report()?.totalDonated | number:'1.2-2' }}</span>
+        </div>
+      </section>
+
+      <!-- Details Table Section -->
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-50 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Histórico de Doações (Snapshot)</h2>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-xs font-bold text-slate-400 dark:text-slate-500 border-b border-slate-50 dark:border-slate-700 uppercase">
+                <th class="px-6 py-4">Data</th>
+                <th class="px-6 py-4">Campanha</th>
+                <th class="px-6 py-4 text-right pr-12">Valor</th>
+                <th class="px-6 py-4">TX Hash</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50 dark:divide-slate-700">
+              @for (item of report()?.details; track item.id) {
+                <tr class="text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50/50 dark:hover:bg-slate-700/50 transition-colors">
+                  <td class="px-6 py-4 whitespace-nowrap">{{ item.date | date:'shortDate' }}</td>
+                  <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">{{ item.campaignTitle }}</td>
+                  <td class="px-6 py-4 text-right pr-12 font-bold text-slate-900 dark:text-white">€{{ item.amount | number:'1.2-2' }}</td>
+                  <td class="px-6 py-4">
+                    <code class="text-xs bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded text-blue-600 dark:text-blue-400 truncate max-w-[120px] block" title="{{ item.txHash }}">
+                      {{ item.txHash }}
+                    </code>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (report()?.details?.length === 0) {
+          <div class="text-center py-12">
+            <p class="text-sm text-slate-500">Nenhuns dados detalhados encontrados para este relatório.</p>
+          </div>
+        }
+      </section>
+
+      <!-- Footer Info -->
+      <footer class="mt-8 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800 rounded-2xl p-6 flex gap-4">
+        <lucide-icon name="info" class="w-6 h-6 text-blue-500 shrink-0"></lucide-icon>
+        <div>
+          <h4 class="text-sm font-bold text-blue-700 dark:text-blue-400 mb-1">Nota Fiscal Complementar</h4>
+          <p class="text-xs text-blue-600/80 dark:text-blue-400/70 leading-relaxed font-medium">
+            Este relatório contém um snapshot das suas doações confirmadas para o ano fiscal indicado. Ele pode ser utilizado para efeitos de dedução à coleta de IRS de acordo com o estatuto do mecenato em vigor. A NIF registada no momento da geração é <strong>{{ report()?.donorNif }}</strong>.
+          </p>
+        </div>
+      </footer>
+    }
+  </div>
+</div>

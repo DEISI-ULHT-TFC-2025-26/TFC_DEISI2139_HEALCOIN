@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Post,
+  Param,
   Query,
   Request,
   UseGuards,
@@ -63,6 +64,21 @@ export class FiscalController {
       throw new BadRequestException('Authenticated user ID missing.');
     }
     return this.fiscalService.findMyReports(donorId, dto.limit);
+  }
+
+  /**
+   * Retrieves a specific fiscal report by ID
+   * @requires JWT authentication
+   * @returns Full fiscal report with details
+   */
+  @UseGuards(JwtAuthGuard)
+  @Get(':id')
+  findById(@Request() req, @Param('id') id: string) {
+    const donorId = req.user?.userId ?? req.user?.id;
+    if (!donorId) {
+      throw new BadRequestException('Authenticated user ID missing.');
+    }
+    return this.fiscalService.findById(donorId, id);
   }
 
   /**

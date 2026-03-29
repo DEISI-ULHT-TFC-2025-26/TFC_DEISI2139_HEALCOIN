@@ -8,6 +8,7 @@ import { FiscalList } from './pages/fiscal-list/fiscal-list';
 import { DepositList } from './pages/deposit-list/deposit-list';
 import { CampaignList } from './pages/campaign-list/campaign-list';
 import { DonationList } from './pages/donation-list/donation-list';
+import { FiscalDetail } from './pages/fiscal-detail/fiscal-detail';
 
 export const routes: Routes = [
   {
@@ -39,6 +40,11 @@ export const routes: Routes = [
     path: 'fiscal-list',
     canActivate: [roleGuard('donor')],
     component: FiscalList
+  },
+  {
+    path: 'fiscal-detail/:id',
+    canActivate: [roleGuard('donor')],
+    component: FiscalDetail
   },
   {
     path: 'campaign-list',

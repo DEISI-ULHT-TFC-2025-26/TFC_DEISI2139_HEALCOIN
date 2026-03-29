@@ -45,8 +45,7 @@ export class FiscalList implements OnInit {
   }
 
   openReportDetails(id: string): void {
-    console.log('Opened report details for id:', id);
-    // Detail modal/logic out of scope
+    this.router.navigate(['/fiscal-detail', id]);
   }
 
   openFiscalModal(): void {

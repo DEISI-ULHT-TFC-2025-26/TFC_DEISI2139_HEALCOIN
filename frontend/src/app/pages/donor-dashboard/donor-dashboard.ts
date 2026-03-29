@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { WalletService } from './services/wallet.service';
@@ -173,7 +173,7 @@ export class DonorDashboard implements OnInit {
   }
 
   openReportDetails(id: string): void {
-    console.log('Abrir detalhes do report:', id);
+    this.router.navigate(['/fiscal-detail', id]);
   }
 
   navigateToDepositList(): void {

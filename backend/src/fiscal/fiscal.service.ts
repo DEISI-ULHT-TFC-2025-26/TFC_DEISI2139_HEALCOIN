@@ -126,6 +126,24 @@ export class FiscalService {
   }
 
   /**
+   * Get a specific fiscal report by ID
+   */
+  async findById(donorId: string, id: string): Promise<FiscalReport> {
+    const report = await this.reportRepository.findOne({
+      where: {
+        id: id,
+        donor: { id: donorId },
+      },
+    });
+
+    if (!report) {
+      throw new NotFoundException(`No fiscal report found with ID ${id}`);
+    }
+
+    return report;
+  }
+
+  /**
    * Get the history of fiscal reports for a specific donor
    */
   async findMyReports(
