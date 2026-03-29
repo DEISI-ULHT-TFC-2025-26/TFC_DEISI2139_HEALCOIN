@@ -47,7 +47,7 @@
             </div>
             <div class="flex items-center gap-2">
               <button (click)="openFiscalModal()"
-                class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors">
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-lg shadow-sm transition-colors">
                 <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
                 Gerar Nova Declaração
               </button>
@@ -116,11 +116,18 @@
               <lucide-icon name="credit-card" class="w-6 h-6 text-blue-600 dark:text-blue-400"></lucide-icon>
               <h2 class="text-lg font-bold text-slate-900 dark:text-white">Últimos Depósitos</h2>
             </div>
-            <button (click)="viewAllDeposits()"
-              class="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors">
-              Lista Completa
-              <lucide-icon name="arrow-right" class="w-4 h-4"></lucide-icon>
-            </button>
+            <div class="flex items-center gap-2">
+              <button (click)="openTopUpModal()"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-lg shadow-sm transition-colors">
+                <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+                Depositar
+              </button>
+              <button (click)="navigateToDepositList()"
+                class="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors">
+                Lista Completa
+                <lucide-icon name="arrow-right" class="w-4 h-4"></lucide-icon>
+              </button>
+            </div>
           </div>
 
           <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
@@ -160,7 +167,7 @@
                   <td class="px-4 py-3 font-medium text-slate-900 dark:text-white">€{{ deposit.fiatAmount }}</td>
                   <td class="px-4 py-3">
                     <span class="px-2 py-1 text-xs font-medium rounded-full" [ngClass]="{
-                            'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400': deposit.status === 'APPROVED',
+                            'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400': deposit.status === 'COMPLETED',
                             'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400': deposit.status === 'PENDING',
                             'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400': deposit.status === 'REJECTED'
                           }">

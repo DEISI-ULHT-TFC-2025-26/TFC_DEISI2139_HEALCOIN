@@ -14,4 +14,8 @@ export class FiscalListService {
   getAllReports(): Observable<FiscalListDto[]> {
     return this.http.get<FiscalListDto[]>(`${this.apiUrl}/my`);
   }
+
+  generateReport(year: number): Observable<FiscalListDto> {
+    return this.http.post<FiscalListDto>(this.apiUrl, { year });
+  }
 }

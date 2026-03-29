@@ -2,7 +2,7 @@ export interface DepositDto {
   id: string;
   amount: number;
   fiatAmount: number;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: 'PENDING' | 'COMPLETED' | 'REJECTED';
   createdAt: string;
 }
 

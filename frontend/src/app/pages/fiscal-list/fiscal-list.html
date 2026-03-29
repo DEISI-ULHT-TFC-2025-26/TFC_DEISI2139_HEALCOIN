@@ -4,10 +4,15 @@
       <button (click)="goBack()" class="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
         <lucide-icon name="arrow-left" class="w-5 h-5"></lucide-icon>
       </button>
-      <div>
+      <div class="flex-1">
         <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Declarações Fiscais</h1>
         <p class="text-slate-600 dark:text-slate-400">Histórico completo das suas declarações fiscais</p>
       </div>
+      <button (click)="openFiscalModal()"
+        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-lg shadow-sm transition-colors">
+        <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+        Gerar Nova
+      </button>
     </div>
 
     <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
@@ -58,4 +63,46 @@
       </div>
     </div>
   </div>
+
+  <!-- FISCAL GENERATE MODAL (Imported from Dashboard) -->
+  @if (isFiscalModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-sm overflow-hidden" role="dialog" aria-modal="true">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Gerar Declaração Fiscal</h3>
+        <button (click)="closeFiscalModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+          <lucide-icon name="x" class="w-5 h-5"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+          Selecione o ano para o qual pretende gerar ou atualizar a declaração (apenas doações confirmadas).
+        </p>
+
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Ano Fiscal</label>
+          <input type="number" [value]="fiscalYear()" (input)="setFiscalYear($event)" min="2000" max="2100"
+            class="w-full px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all outline-none">
+        </div>
+
+        <div class="flex gap-3">
+          <button (click)="closeFiscalModal()"
+            class="flex-1 py-2.5 px-4 bg-slate-100 text-slate-700 font-medium rounded-xl hover:bg-slate-200 transition-colors dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600">
+            Cancelar
+          </button>
+          <button (click)="generateFiscalReport()" [disabled]="isGeneratingFiscal() || !fiscalYear()"
+            class="flex-1 py-2.5 px-4 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-600/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+            @if (isGeneratingFiscal()) {
+            <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+            A carregar
+            } @else {
+            Gerar
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
 </div>

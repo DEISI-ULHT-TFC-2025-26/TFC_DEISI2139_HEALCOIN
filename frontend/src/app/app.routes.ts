@@ -5,6 +5,7 @@ import { Login } from './pages/login/login';
 import { DonorDashboard } from './pages/donor-dashboard/donor-dashboard';
 import { InstitutionDashboard } from './pages/institution-dashboard/institution-dashboard';
 import { FiscalList } from './pages/fiscal-list/fiscal-list';
+import { DepositList } from './pages/deposit-list/deposit-list';
 
 export const routes: Routes = [
   {
@@ -28,6 +29,11 @@ export const routes: Routes = [
     component: DonorDashboard
   },
   {
+    path: 'deposit-list',
+    canActivate: [roleGuard('donor')],
+    component: DepositList
+  },
+  {
     path: 'fiscal-list',
     canActivate: [roleGuard('donor')],
     component: FiscalList
@@ -42,3 +48,4 @@ export const routes: Routes = [
     redirectTo: ''
   }
 ];
+

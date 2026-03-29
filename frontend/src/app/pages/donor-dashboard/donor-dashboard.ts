@@ -53,7 +53,7 @@ export class DonorDashboard implements OnInit {
   // Fiscal States
   isFiscalModalOpen = signal(false);
   isGeneratingFiscal = signal(false);
-  fiscalYear = signal<number>(new Date().getFullYear() - 1);
+  fiscalYear = signal<number>(new Date().getFullYear());
 
   ngOnInit(): void {
     this.loadBalance();
@@ -176,16 +176,8 @@ export class DonorDashboard implements OnInit {
     console.log('Abrir detalhes do report:', id);
   }
 
-  viewAllDeposits(): void {
-    // Fetches all deposits and logs them as requested
-    console.log('Fetching all donor deposits...');
-    this.depositService.getAllDeposits().subscribe({
-      next: (data) => {
-        console.log('All deposits:', data);
-        alert(`Foram carregados ${data.length} depósitos no histórico. Verifique a consola!`);
-      },
-      error: (err) => console.error('Error fetching all deposits', err)
-    });
+  navigateToDepositList(): void {
+    this.router.navigate(['/deposit-list']);
   }
 
   navigateToFiscalList(): void {
