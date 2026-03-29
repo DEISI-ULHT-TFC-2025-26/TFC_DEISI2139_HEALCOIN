@@ -1,0 +1,135 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+  <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-2xl shadow-2xl relative animate-in fade-in zoom-in duration-300">
+    
+    <!-- Header -->
+    <div class="p-8 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 rounded-2xl flex items-center justify-center">
+          <lucide-icon name="plus" class="w-6 h-6 text-blue-600 dark:text-blue-400"></lucide-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Criar Nova Campanha</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Lance sua causa na blockchain e comece a arrecadar.</p>
+        </div>
+      </div>
+      <button (click)="close()" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+        <lucide-icon name="x" class="w-6 h-6"></lucide-icon>
+      </button>
+    </div>
+
+    <!-- Form -->
+    <div class="p-8 max-h-[70vh] overflow-y-auto">
+      <div class="space-y-6">
+        
+        <!-- Error Message -->
+        @if (errorMessage()) {
+          <div class="p-4 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-2xl flex items-center gap-3 text-rose-600 dark:text-rose-400 text-sm font-bold">
+            <lucide-icon name="alert-circle" class="w-5 h-5 flex-shrink-0"></lucide-icon>
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <!-- Title -->
+        <div class="space-y-2">
+          <label class="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Título da Campanha</label>
+          <input 
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+            placeholder="Ex: Tratamento de Reabilitação 2026"
+            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-base font-bold text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"
+          />
+        </div>
+
+        <!-- Description -->
+        <div class="space-y-2">
+          <label class="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Descrição</label>
+          <textarea 
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+            rows="4"
+            placeholder="Descreva detalhadamente o objetivo desta campanha..."
+            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-base font-bold text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all resize-none"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Target Amount -->
+          <div class="space-y-2">
+            <label class="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Objetivo (EUR)</label>
+            <div class="relative">
+              <span class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">€</span>
+              <input 
+                type="number"
+                [ngModel]="targetAmount()"
+                (ngModelChange)="targetAmount.set($event)"
+                class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl pl-10 pr-5 py-4 text-base font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Validation Type -->
+          <div class="space-y-2">
+            <label class="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Tipo de Validação</label>
+            <select 
+              [ngModel]="validationType()"
+              (ngModelChange)="validationType.set($event)"
+              class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-base font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all appearance-none"
+            >
+              <option value="MANUAL_ADMIN">Manual Admin</option>
+              <option value="AUTO_GOAL">Auto Goal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Model Type -->
+          <div class="space-y-2">
+            <label class="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Modelo de Financiamento</label>
+            <select 
+              [ngModel]="modelType()"
+              (ngModelChange)="modelType.set($event)"
+              class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-4 text-base font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all appearance-none"
+            >
+              <option value="ALL_OR_NOTHING">Tudo ou Nada</option>
+              <option value="FLEX_MIN_CLINICAL">Flexível (Min Clin)</option>
+            </select>
+          </div>
+
+          <!-- Min Clinical (Optional) -->
+          @if (modelType() === 'FLEX_MIN_CLINICAL') {
+            <div class="space-y-2">
+              <label class="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Mínimo Clínico (EUR)</label>
+              <div class="relative">
+                <span class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">€</span>
+                <input 
+                  type="number"
+                  [ngModel]="minClinicalAmount()"
+                  (ngModelChange)="minClinicalAmount.set($event)"
+                  class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl pl-10 pr-5 py-4 text-base font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"
+                />
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-8 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-4 bg-slate-50/50 dark:bg-slate-900/20 rounded-b-3xl">
+      <button (click)="close()" [disabled]="isSubmitting()"
+        class="px-8 py-4 text-slate-600 dark:text-slate-300 font-bold hover:text-slate-900 dark:hover:text-white transition-colors disabled:opacity-50">
+        Cancelar
+      </button>
+      <button (click)="onSubmit()" [disabled]="isSubmitting()"
+        class="relative px-12 py-4 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 active:scale-95 transition-all shadow-xl shadow-blue-600/20 flex items-center gap-3 disabled:opacity-80">
+        @if (isSubmitting()) {
+          <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          <span>Criando na Blockchain...</span>
+        } @else {
+          <lucide-icon name="rocket" class="w-5 h-5"></lucide-icon>
+          <span>Lançar Campanha</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

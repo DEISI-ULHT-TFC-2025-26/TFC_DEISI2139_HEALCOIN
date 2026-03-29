@@ -76,6 +76,38 @@ export class CampaignsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.INSTITUTION)
+  @Get('my/paginated')
+  findMyPaginated(
+    @Req() req: { user?: { userId?: string } },
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('status') status?: string,
+    @Query('sortField') sortField?: 'createdAt' | 'raisedAmount',
+    @Query('sortOrder') sortOrder?: 'ASC' | 'DESC',
+  ) {
+    const institutionId = req.user?.userId;
+    return this.campaignsService.findMyCampaignsPaginated(institutionId!, {
+      page: page ? parseInt(page, 10) : 1,
+      limit: limit ? parseInt(limit, 10) : 10,
+      status: status || 'ALL',
+      sortField: sortField || 'createdAt',
+      sortOrder: sortOrder || 'DESC',
+    });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.INSTITUTION)
+  @Get('my')
+  findMy(@Req() req: { user?: { userId?: string } }, @Query('limit') limit?: string) {
+    const institutionId = req.user?.userId;
+    return this.campaignsService.findMyCampaigns(
+      institutionId!,
+      limit ? parseInt(limit, 10) : 5,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.INSTITUTION)
   @Post(':id/docs')
   submitDocs(

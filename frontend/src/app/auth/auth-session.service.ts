@@ -46,7 +46,7 @@ export class AuthSessionService {
       tap(response => {
         if (response && response.access_token) {
           localStorage.setItem(this.tokenKey, response.access_token);
-          // Assuming the backend returns role or we decode JWT here
+          // The backend returns role for convenience in redirection
           const role = response.role || 'donor'; 
           localStorage.setItem(this.roleKey, role);
           
@@ -79,5 +79,20 @@ export class AuthSessionService {
       return '/institution-dashboard';
     }
     return '/login';
+  }
+
+  getUserIdFromToken(): string | null {
+    const token = localStorage.getItem(this.tokenKey);
+    if (!token) return null;
+
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const payloadJson = atob(payloadBase64);
+      const payload = JSON.parse(payloadJson);
+      return payload.sub || null;
+    } catch (e) {
+      console.error('Error decoding JWT token:', e);
+      return null;
+    }
   }
 }

@@ -237,6 +237,115 @@ export class CampaignsService {
     return { data, total, page, limit };
   }
 
+  async findMyCampaignsPaginated(
+    institutionId: string,
+    options: {
+      page: number;
+      limit: number;
+      status?: string;
+      sortField: 'createdAt' | 'raisedAmount';
+      sortOrder: 'ASC' | 'DESC';
+    },
+  ) {
+    const { page, limit, status, sortField, sortOrder } = options;
+    const skip = (page - 1) * limit;
+
+    const qb = this.campaignRepository
+      .createQueryBuilder('campaign')
+      .leftJoinAndSelect('campaign.institution', 'institution')
+      .where('institution.id = :institutionId', { institutionId });
+
+    if (status && status !== 'ALL') {
+      qb.andWhere('campaign.status = :status', { status });
+    }
+
+    if (sortField === 'createdAt') {
+      qb.orderBy('campaign.createdAt', sortOrder);
+    } else if (sortField === 'raisedAmount') {
+      // Use a subquery to sort by the sum of confirmed donations
+      qb.addSelect(
+        (subQuery) => {
+          return subQuery
+            .select('COALESCE(SUM(d.amount_token), 0)', 'total')
+            .from(Donation, 'd')
+            .where('d.campaign_id = campaign.id')
+            .andWhere('d.status = :dStatus', { dStatus: 'CONFIRMED' });
+        },
+        'raisedAmountSort',
+      );
+      qb.orderBy('raisedAmountSort', sortOrder);
+    }
+
+    const [campaigns, total] = await qb.skip(skip).take(limit).getManyAndCount();
+
+    if (!campaigns.length) {
+      return { data: [], total, page, limit };
+    }
+
+    const campaignIds = campaigns.map((campaign) => campaign.id);
+
+    const totals = await this.donationRepository
+      .createQueryBuilder('donation')
+      .select('donation.campaign_id', 'campaignId')
+      .addSelect('COALESCE(SUM(donation.amount_token), 0)', 'raisedAmount')
+      .where('donation.status = :status', { status: 'CONFIRMED' })
+      .andWhere('donation.campaign_id IN (:...campaignIds)', { campaignIds })
+      .groupBy('donation.campaign_id')
+      .getRawMany<{ campaignId: string; raisedAmount: string }>();
+
+    const raisedAmountByCampaign = new Map<string, number>(
+      totals.map((row) => [row.campaignId, Number(row.raisedAmount)]),
+    );
+
+    const data = campaigns.map((campaign) => ({
+      ...campaign,
+      ...this.buildFundraisingMetrics(
+        campaign,
+        raisedAmountByCampaign.get(campaign.id) ?? 0,
+      ),
+    }));
+
+    return { data, total, page, limit };
+  }
+
+  async findMyCampaigns(institutionId: string, limit: number = 5) {
+    const qb = this.campaignRepository
+      .createQueryBuilder('campaign')
+      .leftJoinAndSelect('campaign.institution', 'institution')
+      .where('institution.id = :institutionId', { institutionId })
+      .orderBy('campaign.createdAt', 'DESC')
+      .take(limit);
+
+    const campaigns = await qb.getMany();
+
+    if (!campaigns.length) {
+      return [];
+    }
+
+    const campaignIds = campaigns.map((campaign) => campaign.id);
+
+    const totals = await this.donationRepository
+      .createQueryBuilder('donation')
+      .select('donation.campaign_id', 'campaignId')
+      .addSelect('COALESCE(SUM(donation.amount_token), 0)', 'raisedAmount')
+      .where('donation.status = :status', { status: 'CONFIRMED' })
+      .andWhere('donation.campaign_id IN (:...campaignIds)', { campaignIds })
+      .groupBy('donation.campaign_id')
+      .getRawMany<{ campaignId: string; raisedAmount: string }>();
+
+    const raisedAmountByCampaign = new Map<string, number>(
+      totals.map((row) => [row.campaignId, Number(row.raisedAmount)]),
+    );
+
+    return campaigns.map((campaign) => ({
+      ...campaign,
+      ...this.buildFundraisingMetrics(
+        campaign,
+        raisedAmountByCampaign.get(campaign.id) ?? 0,
+      ),
+    }));
+  }
+
   async evaluateSettlementEligibility(
     campaignId: string,
   ): Promise<EligibilityResult> {

@@ -1,1 +1,93 @@
-<p>institution-dashboard works!</p>
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header Section -->
+    <div class="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-3 mb-2 text-blue-600 dark:text-blue-400">
+          <lucide-icon name="layout-dashboard" class="w-6 h-6"></lucide-icon>
+          <span class="text-xs font-bold uppercase tracking-wider">Dashboard</span>
+        </div>
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white">Área da Instituição</h1>
+        <p class="text-slate-600 dark:text-slate-400 mt-1 font-medium">
+          Bem-vindo! Gerencie suas causas e acompanhe o progresso das suas campanhas.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button (click)="isCreateModalOpen.set(true)"
+          class="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white hover:bg-blue-700 rounded-xl transition-all font-bold shadow-md shadow-blue-600/20 active:scale-95">
+          <lucide-icon name="plus" class="w-5 h-5"></lucide-icon>
+          Criar Campanha
+        </button>
+      </div>
+    </div>
+
+    @if (isCreateModalOpen()) {
+      <app-create-campaign-modal 
+        (closed)="isCreateModalOpen.set(false)"
+        (created)="loadCampaigns()">
+      </app-create-campaign-modal>
+    }
+
+    <!-- Campaigns Section -->
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
+            <lucide-icon name="heart" class="w-5 h-5 text-blue-600 dark:text-blue-400"></lucide-icon>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Minhas Campanhas Recentes</h2>
+        </div>
+        
+        <button routerLink="/institution-campaigns"
+          class="group flex items-center gap-2 px-4 py-2 text-sm font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-xl transition-all">
+          Ver Todas
+          <lucide-icon name="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></lucide-icon>
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      @if (isLoading()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          @for (i of [1,2,3]; track i) {
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 animate-pulse">
+              <div class="h-48 bg-slate-100 dark:bg-slate-700 rounded-xl mb-4"></div>
+              <div class="h-4 w-1/3 bg-slate-100 dark:bg-slate-700 rounded mb-2"></div>
+              <div class="h-6 w-3/4 bg-slate-100 dark:bg-slate-700 rounded mb-4"></div>
+              <div class="space-y-2">
+                <div class="h-2 bg-slate-100 dark:bg-slate-700 rounded-full w-full"></div>
+                <div class="h-2 bg-slate-100 dark:bg-slate-700 rounded-full w-5/6"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } 
+      <!-- Empty State -->
+      @else if (campaigns().length === 0) {
+        <div class="flex flex-col items-center justify-center py-20 px-4 bg-white dark:bg-slate-800 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center">
+          <div class="w-20 h-20 bg-slate-50 dark:bg-slate-700/50 rounded-full flex items-center justify-center mb-6">
+            <lucide-icon name="heart" class="w-10 h-10 text-slate-300 dark:text-slate-500"></lucide-icon>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Ainda não criou campanhas</h3>
+          <p class="text-slate-500 dark:text-slate-400 max-w-sm mb-8 font-medium">
+            Comece agora a angariar fundos para as suas causas. É simples e seguro.
+          </p>
+          <button
+            class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20 active:scale-95">
+            Criar Minha Primeira Campanha
+          </button>
+        </div>
+      } 
+      <!-- Campaign List -->
+      @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          @for (campaign of campaigns(); track campaign.id) {
+            <app-campaign-card [campaign]="campaign" [showDonateButton]="false" class="h-full"></app-campaign-card>
+          }
+        </div>
+      }
+    </section>
+
+  </div>
+</div>

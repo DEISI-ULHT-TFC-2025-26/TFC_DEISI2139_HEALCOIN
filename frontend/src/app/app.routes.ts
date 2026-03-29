@@ -9,6 +9,7 @@ import { DepositList } from './pages/deposit-list/deposit-list';
 import { CampaignList } from './pages/campaign-list/campaign-list';
 import { DonationList } from './pages/donation-list/donation-list';
 import { FiscalDetail } from './pages/fiscal-detail/fiscal-detail';
+import { InstitutionCampaignList } from './pages/institution-campaign-list/institution-campaign-list';
 
 export const routes: Routes = [
   {
@@ -60,6 +61,11 @@ export const routes: Routes = [
     path: 'institution-dashboard',
     canActivate: [roleGuard('institution')],
     component: InstitutionDashboard
+  },
+  {
+    path: 'institution-campaigns',
+    canActivate: [roleGuard('institution')],
+    component: InstitutionCampaignList
   },
   {
     path: '**',

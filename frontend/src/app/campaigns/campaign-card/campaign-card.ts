@@ -14,6 +14,7 @@ import { DonationService } from '../../pages/donor-dashboard/services/donation.s
 export class CampaignCard {
   private donationService = inject(DonationService);
   @Input() campaign!: Campaign;
+  @Input() showDonateButton = true;
 
   // Donation Modal State
   isDonationModalVisible = signal(false);

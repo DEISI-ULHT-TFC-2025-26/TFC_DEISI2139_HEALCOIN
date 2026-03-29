@@ -65,13 +65,15 @@
     </div>
 
     <!-- Actions -->
-    <div class="mt-4">
-      <button (click)="openDonationModal()" [disabled]="campaign.status !== 'ACTIVE'"
-        class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">
-        <lucide-icon name="heart" class="w-4 h-4"></lucide-icon>
-        Doar Agora
-      </button>
-    </div>
+    @if (showDonateButton) {
+      <div class="mt-4">
+        <button (click)="openDonationModal()" [disabled]="campaign.status !== 'ACTIVE'"
+          class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">
+          <lucide-icon name="heart" class="w-4 h-4"></lucide-icon>
+          Doar Agora
+        </button>
+      </div>
+    }
 
   </div>
 </article>
