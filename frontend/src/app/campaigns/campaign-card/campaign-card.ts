@@ -1,15 +1,33 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, signal, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
 import { CampaignDto as Campaign } from '../dto/campaign-response.dto';
+import { DonationService } from '../../pages/donor-dashboard/services/donation.service';
 
 @Component({
   selector: 'app-campaign-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LucideAngularModule, FormsModule],
   templateUrl: './campaign-card.html',
 })
 export class CampaignCard {
+  private donationService = inject(DonationService);
   @Input() campaign!: Campaign;
+
+  // Donation Modal State
+  isDonationModalVisible = signal(false);
+  donationAmount = signal<number>(0);
+  isSubmitting = signal(false);
+  errorMessage = signal<string | null>(null);
+  isSuccess = signal(false);
+
+  @HostListener('window:keydown.escape')
+  onKeyDown(): void {
+    if (this.isDonationModalVisible()) {
+      this.closeDonationModal();
+    }
+  }
 
   get progressWidth(): string {
     const p = this.campaign.progressPercent;
@@ -34,6 +52,50 @@ export class CampaignCard {
       case 'ENDED':     return 'Terminada';
       case 'CANCELLED': return 'Cancelada';
       default:          return this.campaign.status;
+    }
+  }
+
+  // Modal Actions
+  openDonationModal(): void {
+    this.donationAmount.set(0);
+    this.errorMessage.set(null);
+    this.isSuccess.set(false);
+    this.isDonationModalVisible.set(true);
+  }
+
+  closeDonationModal(): void {
+    if (this.isSubmitting()) return;
+    this.isDonationModalVisible.set(false);
+  }
+
+  confirmDonation(): void {
+    const amount = this.donationAmount();
+    if (amount <= 0) {
+      this.errorMessage.set('Introduza uma quantia superior a 0 HLC.');
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.errorMessage.set(null);
+
+    this.donationService.createDonation(this.campaign.id, amount).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.isSuccess.set(true);
+        // We could refresh the campaign progress here if needed, 
+        // but typically the parent will handle the global refresh.
+        setTimeout(() => this.closeDonationModal(), 2000);
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.errorMessage.set(err.error?.message || 'Falha ao processar doação. Tente novamente.');
+      }
+    });
+  }
+
+  handleBackdropClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).classList.contains('backdrop-overlay')) {
+      this.closeDonationModal();
     }
   }
 }

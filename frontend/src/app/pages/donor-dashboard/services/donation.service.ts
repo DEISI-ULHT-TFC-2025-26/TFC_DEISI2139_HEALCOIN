@@ -19,5 +19,9 @@ export class DonationService {
     
     return this.http.get<DonationDto[]>(`${this.apiUrl}/donations/my`, { params });
   }
+
+  createDonation(campaignId: string, amount: number): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/donations`, { campaignId, amount });
+  }
 }
 
