@@ -110,6 +110,26 @@ export class DepositsService {
   }
 
   /**
+   * Admin rejects a top-up.
+   */
+  async rejectTopUp(depositId: string): Promise<Deposit> {
+    const deposit = await this.depositRepository.findOneBy({ id: depositId });
+
+    if (!deposit) {
+      throw new NotFoundException('Deposit request not found.');
+    }
+
+    if (deposit.status !== 'PENDING') {
+      throw new BadRequestException(
+        `This deposit is already: ${deposit.status}`,
+      );
+    }
+
+    deposit.status = 'REJECTED';
+    return await this.depositRepository.save(deposit);
+  }
+
+  /**
    * Returns all pending deposits for the Admin dashboard.
    */
   async findAllPending(): Promise<Deposit[]> {

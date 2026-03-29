@@ -102,4 +102,19 @@ export class DepositsController {
       deposit,
     };
   }
+
+  /**
+   * Admin rejects a specific deposit.
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post(':id/reject')
+  async rejectTopUp(@Param('id') id: string) {
+    const deposit = await this.depositsService.rejectTopUp(id);
+
+    return {
+      message: 'Deposit rejected successfully.',
+      deposit,
+    };
+  }
 }
