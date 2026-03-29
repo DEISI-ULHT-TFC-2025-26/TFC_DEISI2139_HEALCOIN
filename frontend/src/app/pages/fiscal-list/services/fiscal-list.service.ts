@@ -16,6 +16,6 @@ export class FiscalListService {
   }
 
   generateReport(year: number): Observable<FiscalListDto> {
-    return this.http.post<FiscalListDto>(this.apiUrl, { year });
+    return this.http.post<FiscalListDto>(`${this.apiUrl}/generate`, { year });
   }
 }

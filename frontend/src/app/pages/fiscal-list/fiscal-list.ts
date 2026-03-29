@@ -21,6 +21,7 @@ export class FiscalList implements OnInit {
   isFiscalModalOpen = signal(false);
   isGeneratingFiscal = signal(false);
   fiscalYear = signal<number>(new Date().getFullYear());
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     this.loadAllFiscalReports();
@@ -49,6 +50,7 @@ export class FiscalList implements OnInit {
   }
 
   openFiscalModal(): void {
+    this.errorMessage.set(null);
     this.isFiscalModalOpen.set(true);
   }
 
@@ -65,6 +67,7 @@ export class FiscalList implements OnInit {
     if (this.isGeneratingFiscal()) return;
     this.isGeneratingFiscal.set(true);
 
+    this.errorMessage.set(null);
     this.fiscalService.generateReport(this.fiscalYear()).subscribe({
       next: () => {
         this.isGeneratingFiscal.set(false);
@@ -73,10 +76,8 @@ export class FiscalList implements OnInit {
       },
       error: (err) => {
         console.error('Failure generating fiscal report', err);
-        // Em caso de erro, fechamos à mesma ou mostramos erro (simplificado)
         this.isGeneratingFiscal.set(false);
-        alert('Erro ao gerar declaração (ex: Não existem doações ou já foi gerada).');
-        this.closeFiscalModal();
+        this.errorMessage.set(err.error?.message || 'Erro ao gerar declaração (ex: Não existem doações ou já foi gerada).');
       }
     });
   }
