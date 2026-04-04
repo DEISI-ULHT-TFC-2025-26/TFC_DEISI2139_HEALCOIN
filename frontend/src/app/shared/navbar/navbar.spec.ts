@@ -194,7 +194,7 @@ describe('Navbar Component', () => {
       const logoLink = compiled.querySelector('a[routerLink="/"]');
 
       expect(logoLink).toBeTruthy();
-      expect(logoLink.textContent).toContain('BlockChain Doações');
+      expect(logoLink.textContent).toContain('Smile Step Foundation');
     });
   });
 
