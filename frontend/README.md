@@ -54,7 +54,7 @@ Variáveis relevantes:
 npm run start   # equivalente ao ng serve
 npm run build   # build de produção
 npm run watch   # build em watch (development)
-npm run test    # testes (Vitest via ng test)
+npm run test    # testes (Jasmine + Karma via ng test)
 ```
 
 ## Build

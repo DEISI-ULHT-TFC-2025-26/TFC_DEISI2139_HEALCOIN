@@ -1,6 +1,6 @@
 # HealCoin - Modelo de Dados (Estado Implementado)
 
-Data: 2026-03-28
+Data: 2026-04-03
 Estado: Implementado (baseline atual do código)
 Escopo: Backend (NestJS), PostgreSQL, entidades TypeORM e documentação de schema
 
@@ -23,6 +23,8 @@ Ordem de confiança em caso de divergência:
 4. Este documento.
 
 ## 2) Inventário Atual de Tabelas
+
+Total atual no schema `public`: 13 tabelas.
 
 Tabela | Módulo Backend | Entidade
 --- | --- | ---
@@ -64,6 +66,8 @@ Notas:
 - wallets foi modelada para associação 1:1 com donor ou institution.
 - A role de autenticação/autorização é canónica em auth_accounts.role.
 - As tabelas de perfil (admins, donors e institutions) não devem duplicar a role.
+- auth_accounts.profile_id é uma referência lógica ao perfil (donor/admin/institution), sem FK física no schema atual.
+- A coluna contacts.role representa cargo/função do contacto institucional (não é role de autenticação).
 
 ## 4) Regras de Integridade e Negócio
 
@@ -88,41 +92,100 @@ Autorização | Possível ambiguidade de origem de role | JWT sempre derivado de
 Modelo de perfil | Perfil podia duplicar dado de autorização | Perfil guarda apenas dados de domínio | Menor acoplamento entre autenticação e domínio
 Manutenção | Mudança de role exigia sincronização entre fontes | Mudança de role num ponto único | Evolução mais simples e segura
 
-## 5) Dicionário de Dados (Template por Tabela)
+## 5) Dicionário de Dados (Estado Atual da DB)
 
-Use o template abaixo para detalhar cada tabela:
+### admins
+- Descrição: perfis administrativos (dados de domínio).
+- PK: `id`.
+- FKs: nenhuma.
+- Colunas: `id`, `email` (unique), `name`, `created_at`, `updated_at`.
+- Observações: sem `password` e sem `role` no perfil.
 
-```md
-### <nome_da_tabela>
+### auth_accounts
+- Descrição: fonte única de autenticação/autorização.
+- PK: `id`.
+- FKs: nenhuma FK física no schema atual.
+- Colunas: `id`, `email` (unique), `password_hash`, `role`, `profile_id`, `is_active`, `created_at`, `updated_at`.
+- Enum `role` (`auth_accounts_role_enum`): `donor`, `admin`, `institution`.
 
-Descrição:
-- <papel da tabela no domínio>
+### campaigns
+- Descrição: campanhas e estado operacional/financeiro.
+- PK: `id`.
+- FKs: `institution_id -> institutions.id`.
+- Colunas principais: `title`, `description`, `photoUrl`, `contract_address` (unique), `target_amount`, `status`, `validation_type`, `validation_metadata`, `model_type`, `min_clinical_amount`, `goal_reached_at`, `docs_deadline_at`, `review_started_at`, `review_decided_at`, `approved_for_release_at`, `refund_window_opens_at`, `refund_window_closes_at`, `cancellation_reason_code`, `release_tx_hash`, `refund_tx_hash`, `created_at`, `institution_id`.
+- Uniques relevantes: `contract_address`, `(institution_id, title)`.
+- Enums:
+    - `campaigns_status_enum`: `ACTIVE`, `GOAL_REACHED_ESCROW`, `DOCS_PENDING`, `CLINICAL_REVIEW`, `APPROVED_FOR_RELEASE`, `PENDING_VALIDATION`, `PROCESSING_RELEASE`, `COMPLETED`, `CANCELLED`, `REFUND_WINDOW_OPEN`, `REFUND_WINDOW_CLOSED`.
+    - `campaigns_validation_type_enum`: `MANUAL_ADMIN`, `AUTO_GOAL`.
+    - `campaigns_model_type_enum`: `ALL_OR_NOTHING`, `FLEX_MIN_CLINICAL`.
 
-Chave primária:
-- <coluna(s) PK>
+### campaign_documents
+- Descrição: prova documental submetida por campanha.
+- PK: `id`.
+- FKs: `campaign_id -> campaigns.id` (ON DELETE CASCADE).
+- Colunas: `bundle_hash`, `storage_provider`, `storage_ref`, `submitted_by`, `status`, `submitted_at`, `campaign_id`.
+- Enum `status` (`campaign_documents_status_enum`): `SUBMITTED`, `REJECTED`, `ACCEPTED`.
 
-Chaves estrangeiras:
-- <coluna_fk> -> <tabela_alvo.coluna>
+### campaign_reviews
+- Descrição: decisões de revisão clínica/administrativa por campanha.
+- PK: `id`.
+- FKs: `campaign_id -> campaigns.id` (ON DELETE CASCADE).
+- Colunas: `reviewer_admin_id`, `decision`, `reason`, `decision_hash`, `decided_at`, `campaign_id`.
+- Enum `decision` (`campaign_reviews_decision_enum`): `APPROVED`, `REJECTED`.
 
-Colunas:
-| Coluna | Tipo | Null | Default | Regra |
-| --- | --- | --- | --- | --- |
-| id | uuid | não | gen_random_uuid() | PK |
+### campaign_onchain_audit
+- Descrição: trilho de auditoria de eventos on-chain por campanha.
+- PK: `id`.
+- FKs: `campaign_id -> campaigns.id` (ON DELETE CASCADE).
+- Colunas: `event_type`, `tx_hash`, `block_number`, `payload_hash`, `created_at`, `campaign_id`.
+- Enum `event_type` (`campaign_onchain_audit_event_type_enum`): `DOCS_HASH_SUBMITTED`, `CLINICAL_DECISION_RECORDED`.
 
-Índices:
-- <nome_indice> (<colunas>)
+### contacts
+- Descrição: contactos associados às instituições.
+- PK: `id`.
+- FKs: `institution_id -> institutions.id`.
+- Colunas principais: `first_name`, `last_name`, `email`, `phone`, `mobile`, `department`, `role`, `is_primary`, `contact_method`, `created_at`, `deactivation_date`, `version`, `institution_id`.
+- Observações: `role` nesta tabela representa cargo/função do contacto.
 
-Constraints:
-- <nome_constraint>: <definicao>
+### deposits
+- Descrição: pedidos de top-up/mint de saldo.
+- PK: `id`.
+- FKs: nenhuma.
+- Colunas: `donor_id` (varchar), `wallet_address`, `fiat_amount`, `token_amount`, `transaction_hash`, `status`, `created_at`.
 
-Auditoria:
-- created_at: <sim/nao>
-- updated_at: <sim/nao>
-- deleted_at: <sim/nao>
+### donations
+- Descrição: donativos registados e associados a campanha.
+- PK: `id`.
+- FKs: `donor_id -> donors.id`, `campaign_id -> campaigns.id`.
+- Colunas: `amount_fiat`, `amount_token`, `currency`, `donor_nif`, `tx_hash` (unique), `status`, `donation_date`, `donor_id`, `campaign_id`.
 
-Observações:
-- <detalhes relevantes>
-```
+### donors
+- Descrição: perfis de doador (domínio).
+- PK: `id`.
+- FKs: nenhuma direta nesta tabela.
+- Colunas: `email` (unique), `first_name`, `last_name`, `fiscal_id`, `phone`, `mobile`, `country`, `address`, `district`, `county`, `zip_code`, `created_at`, `updated_at`, `deactivation_date`, `version`.
+- Observações: sem `password` e sem `role` no perfil.
+
+### fiscal_reports
+- Descrição: relatórios fiscais por doador e ano.
+- PK: `id`.
+- FKs: `donor_id -> donors.id`.
+- Colunas: `fiscal_year`, `donor_nif`, `total_donated`, `details` (jsonb), `status`, `generated_at`, `donor_id`.
+- Enum `status` (`fiscal_reports_status_enum`): `CURRENT`, `OBSOLETE`.
+
+### institutions
+- Descrição: perfis de instituição beneficiária.
+- PK: `id`.
+- FKs: nenhuma direta nesta tabela.
+- Colunas: `email` (unique), `name`, `description`, `wallet_address`, `fiscal_id` (unique), `phone`, `mobile`, `country`, `address`, `district`, `county`, `zip_code`, `created_at`, `deactivation_date`, `version`.
+- Observações: sem `password` e sem `role` no perfil.
+
+### wallets
+- Descrição: carteiras custodiais de donor/institution.
+- PK: `id`.
+- FKs: `donor_id -> donors.id`, `institution_id -> institutions.id`.
+- Colunas: `address` (unique), `encrypted_private_key`, `iv`, `owner_type`, `status`, `version`, `created_at`, `donor_id`, `institution_id`.
+- Regras 1:1: unique em `donor_id` e unique em `institution_id`.
 
 ## 6) Checklist para Evolução de Schema
 
@@ -147,10 +210,10 @@ Atenção:
 
 ## 8) Próximos Passos Recomendados
 
-1. Completar o dicionário de dados para campaigns, donations, donors e wallets (prioridade alta).
+1. Manter este dicionário sincronizado a cada alteração de schema.
 2. Adicionar imagem exportada do ERD (opcional) para apresentações do TFC.
-3. Revisar este documento em cada PR que contenha migração ou refatoração de entidades/autenticação.
+3. Revisar este documento em cada PR que contenha migração, alteração de constraints ou refatoração de entidades/autenticação.
 
 ---
 
-Este documento representa o estado implementado no código em 2026-03-28 e deve ser atualizado junto com qualquer mudança de schema no backend.
+Este documento representa o estado implementado no código em 2026-04-03 e deve ser atualizado junto com qualquer mudança de schema no backend.

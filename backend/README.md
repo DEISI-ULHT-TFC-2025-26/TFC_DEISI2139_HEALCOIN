@@ -61,8 +61,8 @@ npm run build        # build do projeto
 npm run lint         # lint + correção automática
 npm run format       # formata ficheiros TS
 
-npm run test         # testes unitários
-npm run test:e2e     # testes E2E
+npm run test         # testes unitários (Jest)
+npm run test:e2e     # testes E2E (Jest)
 npm run test:cov     # cobertura
 ```
 

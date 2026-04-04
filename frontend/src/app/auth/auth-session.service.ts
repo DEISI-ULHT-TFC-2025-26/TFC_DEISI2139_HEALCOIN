@@ -47,14 +47,19 @@ export class AuthSessionService {
         if (response && response.access_token) {
           localStorage.setItem(this.tokenKey, response.access_token);
           // The backend returns role for convenience in redirection
-          const role = response.role || 'donor'; 
+          const role = response.role || 'donor';
           localStorage.setItem(this.roleKey, role);
-          
+
           this.isAuthenticatedSubject.next(true);
           this.roleSubject.next(role as UserRole);
         }
       })
     );
+  }
+
+  // Signup for new donor accounts
+  signup(donorData: any): Observable<any> {
+    return this.http.post<any>('/api/v1/donors', donorData);
   }
 
   signInAs(role: UserRole): void {

@@ -19,9 +19,9 @@ O projeto segue uma arquitetura **Monorepo** dividida em três camadas principai
 
 | Camada | Tecnologia | Descrição |
 | :--- | :--- | :--- |
-| **Blockchain** | **Hardhat / Solidity** | Smart Contracts (ERC-20 + Factory) na rede **Polygon (L2)**. |
-| **Backend** | **NestJS (Node.js)** | API REST, gestão de carteiras (ethers.js) e integração com DB. |
-| **Frontend** | **Angular (TypeScript)** | Dashboards para Doadores e Parceiros Clínicos. |
+| **Blockchain** | **Hardhat / Solidity** | Smart Contracts (ERC-20 + Factory) na rede **Polygon (L2)**. Testes com Hardhat. |
+| **Backend** | **NestJS (Node.js)** | API REST, gestão de carteiras (ethers.js) e integração com DB. Testes com Jest. |
+| **Frontend** | **Angular (TypeScript)** | Dashboards para Doadores e Parceiros Clínicos. Testes com Jasmine + Karma. |
 | **Base de Dados** | **PostgreSQL** | Persistência de dados off-chain (Docker). |
 
 ---

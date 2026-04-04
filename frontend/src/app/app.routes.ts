@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { publicOnlyGuard, roleGuard } from './auth/auth.guards';
 import { LandingPageComponent } from './pages/landing-page/landing-page';
 import { Login } from './pages/login/login';
+import { DonorSignup } from './pages/donor-signup/donor-signup';
 import { DonorDashboard } from './pages/donor-dashboard/donor-dashboard';
 import { InstitutionDashboard } from './pages/institution-dashboard/institution-dashboard';
 import { FiscalList } from './pages/fiscal-list/fiscal-list';
@@ -21,6 +22,11 @@ export const routes: Routes = [
     path: 'login',
     canActivate: [publicOnlyGuard],
     component: Login
+  },
+  {
+    path: 'donor-signup',
+    canActivate: [publicOnlyGuard],
+    component: DonorSignup
   },
   {
     path: 'dashboard',
@@ -72,4 +78,3 @@ export const routes: Routes = [
     redirectTo: ''
   }
 ];
-

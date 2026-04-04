@@ -10,14 +10,14 @@ Validação de referência: alinhado com `campaign-status.enum.ts`, `campaigns.c
 ## 1) Objetivo Implementado
 
 O fluxo implementado garante:
-- bloqueio operacional de release após elegibilidade de meta (via transição para fase documental/review);
-- validação documental e decisão administrativa antes da liberação de fundos;
+- bloqueio operacional de release após elegibilidade de meta (via transição para fase documental/revisão);
+- validação documental e decisão administrativa antes da libertação de fundos;
 - trilho de auditoria no backend com hashes e metadados;
 - cancelamento com janela de refund e claim por pull pattern no contrato.
 
 ## 2) Regras de Negócio Ativas
 
-1. Atingir elegibilidade de liquidação não libera fundos automaticamente.
+1. Atingir elegibilidade de liquidação não liberta fundos automaticamente.
 2. A campanha pode ser movida para fase documental (`DOCS_PENDING`) por endpoint administrativo.
 3. Submissão documental válida move para revisão clínica (`CLINICAL_REVIEW`).
 4. Revisão com decisão `APPROVED` move para `APPROVED_FOR_RELEASE`.
@@ -77,13 +77,13 @@ Campos suportados:
 
 ## 5) Parâmetros Temporais Implementados
 
-Parâmetros atualmente aplicados em código:
+Parâmetros atualmente aplicados no código:
 - `docsDeadlineAt`: +30 dias após mover para fase documental
 - `refundWindowClosesAt`: +180 dias após cancelamento/rejeição
 
 ## 6) Prova Documental e Auditoria
 
-Off-chain referenciado no backend:
+Dados off-chain referenciados no backend:
 - `storageProvider`
 - `storageRef`
 - `bundleHash`
@@ -96,7 +96,7 @@ Trilho de auditoria persistido:
 
 Endpoint de consulta:
 - `GET /campaigns/:id/audit`
-- retorno: estado atual, documentos, reviews e eventos de auditoria
+- response: estado atual, documentos, revisões e eventos de auditoria
 
 ## 7) API Backend Implementada
 
@@ -113,8 +113,8 @@ Endpoint de consulta:
 - Auth: `ADMIN`
 - body: `{ decision: 'APPROVED'|'REJECTED', reason?, decisionHash? }`
 - efeito:
-  - approved: `CLINICAL_REVIEW -> APPROVED_FOR_RELEASE`
-  - rejected: `CLINICAL_REVIEW -> CANCELLED`
+   - aprovado: `CLINICAL_REVIEW -> APPROVED_FOR_RELEASE`
+   - rejeitado: `CLINICAL_REVIEW -> CANCELLED`
 
 4. `POST /campaigns/:id/release`
 - Auth: `ADMIN`
@@ -126,7 +126,7 @@ Endpoint de consulta:
 
 6. `GET /campaigns/:id/audit`
 - Auth: `ADMIN` ou `INSTITUTION`
-- retorno: trilho de documentos, reviews e auditoria
+- response: trilho de documentos, revisões e auditoria
 
 ## 8) Modelo de Dados Implementado
 
@@ -201,9 +201,9 @@ Para mutações financeiras e de estado crítico:
 ## 11) Critérios de Aceitação Cobertos no Estado Atual
 
 1. Não há release automática ao atingir meta.
-2. Release ocorre apenas após aprovação de review e execução explícita.
+2. Release ocorre apenas após aprovação de revisão e execução explícita.
 3. Cancelamento habilita fluxo de refund com claim por pull pattern no contrato.
-4. Passos críticos deixam trilho auditável no backend (documentos, review e eventos de auditoria).
+4. Passos críticos deixam trilho auditável no backend (documentos, revisão e eventos de auditoria).
 5. Estrutura implementada evita armazenamento de dados clínicos sensíveis na chain (uso de hashes e referências off-chain).
 
 ---

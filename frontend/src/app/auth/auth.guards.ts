@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot } from '@angular/router';
 
 import { AuthSessionService, UserRole } from './auth-session.service';
 
-export const publicOnlyGuard: CanActivateFn = () => {
+export const publicOnlyGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
   const authSession = inject(AuthSessionService);
   const router = inject(Router);
 
@@ -15,7 +15,7 @@ export const publicOnlyGuard: CanActivateFn = () => {
 };
 
 export const roleGuard = (requiredRole: UserRole): CanActivateFn => {
-  return () => {
+  return (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
     const authSession = inject(AuthSessionService);
     const router = inject(Router);
 

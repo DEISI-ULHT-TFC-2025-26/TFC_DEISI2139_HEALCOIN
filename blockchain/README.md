@@ -36,7 +36,7 @@ npm install
 npx hardhat compile
 
 # executar testes de contrato
-npx hardhat test
+npx hardhat test  # testes de contrato (Hardhat)
 
 # executar script de deploy local
 npx hardhat run scripts/deploy.ts --network hardhat

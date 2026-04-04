@@ -153,7 +153,7 @@ describe('AuthService', () => {
         role: validatedUser.role,
         accountId: validatedUser.accountId,
       });
-      expect(result).toEqual({ access_token: mockToken });
+      expect(result).toEqual({ access_token: mockToken, role: validatedUser.role });
     });
   });
 });
