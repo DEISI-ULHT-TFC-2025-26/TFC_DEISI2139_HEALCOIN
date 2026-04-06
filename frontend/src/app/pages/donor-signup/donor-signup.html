@@ -10,7 +10,7 @@
         <span class="text-xl font-bold text-slate-900 dark:text-white">BlockChain Doações</span>
       </a>
       <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Criar Conta de Doador</h1>
-      <p class="mt-1 text-slate-500 dark:text-gray-400">Preencha os dados abaixo para se registar</p>
+      <p class="mt-1 text-slate-500 dark:text-gray-400">Preencha os dados abaixo para criar a sua conta</p>
     </div>
 
     <!-- Signup Card -->
@@ -64,11 +64,12 @@
             autocomplete="given-name"
             placeholder="João"
             class="w-full px-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-            [class.border-slate-200]="!firstNameControl.invalid || firstNameControl.untouched"
-            [class.dark:border-gray-600]="!firstNameControl.invalid || firstNameControl.untouched"
-            [class.border-rose-400]="firstNameControl.invalid && firstNameControl.touched"
+            [class.border-slate-200]="!shouldShowControlError('firstName')"
+            [class.dark:border-gray-600]="!shouldShowControlError('firstName')"
+            [class.border-rose-400]="shouldShowControlError('firstName')"
+            [class.focus:ring-rose-400]="shouldShowControlError('firstName')"
           />
-          @if (firstNameControl.invalid && firstNameControl.touched) {
+          @if (shouldShowControlError('firstName')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (firstNameControl.errors?.['required']) { O nome é obrigatório. }
               @else if (firstNameControl.errors?.['minlength']) { O nome deve ter pelo menos 2 caracteres. }
@@ -88,11 +89,12 @@
             autocomplete="family-name"
             placeholder="Silva"
             class="w-full px-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-            [class.border-slate-200]="!lastNameControl.invalid || lastNameControl.untouched"
-            [class.dark:border-gray-600]="!lastNameControl.invalid || lastNameControl.untouched"
-            [class.border-rose-400]="lastNameControl.invalid && lastNameControl.touched"
+            [class.border-slate-200]="!shouldShowControlError('lastName')"
+            [class.dark:border-gray-600]="!shouldShowControlError('lastName')"
+            [class.border-rose-400]="shouldShowControlError('lastName')"
+            [class.focus:ring-rose-400]="shouldShowControlError('lastName')"
           />
-          @if (lastNameControl.invalid && lastNameControl.touched) {
+          @if (shouldShowControlError('lastName')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (lastNameControl.errors?.['required']) { O apelido é obrigatório. }
               @else if (lastNameControl.errors?.['minlength']) { O apelido deve ter pelo menos 2 caracteres. }
@@ -117,12 +119,13 @@
               autocomplete="email"
               placeholder="seu.email@exemplo.com"
               class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              [class.border-slate-200]="!emailControl.invalid || emailControl.untouched"
-              [class.dark:border-gray-600]="!emailControl.invalid || emailControl.untouched"
-              [class.border-rose-400]="emailControl.invalid && emailControl.touched"
+              [class.border-slate-200]="!shouldShowControlError('email')"
+              [class.dark:border-gray-600]="!shouldShowControlError('email')"
+              [class.border-rose-400]="shouldShowControlError('email')"
+              [class.focus:ring-rose-400]="shouldShowControlError('email')"
             />
           </div>
-          @if (emailControl.invalid && emailControl.touched) {
+          @if (shouldShowControlError('email')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (emailControl.errors?.['required']) { O email é obrigatório. }
               @else if (emailControl.errors?.['email']) { Introduza um email válido. }
@@ -147,9 +150,10 @@
               autocomplete="new-password"
               placeholder="••••••••"
               class="w-full pl-10 pr-10 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              [class.border-slate-200]="!passwordControl.invalid || passwordControl.untouched"
-              [class.dark:border-gray-600]="!passwordControl.invalid || passwordControl.untouched"
-              [class.border-rose-400]="passwordControl.invalid && passwordControl.touched"
+              [class.border-slate-200]="!shouldShowControlError('password')"
+              [class.dark:border-gray-600]="!shouldShowControlError('password')"
+              [class.border-rose-400]="shouldShowControlError('password')"
+              [class.focus:ring-rose-400]="shouldShowControlError('password')"
             />
             <button
               type="button"
@@ -168,7 +172,7 @@
               }
             </button>
           </div>
-          @if (passwordControl.invalid && passwordControl.touched) {
+          @if (shouldShowControlError('password')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (passwordControl.errors?.['required']) { A palavra-passe é obrigatória. }
               @else if (passwordControl.errors?.['minlength']) { A palavra-passe deve ter pelo menos 8 caracteres. }
@@ -193,9 +197,10 @@
               autocomplete="new-password"
               placeholder="••••••••"
               class="w-full pl-10 pr-10 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              [class.border-slate-200]="!confirmPasswordControl.invalid || confirmPasswordControl.untouched"
-              [class.dark:border-gray-600]="!confirmPasswordControl.invalid || confirmPasswordControl.untouched"
-              [class.border-rose-400]="confirmPasswordControl.invalid && confirmPasswordControl.touched"
+              [class.border-slate-200]="!(shouldShowControlError('confirmPassword') || shouldShowPasswordMismatch())"
+              [class.dark:border-gray-600]="!(shouldShowControlError('confirmPassword') || shouldShowPasswordMismatch())"
+              [class.border-rose-400]="shouldShowControlError('confirmPassword') || shouldShowPasswordMismatch()"
+              [class.focus:ring-rose-400]="shouldShowControlError('confirmPassword') || shouldShowPasswordMismatch()"
             />
             <button
               type="button"
@@ -214,10 +219,10 @@
               }
             </button>
           </div>
-          @if (confirmPasswordControl.invalid && confirmPasswordControl.touched) {
+          @if (shouldShowControlError('confirmPassword') || shouldShowPasswordMismatch()) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (confirmPasswordControl.errors?.['required']) { A confirmação da palavra-passe é obrigatória. }
-              @else if (form.errors?.['passwordMismatch'] && confirmPasswordControl.touched) { As palavras-passe não coincidem. }
+              @else if (shouldShowPasswordMismatch()) { As palavras-passe não coincidem. }
             </p>
           }
         </div>
@@ -234,11 +239,12 @@
             placeholder="Rua Principal, 123"
             rows="2"
             class="w-full px-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            [class.border-slate-200]="!addressControl.invalid || addressControl.untouched"
-            [class.dark:border-gray-600]="!addressControl.invalid || addressControl.untouched"
-            [class.border-rose-400]="addressControl.invalid && addressControl.touched"
+            [class.border-slate-200]="!shouldShowControlError('address')"
+            [class.dark:border-gray-600]="!shouldShowControlError('address')"
+            [class.border-rose-400]="shouldShowControlError('address')"
+            [class.focus:ring-rose-400]="shouldShowControlError('address')"
           ></textarea>
-          @if (addressControl.invalid && addressControl.touched) {
+          @if (shouldShowControlError('address')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (addressControl.errors?.['required']) { A morada é obrigatória. }
               @else if (addressControl.errors?.['minlength']) { A morada deve ter pelo menos 5 caracteres. }
@@ -251,18 +257,20 @@
           <label for="country" class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-1.5">
             País
           </label>
-          <input
+          <select
             id="country"
-            type="text"
             formControlName="country"
-            autocomplete="country-name"
-            placeholder="Portugal"
             class="w-full px-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-            [class.border-slate-200]="!countryControl.invalid || countryControl.untouched"
-            [class.dark:border-gray-600]="!countryControl.invalid || countryControl.untouched"
-            [class.border-rose-400]="countryControl.invalid && countryControl.touched"
-          />
-          @if (countryControl.invalid && countryControl.touched) {
+            [class.border-slate-200]="!shouldShowControlError('country')"
+            [class.dark:border-gray-600]="!shouldShowControlError('country')"
+            [class.border-rose-400]="shouldShowControlError('country')"
+            [class.focus:ring-rose-400]="shouldShowControlError('country')"
+          >
+            @for (country of countryOptions; track country.code) {
+              <option [value]="country.code">{{ country.name }}</option>
+            }
+          </select>
+          @if (shouldShowControlError('country')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               O país é obrigatório.
             </p>
@@ -272,23 +280,25 @@
         <!-- Fiscal ID (NIF) -->
         <div>
           <label for="fiscalId" class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-1.5">
-            NIF (Número de Identificação Fiscal)
+            {{ fiscalIdLabel() }} (Número de Identificação Fiscal)
           </label>
           <input
             id="fiscalId"
             type="text"
             formControlName="fiscalId"
             autocomplete="off"
-            placeholder="123456789"
+            inputmode="numeric"
+            [placeholder]="fiscalIdPlaceholder()"
             class="w-full px-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-            [class.border-slate-200]="!fiscalIdControl.invalid || fiscalIdControl.untouched"
-            [class.dark:border-gray-600]="!fiscalIdControl.invalid || fiscalIdControl.untouched"
-            [class.border-rose-400]="fiscalIdControl.invalid && fiscalIdControl.touched"
+            [class.border-slate-200]="!shouldShowControlError('fiscalId')"
+            [class.dark:border-gray-600]="!shouldShowControlError('fiscalId')"
+            [class.border-rose-400]="shouldShowControlError('fiscalId')"
+            [class.focus:ring-rose-400]="shouldShowControlError('fiscalId')"
           />
-          @if (fiscalIdControl.invalid && fiscalIdControl.touched) {
+          @if (shouldShowControlError('fiscalId')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
-              @if (fiscalIdControl.errors?.['required']) { O NIF é obrigatório. }
-              @else if (fiscalIdControl.errors?.['minlength']) { O NIF deve ter pelo menos 8 caracteres. }
+              @if (fiscalIdControl.errors?.['required']) { O {{ fiscalIdLabel() }} é obrigatório. }
+              @else if (fiscalIdControl.errors?.['fiscalIdFormat']) { {{ fiscalIdHint() }} }
             </p>
           }
         </div>
@@ -296,8 +306,13 @@
         <!-- Submit Button -->
         <button
           type="submit"
-          [disabled]="isLoading()"
-          class="w-full mt-6 py-2.5 px-4 rounded-xl font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+          [attr.aria-disabled]="form.invalid || isLoading()"
+          class="w-full mt-6 py-2.5 px-4 rounded-xl font-medium text-white transition flex items-center justify-center gap-2"
+          [class.bg-blue-600]="!form.invalid && !isLoading()"
+          [class.hover:bg-blue-700]="!form.invalid && !isLoading()"
+          [class.bg-slate-400]="form.invalid || isLoading()"
+          [class.cursor-not-allowed]="form.invalid || isLoading()"
+          [class.opacity-80]="form.invalid || isLoading()"
         >
           @if (isLoading()) {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 animate-spin">
@@ -308,13 +323,19 @@
             Criar Conta
           }
         </button>
+
+        @if (hasSubmitAttempt() && form.invalid) {
+          <p class="-mt-1 text-xs text-amber-700 dark:text-amber-400">
+            Preencha os campos assinalados.
+          </p>
+        }
       </form>
 
       <!-- Login link -->
       <p class="mt-6 text-center text-sm text-slate-600 dark:text-gray-400">
         Já tem conta?
         <a routerLink="/login" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium">
-          Faça login aqui
+          Inicie sessão aqui
         </a>
       </p>
     </div>

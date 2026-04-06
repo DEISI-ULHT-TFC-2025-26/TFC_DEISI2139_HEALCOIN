@@ -1,4 +1,6 @@
-import { IsEmail, IsNotEmpty, MinLength, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsEmail, IsIn, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { SUPPORTED_DONOR_COUNTRIES } from '../donor-registration-rules';
 
 /**
  * Data Transfer Object for creating a new Donor account
@@ -26,9 +28,14 @@ export class CreateDonorDto {
 
   @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => String(value ?? '').trim().toUpperCase())
+  @IsIn(SUPPORTED_DONOR_COUNTRIES, {
+    message: `Unsupported country. Supported countries: ${SUPPORTED_DONOR_COUNTRIES.join(', ')}`,
+  })
   country: string;
 
   @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => String(value ?? '').trim())
   fiscalId: string; // Portuguese NIF (Tax Identification Number)
 }

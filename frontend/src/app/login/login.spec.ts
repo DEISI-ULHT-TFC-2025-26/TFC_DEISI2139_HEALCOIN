@@ -47,6 +47,21 @@ describe('Login', () => {
     expect(authService.login).not.toHaveBeenCalled();
   });
 
+  it('marks controls as touched when trying to submit invalid form', () => {
+    component.onSubmit();
+
+    expect(component.emailControl.touched).toBeTrue();
+    expect(component.passwordControl.touched).toBeTrue();
+  });
+
+  it('tracks submit attempt state when form submit is invalid', () => {
+    expect(component.hasSubmitAttempt()).toBeFalse();
+
+    component.onSubmit();
+
+    expect(component.hasSubmitAttempt()).toBeTrue();
+  });
+
   it('submits login and navigates on success', async () => {
     authService.login.and.returnValue(of({ access_token: 'jwt', role: 'donor' }));
     authService.getRole.and.returnValue('donor');
@@ -70,7 +85,7 @@ describe('Login', () => {
 
     component.form.setValue({
       email: 'john@example.com',
-      password: 'badpass',
+      password: 'badpass1',
     });
 
     component.onSubmit();

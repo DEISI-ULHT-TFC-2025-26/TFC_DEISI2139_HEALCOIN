@@ -46,7 +46,7 @@ describe('AuthSessionService', () => {
       password: 'password123',
       address: 'Rua A',
       country: 'PT',
-      fiscalId: '12345678',
+      fiscalId: '123456789',
     };
 
     service.signup(donor).subscribe((response) => {

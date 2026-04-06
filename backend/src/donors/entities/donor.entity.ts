@@ -6,10 +6,12 @@ import {
   UpdateDateColumn,
   VersionColumn,
   OneToOne,
+  Unique,
 } from 'typeorm';
 import { Wallet } from '../../wallets/entities/wallet.entity';
 
 @Entity('donors')
+@Unique('UQ_donors_country_fiscal_id', ['country', 'fiscalId'])
 export class Donor {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -25,7 +27,7 @@ export class Donor {
 
   // --- Fields that Admin does NOT have (Nullable) ---
 
-  @Column({ name: 'fiscal_id', nullable: true }) // Admin doesn't have NIF
+  @Column({ name: 'fiscal_id', nullable: true, length: 32 }) // Admin doesn't have NIF
   fiscalId: string;
 
   @Column({ nullable: true })
@@ -34,7 +36,7 @@ export class Donor {
   @Column({ nullable: true })
   mobile: string;
 
-  @Column({ nullable: true }) // Admin doesn't need address
+  @Column({ nullable: true, length: 2 }) // Admin doesn't need address
   country: string;
 
   @Column({ nullable: true }) // Admin doesn't need address

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -14,6 +15,10 @@ import { WalletOwnerType } from '../wallets/wallet-owner.enum';
 import { Wallet } from '../wallets/entities/wallet.entity';
 import { AuthAccountsService } from '../auth-accounts/auth-accounts.service';
 import { Role } from '../auth/roles.enum';
+import {
+  FISCAL_ID_RULES_BY_COUNTRY,
+  SupportedDonorCountry,
+} from './donor-registration-rules';
 
 @Injectable()
 export class DonorsService {
@@ -29,15 +34,19 @@ export class DonorsService {
    * Enforces Wallet creation and expects full profile data via DTO.
    */
   async create(createDonorDto: CreateDonorDto): Promise<Donor> {
-    const { password, email, fiscalId, ...rest } = createDonorDto;
+    const { password, email, fiscalId, country, ...rest } = createDonorDto;
+    const normalizedCountry = country.toUpperCase() as SupportedDonorCountry;
+    const normalizedFiscalId = fiscalId.trim();
+
+    this.validateFiscalIdForCountry(normalizedCountry, normalizedFiscalId);
 
     // 1. Validation: Check if exists in Donors table
     const existingDonor = await this.donorRepository.findOne({
-      where: [{ email }, { fiscalId }],
+      where: [{ email }, { country: normalizedCountry, fiscalId: normalizedFiscalId }],
     });
 
     if (existingDonor) {
-      throw new ConflictException('Email or Fiscal ID already exists');
+      throw new ConflictException('Email already exists or Fiscal ID already exists for this country');
     }
 
     // 2. Validation: Check global email uniqueness in auth accounts
@@ -59,7 +68,8 @@ export class DonorsService {
       const donor = this.donorRepository.create({
         ...rest,
         email,
-        fiscalId,
+        country: normalizedCountry,
+        fiscalId: normalizedFiscalId,
         wallet: newWallet,
       });
 
@@ -81,6 +91,18 @@ export class DonorsService {
         await this.walletsService.removeWallet(newWallet.id);
       }
       throw new InternalServerErrorException('Error creating donor account');
+    }
+  }
+
+  private validateFiscalIdForCountry(
+    country: SupportedDonorCountry,
+    fiscalId: string,
+  ): void {
+    const fiscalRule = FISCAL_ID_RULES_BY_COUNTRY[country];
+    if (!fiscalRule || !fiscalRule.pattern.test(fiscalId)) {
+      throw new BadRequestException(
+        `Invalid fiscal ID format for country ${country}. Expected exactly ${fiscalRule?.digits ?? '?'} digits.`,
+      );
     }
   }
 

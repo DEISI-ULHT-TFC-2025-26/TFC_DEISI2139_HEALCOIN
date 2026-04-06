@@ -10,7 +10,7 @@
         <span class="text-xl font-bold text-slate-900 dark:text-white">BlockChain Doações</span>
       </a>
       <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Entrar na Plataforma</h1>
-      <p class="mt-1 text-slate-500 dark:text-gray-400">Escolha o tipo de conta para fazer login</p>
+      <p class="mt-1 text-slate-500 dark:text-gray-400">Escolha o tipo de conta para iniciar sessão</p>
     </div>
 
     <!-- Tab Selector -->
@@ -101,15 +101,15 @@
               type="email"
               formControlName="email"
               autocomplete="email"
-              [placeholder]="activeTab() === 'donor' ? 'doador@exemplo.com' : 'instituicao@exemplo.com'"
+              placeholder="seu.email@exemplo.com"
               class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              [class.border-slate-200]="!emailControl.invalid || emailControl.untouched"
-              [class.dark:border-gray-600]="!emailControl.invalid || emailControl.untouched"
-              [class.border-rose-400]="emailControl.invalid && emailControl.touched"
-              [class.focus:ring-rose-400]="emailControl.invalid && emailControl.touched"
+              [class.border-slate-200]="!shouldShowControlError('email')"
+              [class.dark:border-gray-600]="!shouldShowControlError('email')"
+              [class.border-rose-400]="shouldShowControlError('email')"
+              [class.focus:ring-rose-400]="shouldShowControlError('email')"
             />
           </div>
-          @if (emailControl.invalid && emailControl.touched) {
+          @if (shouldShowControlError('email')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (emailControl.errors?.['required']) { O email é obrigatório. }
               @else if (emailControl.errors?.['email']) { Introduza um email válido. }
@@ -134,9 +134,10 @@
               autocomplete="current-password"
               placeholder="••••••••"
               class="w-full pl-10 pr-10 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              [class.border-slate-200]="!passwordControl.invalid || passwordControl.untouched"
-              [class.dark:border-gray-600]="!passwordControl.invalid || passwordControl.untouched"
-              [class.border-rose-400]="passwordControl.invalid && passwordControl.touched"
+              [class.border-slate-200]="!shouldShowControlError('password')"
+              [class.dark:border-gray-600]="!shouldShowControlError('password')"
+              [class.border-rose-400]="shouldShowControlError('password')"
+              [class.focus:ring-rose-400]="shouldShowControlError('password')"
             />
             <!-- Show/hide toggle -->
             <button
@@ -158,10 +159,10 @@
               }
             </button>
           </div>
-          @if (passwordControl.invalid && passwordControl.touched) {
+          @if (shouldShowControlError('password')) {
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (passwordControl.errors?.['required']) { A palavra-passe é obrigatória. }
-              @else if (passwordControl.errors?.['minlength']) { Mínimo de 6 caracteres. }
+              @else if (passwordControl.errors?.['minlength']) { Mínimo de 8 caracteres. }
             </p>
           }
         </div>
@@ -170,8 +171,14 @@
         <button
           type="submit"
           id="btn-login"
-          [disabled]="form.invalid || isLoading()"
-          class="w-full py-3 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          [attr.aria-disabled]="form.invalid || isLoading()"
+          class="w-full py-3 rounded-xl font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center gap-2"
+          [class.bg-blue-600]="!form.invalid && !isLoading()"
+          [class.hover:bg-blue-700]="!form.invalid && !isLoading()"
+          [class.active:bg-blue-800]="!form.invalid && !isLoading()"
+          [class.bg-slate-400]="form.invalid || isLoading()"
+          [class.cursor-not-allowed]="form.invalid || isLoading()"
+          [class.opacity-80]="form.invalid || isLoading()"
         >
           @if (isLoading()) {
             <!-- Spinner -->
@@ -185,10 +192,16 @@
           }
         </button>
 
+        @if (hasSubmitAttempt() && form.invalid) {
+          <p class="-mt-2 text-xs text-amber-700 dark:text-amber-400">
+            Preencha os campos assinalados.
+          </p>
+        }
+
         <!-- Forgot password -->
         <div class="text-center">
           <a href="#" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">
-            Esqueceu a palavra-passe?
+            Esqueceu-se da palavra-passe?
           </a>
         </div>
 

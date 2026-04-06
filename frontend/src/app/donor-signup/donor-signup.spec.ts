@@ -36,7 +36,7 @@ describe('DonorSignup', () => {
       confirmPassword: 'password456',
       address: 'Rua Principal 1',
       country: 'PT',
-      fiscalId: '12345678',
+      fiscalId: '123456789',
     });
 
     expect(component.form.invalid).toBeTrue();
@@ -45,6 +45,22 @@ describe('DonorSignup', () => {
   it('does not submit when form is invalid', () => {
     component.onSubmit();
     expect(authService.signup).not.toHaveBeenCalled();
+  });
+
+  it('marks controls as touched when trying to submit invalid form', () => {
+    component.onSubmit();
+
+    expect(component.firstNameControl.touched).toBeTrue();
+    expect(component.emailControl.touched).toBeTrue();
+    expect(component.passwordControl.touched).toBeTrue();
+  });
+
+  it('tracks submit attempt state when form submit is invalid', () => {
+    expect(component.hasSubmitAttempt()).toBeFalse();
+
+    component.onSubmit();
+
+    expect(component.hasSubmitAttempt()).toBeTrue();
   });
 
   it('submits signup data and shows success message', () => {
@@ -58,7 +74,7 @@ describe('DonorSignup', () => {
       confirmPassword: 'password123',
       address: 'Rua Principal 1',
       country: 'PT',
-      fiscalId: '12345678',
+      fiscalId: '123456789',
     });
 
     component.onSubmit();
@@ -86,7 +102,7 @@ describe('DonorSignup', () => {
       confirmPassword: 'password123',
       address: 'Rua Principal 1',
       country: 'PT',
-      fiscalId: '12345678',
+      fiscalId: '123456789',
     });
 
     component.onSubmit();

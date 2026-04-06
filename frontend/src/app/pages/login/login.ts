@@ -21,10 +21,11 @@ export class Login {
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
   showPassword = signal(false);
+  hasSubmitAttempt = signal(false);
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   get emailControl() { return this.form.get('email')!; }
@@ -33,7 +34,13 @@ export class Login {
   setTab(tab: ActiveTab): void {
     this.activeTab.set(tab);
     this.errorMessage.set(null);
+    this.hasSubmitAttempt.set(false);
     this.form.reset();
+  }
+
+  shouldShowControlError(controlName: string): boolean {
+    const control = this.form.get(controlName);
+    return !!control && this.hasSubmitAttempt() && control.invalid;
   }
 
   togglePassword(): void {
@@ -41,7 +48,14 @@ export class Login {
   }
 
   onSubmit(): void {
-    if (this.form.invalid || this.isLoading()) return;
+    this.hasSubmitAttempt.set(true);
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    if (this.isLoading()) return;
 
     this.errorMessage.set(null);
     this.isLoading.set(true);
@@ -63,7 +77,7 @@ export class Login {
         if (err.status === 401) {
           this.errorMessage.set('Email ou palavra-passe incorretos.');
         } else {
-          this.errorMessage.set('Ocorreu um erro. Por favor tente novamente.');
+          this.errorMessage.set('Ocorreu um erro. Por favor, tente novamente.');
         }
       },
     });

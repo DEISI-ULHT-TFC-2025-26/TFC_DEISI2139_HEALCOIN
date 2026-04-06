@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  BadRequestException,
   ConflictException,
   InternalServerErrorException,
   NotFoundException,
@@ -96,7 +97,7 @@ describe('DonorsService', () => {
       lastName: 'Doe',
       fiscalId: '123456789',
       address: 'Test Street 123',
-      country: 'Portugal',
+      country: 'PT',
     };
 
     donorRepository.findOne.mockResolvedValue(null);
@@ -127,7 +128,7 @@ describe('DonorsService', () => {
     expect(result).toEqual(mockDonor);
   });
 
-  it('should throw conflict for duplicated donor email or fiscal id', async () => {
+  it('should throw conflict for duplicated donor email or fiscal id in same country', async () => {
     donorRepository.findOne.mockResolvedValue(mockDonor);
 
     await expect(
@@ -141,6 +142,20 @@ describe('DonorsService', () => {
         country: 'PT',
       }),
     ).rejects.toThrow(ConflictException);
+  });
+
+  it('should throw bad request for invalid fiscal id format for PT', async () => {
+    await expect(
+      service.create({
+        email: 'john@test.com',
+        password: 'password123',
+        firstName: 'John',
+        lastName: 'Doe',
+        fiscalId: 'ABC123',
+        address: 'Street',
+        country: 'PT',
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('should throw conflict for duplicated auth account email', async () => {

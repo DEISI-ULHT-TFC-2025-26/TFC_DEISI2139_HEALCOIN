@@ -311,7 +311,7 @@ describe('Auth register/login by role (e2e)', () => {
         lastName: 'Silva',
         fiscalId: '123456789',
         address: 'Rua A',
-        country: 'Portugal',
+        country: 'PT',
       })
       .expect(201);
 
@@ -353,7 +353,7 @@ describe('Auth register/login by role (e2e)', () => {
         password: institutionPassword,
         name: 'Hospital Central',
         fiscalId: '987654321',
-        country: 'Portugal',
+        country: 'PT',
         address: 'Avenida B',
       })
       .expect(201);
@@ -393,7 +393,7 @@ describe('Auth register/login by role (e2e)', () => {
         password: 'Blocked123!',
         name: 'Blocked Institution',
         fiscalId: '111111111',
-        country: 'Portugal',
+        country: 'PT',
         address: 'Rua Sem Permissao',
       })
       .expect(403);
@@ -406,7 +406,7 @@ describe('Auth register/login by role (e2e)', () => {
         password: 'Blocked123!',
         name: 'Blocked Institution 2',
         fiscalId: '222222222',
-        country: 'Portugal',
+        country: 'PT',
         address: 'Rua Sem Permissao 2',
       })
       .expect(403);
@@ -430,7 +430,7 @@ describe('Auth register/login by role (e2e)', () => {
         lastName: 'Costa',
         fiscalId: '333333333',
         address: 'Rua C',
-        country: 'Portugal',
+        country: 'PT',
       })
       .expect(201);
 
@@ -450,7 +450,7 @@ describe('Auth register/login by role (e2e)', () => {
         password: institutionPassword,
         name: 'Hospital Wrong Pass',
         fiscalId: '444444444',
-        country: 'Portugal',
+        country: 'PT',
         address: 'Avenida C',
       })
       .expect(201);

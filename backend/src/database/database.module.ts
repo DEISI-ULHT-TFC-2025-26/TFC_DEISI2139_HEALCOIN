@@ -9,7 +9,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
-        // 'DB_HOST' is injected via docker-compose (set to 'postgres')
+        // DB_HOST comes from env and Docker Compose overrides it to 'postgres'.
         host: configService.get<string>('DB_HOST'),
         // Read standard Postgres env vars directly
         port: configService.get<number>('POSTGRES_PORT'),
