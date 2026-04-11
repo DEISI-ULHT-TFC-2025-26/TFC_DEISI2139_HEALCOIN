@@ -1,0 +1,80 @@
+erDiagram
+    DONORS {
+        uuid id PK
+        varchar email UK
+        varchar first_name
+        varchar last_name
+        varchar fiscal_id
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    INSTITUTIONS {
+        uuid id PK
+        varchar email UK
+        varchar name
+        varchar fiscal_id UK
+        timestamp created_at
+    }
+
+    CAMPAIGNS {
+        uuid id PK
+        varchar title
+        varchar contract_address UK
+        numeric target_amount
+        enum status
+        enum validation_type
+        enum model_type
+        timestamp created_at
+        uuid institution_id FK
+    }
+
+    DONATIONS {
+        uuid id PK
+        numeric amount_fiat
+        numeric amount_token
+        varchar currency
+        varchar donor_nif
+        varchar tx_hash UK
+        varchar status
+        timestamp donation_date
+        uuid donor_id FK
+        uuid campaign_id FK
+    }
+
+    FISCAL_REPORTS {
+        uuid id PK
+        int fiscal_year
+        varchar donor_nif
+        numeric total_donated
+        jsonb details
+        enum status
+        timestamp generated_at
+        uuid donor_id FK
+    }
+
+    WALLETS {
+        uuid id PK
+        varchar address UK
+        varchar owner_type
+        varchar status
+        timestamp created_at
+        uuid donor_id FK_UK
+        uuid institution_id FK_UK
+    }
+
+    AUTH_ACCOUNTS {
+        uuid id PK
+        varchar email UK
+        enum role
+        varchar profile_id
+        boolean is_active
+        timestamp created_at
+    }
+
+    INSTITUTIONS ||--o{ CAMPAIGNS : owns
+    DONORS ||--o{ DONATIONS : makes
+    CAMPAIGNS ||--o{ DONATIONS : receives
+    DONORS ||--o{ FISCAL_REPORTS : has
+    DONORS ||--o| WALLETS : owns
+    INSTITUTIONS ||--o| WALLETS : owns
