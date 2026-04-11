@@ -1,0 +1,200 @@
+erDiagram
+    ADMINS {
+        uuid id PK
+        varchar email UK
+        varchar name
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    AUTH_ACCOUNTS {
+        uuid id PK
+        varchar email UK
+        varchar password_hash
+        enum role
+        varchar profile_id
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    INSTITUTIONS {
+        uuid id PK
+        varchar email UK
+        varchar name
+        varchar description
+        varchar wallet_address
+        varchar fiscal_id UK
+        varchar phone
+        varchar mobile
+        varchar country
+        varchar address
+        varchar district
+        varchar county
+        varchar zip_code
+        timestamp created_at
+        timestamp deactivation_date
+        int version
+    }
+
+    CONTACTS {
+        uuid id PK
+        varchar first_name
+        varchar last_name
+        varchar email
+        varchar phone
+        varchar mobile
+        varchar department
+        varchar role
+        boolean is_primary
+        varchar contact_method
+        timestamp created_at
+        timestamp deactivation_date
+        int version
+        uuid institution_id FK
+    }
+
+    DONORS {
+        uuid id PK
+        varchar email UK
+        varchar first_name
+        varchar last_name
+        varchar fiscal_id
+        varchar phone
+        varchar mobile
+        varchar country
+        varchar address
+        varchar district
+        varchar county
+        varchar zip_code
+        timestamp created_at
+        timestamp updated_at
+        timestamp deactivation_date
+        int version
+    }
+
+    WALLETS {
+        uuid id PK
+        varchar address UK
+        text encrypted_private_key
+        varchar iv
+        varchar owner_type
+        varchar status
+        int version
+        timestamp created_at
+        uuid donor_id FK_UK
+        uuid institution_id FK_UK
+    }
+
+    CAMPAIGNS {
+        uuid id PK
+        varchar title
+        text description
+        varchar photoUrl
+        varchar contract_address UK
+        numeric target_amount
+        enum status
+        timestamp created_at
+        enum validation_type
+        jsonb validation_metadata
+        text release_tx_hash
+        text refund_tx_hash
+        enum model_type
+        numeric min_clinical_amount
+        timestamptz goal_reached_at
+        timestamptz docs_deadline_at
+        timestamptz review_started_at
+        timestamptz review_decided_at
+        timestamptz approved_for_release_at
+        timestamptz refund_window_opens_at
+        timestamptz refund_window_closes_at
+        varchar cancellation_reason_code
+        uuid institution_id FK
+    }
+
+    CAMPAIGN_DOCUMENTS {
+        uuid id PK
+        text bundle_hash
+        varchar storage_provider
+        text storage_ref
+        varchar submitted_by
+        enum status
+        timestamp submitted_at
+        uuid campaign_id FK
+    }
+
+    CAMPAIGN_REVIEWS {
+        uuid id PK
+        varchar reviewer_admin_id
+        enum decision
+        text reason
+        text decision_hash
+        timestamp decided_at
+        uuid campaign_id FK
+    }
+
+    CAMPAIGN_ONCHAIN_AUDIT {
+        uuid id PK
+        enum event_type
+        text tx_hash
+        bigint block_number
+        text payload_hash
+        timestamp created_at
+        uuid campaign_id FK
+    }
+
+    DONATIONS {
+        uuid id PK
+        numeric amount_fiat
+        numeric amount_token
+        varchar currency
+        varchar donor_nif
+        varchar tx_hash UK
+        varchar status
+        timestamp donation_date
+        uuid donor_id FK
+        uuid campaign_id FK
+    }
+
+    FISCAL_REPORTS {
+        uuid id PK
+        int fiscal_year
+        varchar donor_nif
+        numeric total_donated
+        jsonb details
+        enum status
+        timestamp generated_at
+        uuid donor_id FK
+    }
+
+    DEPOSITS {
+        uuid id PK
+        varchar donor_id
+        varchar wallet_address
+        numeric fiat_amount
+        numeric token_amount
+        varchar transaction_hash
+        varchar status
+        timestamp created_at
+    }
+
+    GAS_SPONSORSHIP_LIMITS {
+        uuid id PK
+        varchar wallet_address UK
+        int top_up_count
+        timestamptz window_start_at
+        timestamptz last_top_up_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    INSTITUTIONS ||--o{ CONTACTS : has
+    INSTITUTIONS ||--o{ CAMPAIGNS : owns
+    DONORS ||--o{ DONATIONS : makes
+    CAMPAIGNS ||--o{ DONATIONS : receives
+    DONORS ||--o{ FISCAL_REPORTS : generates
+    DONORS ||--o| WALLETS : owns
+    INSTITUTIONS ||--o| WALLETS : owns
+    CAMPAIGNS ||--o{ CAMPAIGN_DOCUMENTS : has
+    CAMPAIGNS ||--o{ CAMPAIGN_REVIEWS : has
+    CAMPAIGNS ||--o{ CAMPAIGN_ONCHAIN_AUDIT : has

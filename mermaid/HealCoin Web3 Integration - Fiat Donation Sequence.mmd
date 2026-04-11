@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor Doador
+    participant Frontend as SPA (Angular)
+    participant Backend as API REST (NestJS)
+    participant BD as PostgreSQL
+    participant SmartContracts as Blockchain (Polygon L2)
+
+    Doador->>Frontend: 1. Inicia pedido de Top-Up Fiat
+    Frontend->>Backend: 2. POST /api/v1/deposits/request
+    Backend->>BD: 3. Regista intenção de depósito pendente
+    Note over Backend, BD: Módulo de simulação fiduciária ativo
+    Backend->>Backend: 4. Valida simulação de compensação EUR
+    Backend->>BD: 5. Atualiza estado para 'APPROVED'
+    Backend->>SmartContracts: 6. Assina e invoca `mint()` via Admin Wallet
+    SmartContracts-->>Backend: 7. Confirmação de Transação (Tx Hash)
+    Backend-->>Frontend: 8. Retorna sucesso e Tx Hash
+    Frontend-->>Doador: 9. Atualiza saldo na interface
