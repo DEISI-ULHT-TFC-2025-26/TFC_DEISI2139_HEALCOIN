@@ -12,6 +12,7 @@ export class AuthSessionService {
   private http = inject(HttpClient);
   private readonly tokenKey = 'healcoin_auth_token';
   private readonly roleKey = 'healcoin_user_role';
+  private readonly initialsKey = 'healcoin_user_initials';
 
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.hasToken());
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
@@ -72,8 +73,39 @@ export class AuthSessionService {
   signOut(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.roleKey);
+    localStorage.removeItem(this.initialsKey);
     this.isAuthenticatedSubject.next(false);
     this.roleSubject.next(null);
+  }
+
+  /** Store user initials (called after profile is fetched) */
+  setInitials(initials: string): void {
+    localStorage.setItem(this.initialsKey, initials);
+  }
+
+  /** Read cached initials — returns stored value or a fallback from email */
+  getInitials(): string {
+    const stored = localStorage.getItem(this.initialsKey);
+    if (stored) return stored;
+    return this.getInitialsFromEmail();
+  }
+
+  /** Derive two-letter initials from the email in the JWT payload */
+  getInitialsFromEmail(): string {
+    try {
+      const token = localStorage.getItem(this.tokenKey);
+      if (!token) return '?';
+      const payloadBase64 = token.split('.')[1];
+      const payload = JSON.parse(atob(payloadBase64));
+      const email: string = payload.email ?? '';
+      const parts = email.split('@')[0].split(/[._-]/);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+      return email.slice(0, 2).toUpperCase();
+    } catch {
+      return '?';
+    }
   }
 
   getDashboardPathByRole(role: UserRole | null): string {

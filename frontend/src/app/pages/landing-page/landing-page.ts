@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil, switchMap, startWith, combineLatest, map } from 'rxjs';
 import { CampaignService, Campaign } from '../../campaigns/campaign.service';
 import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
+import { AuthSessionService } from '../../auth/auth-session.service';
 
 @Component({
   selector: 'app-landing-page',
@@ -14,6 +15,7 @@ import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
 })
 export class LandingPageComponent implements OnInit, OnDestroy {
   private campaignService = inject(CampaignService);
+  private authService = inject(AuthSessionService);
   private destroy$ = new Subject<void>();
 
   campaigns = signal<Campaign[]>([]);
@@ -22,6 +24,12 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   searchQuery = signal<string>('');
   sortOrder = signal<'asc' | 'desc'>('desc');
+
+  /** True only when the logged-in user is a donor — controls donate button visibility */
+  isDonor$ = combineLatest([
+    this.authService.isAuthenticated$,
+    this.authService.role$,
+  ]).pipe(map(([isAuth, role]) => isAuth && role === 'donor'));
 
   // Subject to push search/sort changes through RxJS pipeline with debounce
   private search$ = new Subject<string>();
