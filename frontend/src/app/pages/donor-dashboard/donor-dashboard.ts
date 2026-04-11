@@ -16,6 +16,7 @@ import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
 import {
   LucideAngularModule,
 } from 'lucide-angular';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-donor-dashboard',
@@ -213,5 +214,9 @@ export class DonorDashboard implements OnInit {
 
   MapsToDonationList(): void {
     this.router.navigate(['/donation-list']);
+  }
+
+  getScannerUrl(hash: string): string {
+    return `${environment.polygonScannerUrl}/${hash}`;
   }
 }

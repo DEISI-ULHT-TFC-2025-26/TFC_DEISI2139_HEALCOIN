@@ -72,12 +72,12 @@
                 </td>
                 <td class="px-6 py-4">
                   @if (donation.txHash) {
-                    <div class="flex items-center gap-2 group">
+                    <a [href]="getScannerUrl(donation.txHash)" target="_blank" class="flex items-center gap-2 group cursor-pointer inline-flex">
                       <code class="text-xs bg-slate-100 dark:bg-slate-900/60 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 transition-colors max-w-[150px] truncate">
                         {{ donation.txHash }}
                       </code>
-                      <lucide-icon name="external-link" class="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity"></lucide-icon>
-                    </div>
+                      <lucide-icon name="external-link" class="w-3 h-3 text-slate-400 group-hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-all"></lucide-icon>
+                    </a>
                   } @else {
                     <span class="text-slate-400 italic text-xs">Pendente</span>
                   }

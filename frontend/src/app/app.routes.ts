@@ -13,6 +13,14 @@ import { FiscalDetail } from './pages/fiscal-detail/fiscal-detail';
 import { InstitutionCampaignList } from './pages/institution-campaign-list/institution-campaign-list';
 import { DonorProfile } from './pages/donor-profile/donor-profile';
 import { InstitutionProfile } from './pages/institution-profile/institution-profile';
+import { AdminLoginComponent } from './pages/admin-login/admin-login';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout';
+import { AdminDashboardComponent } from './pages/admin/dashboard/admin-dashboard';
+import { AdminDepositsComponent } from './pages/admin/deposits/admin-deposits';
+import { AdminCampaignsComponent } from './pages/admin/campaigns/admin-campaigns';
+import { AdminDonorsComponent } from './pages/admin/users/admin-donors';
+import { AdminInstitutionsComponent } from './pages/admin/users/admin-institutions';
+import { AdminInstitutionCreateComponent } from './pages/admin/users/admin-institution-create';
 
 export const routes: Routes = [
   {
@@ -24,6 +32,42 @@ export const routes: Routes = [
     path: 'login',
     canActivate: [publicOnlyGuard],
     component: Login
+  },
+  {
+    path: 'admin/login',
+    canActivate: [publicOnlyGuard],
+    component: AdminLoginComponent
+  },
+  {
+    path: 'admin',
+    canActivate: [roleGuard('admin')],
+    component: AdminLayoutComponent,
+    children: [
+      {
+        path: '',
+        component: AdminDashboardComponent
+      },
+      {
+        path: 'deposits',
+        component: AdminDepositsComponent
+      },
+      {
+        path: 'campaigns',
+        component: AdminCampaignsComponent
+      },
+      {
+        path: 'donors',
+        component: AdminDonorsComponent
+      },
+      {
+        path: 'institutions',
+        component: AdminInstitutionsComponent
+      },
+      {
+        path: 'institutions/create',
+        component: AdminInstitutionCreateComponent
+      }
+    ]
   },
   {
     path: 'donor-signup',

@@ -1,0 +1,149 @@
+<div class="px-4 sm:px-6 py-8 p-8 gap-8 max-w-7xl mx-auto flex flex-col">
+
+  <!-- Page Header -->
+  <div class="mb-2">
+    <h1 class="text-2xl font-bold text-slate-800">Overview do Backoffice</h1>
+    <p class="text-slate-500 mt-1">Bem-vindo(a) à central de gestão. Controle pendências e aprove contas.</p>
+  </div>
+
+  <!-- Metric Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Depósitos para Aprovar</p>
+          <h3 class="text-3xl font-bold text-slate-800 mt-2">{{ (metrics$ | async)?.pendingDeposits || 0 }}</h3>
+        </div>
+        <div class="p-3 bg-blue-50 text-blue-600 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        </div>
+      </div>
+      <p class="text-xs text-amber-500 font-medium flex items-center gap-1">
+        Ação necessária
+      </p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Campanhas Ativas</p>
+          <h3 class="text-3xl font-bold text-slate-800 mt-2">{{ (metrics$ | async)?.activeCampaigns || 0 }}</h3>
+        </div>
+        <div class="p-3 bg-purple-50 text-purple-600 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17"/><path d="m4 6 8-4 8 4"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>
+        </div>
+      </div>
+      <p class="text-xs text-amber-500 font-medium flex items-center gap-1">
+        Ação necessária
+      </p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Nº de Doadores</p>
+          <h3 class="text-3xl font-bold text-slate-800 mt-2">{{ (metrics$ | async)?.activeDonors || 0 }}</h3>
+        </div>
+        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+      </div>
+      <p class="text-xs text-emerald-500 font-medium flex items-center gap-1">
+        Contas ativas
+      </p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Nº Instituições</p>
+          <h3 class="text-3xl font-bold text-slate-800 mt-2">{{ (metrics$ | async)?.activeInstitutions || 0 }}</h3>
+        </div>
+        <div class="p-3 bg-rose-50 text-rose-600 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+        </div>
+      </div>
+      <p class="text-xs text-emerald-500 font-medium flex items-center gap-1">
+        Contas ativas
+      </p>
+    </div>
+
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    
+    <!-- Latest Deposits -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col">
+      <div class="px-6 py-5 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-xl">
+        <h2 class="text-lg font-bold text-slate-800">Últimos Depósitos Pendentes</h2>
+      </div>
+      
+      <div class="flex-1 p-0">
+        @if (pendingTopUps$ | async; as topUps) {
+          @if (topUps.length > 0) {
+            <ul class="divide-y divide-slate-100">
+              @for (deposit of topUps; track deposit.id) {
+                <li class="px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                  <div>
+                    <p class="font-medium text-slate-900 border-b border-dashed border-slate-300 pb-1 w-max">{{ deposit.fiatAmount }} €</p>
+                    <p class="text-xs text-slate-500 mt-1 uppercase">{{ deposit.createdAt | date:'short' }}</p>
+                  </div>
+                  <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">{{ deposit.status }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="px-6 py-8 text-center text-slate-500">
+              Não existem depósitos pendentes no momento.
+            </div>
+          }
+        } @else {
+          <div class="px-6 py-8 text-center text-slate-500">A carregar depósitos...</div>
+        }
+      </div>
+      
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl flex justify-center">
+        <a routerLink="/admin/deposits" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors inline-block w-full text-center">
+          Ver Todos os Depósitos
+        </a>
+      </div>
+    </div>
+
+    <!-- Latest Campaigns -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col">
+      <div class="px-6 py-5 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-xl">
+        <h2 class="text-lg font-bold text-slate-800">Campanhas em Revisão</h2>
+      </div>
+      
+      <div class="flex-1 p-0">
+        @if (pendingCampaigns$ | async; as campaigns) {
+          @if (campaigns.length > 0) {
+            <ul class="divide-y divide-slate-100">
+              @for (campaign of campaigns; track campaign.id) {
+                <li class="px-6 py-4 hover:bg-slate-50 transition-colors">
+                  <p class="font-medium text-slate-900 line-clamp-1 mb-1">{{ campaign.title }}</p>
+                  <p class="text-xs text-slate-500 uppercase">{{ campaign.createdAt | date:'shortDate' }} | Alvo: {{ campaign.targetAmount }} HLC</p>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="px-6 py-8 text-center text-slate-500">
+              Nenhuma campanha a aguardar validação.
+            </div>
+          }
+        } @else {
+           <div class="px-6 py-8 text-center text-slate-500">A carregar campanhas...</div>
+        }
+      </div>
+      
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl flex justify-center">
+        <a routerLink="/admin/campaigns" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors inline-block w-full text-center">
+          Ver Todas as Campanhas
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</div>

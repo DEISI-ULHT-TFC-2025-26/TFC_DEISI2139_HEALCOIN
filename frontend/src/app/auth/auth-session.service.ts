@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
-export type UserRole = 'donor' | 'institution';
+export type UserRole = 'donor' | 'institution' | 'admin';
 
 @Injectable({
   providedIn: 'root'
@@ -51,8 +51,8 @@ export class AuthSessionService {
           const role = response.role || 'donor';
           localStorage.setItem(this.roleKey, role);
 
-          this.isAuthenticatedSubject.next(true);
           this.roleSubject.next(role as UserRole);
+          this.isAuthenticatedSubject.next(true);
         }
       })
     );
@@ -66,8 +66,8 @@ export class AuthSessionService {
   signInAs(role: UserRole): void {
     localStorage.setItem(this.tokenKey, 'placeholder-session-token');
     localStorage.setItem(this.roleKey, role);
-    this.isAuthenticatedSubject.next(true);
     this.roleSubject.next(role);
+    this.isAuthenticatedSubject.next(true);
   }
 
   signOut(): void {
@@ -114,6 +114,9 @@ export class AuthSessionService {
     }
     if (role === 'institution') {
       return '/institution-dashboard';
+    }
+    if (role === 'admin') {
+      return '/admin';
     }
     return '/login';
   }

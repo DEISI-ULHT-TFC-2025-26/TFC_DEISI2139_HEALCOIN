@@ -16,5 +16,6 @@ import { CampaignsModule } from '../campaigns/campaigns.module';
   ],
   controllers: [DepositsController],
   providers: [DepositsService],
+  exports: [DepositsService],
 })
 export class DepositsModule {}

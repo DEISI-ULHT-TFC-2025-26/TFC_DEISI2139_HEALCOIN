@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { DonationListService } from './services/donation-list.service';
 import { PaginatedDonationItem } from './dto/donation-paginated.dto';
 import { LucideAngularModule } from 'lucide-angular';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-donation-list',
@@ -55,5 +56,9 @@ export class DonationList implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/donor-dashboard']);
+  }
+
+  getScannerUrl(hash: string): string {
+    return `${environment.polygonScannerUrl}/${hash}`;
   }
 }

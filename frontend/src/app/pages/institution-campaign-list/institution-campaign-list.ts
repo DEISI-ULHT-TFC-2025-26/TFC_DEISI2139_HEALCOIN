@@ -11,7 +11,7 @@ import { CreateCampaignModal } from '../shared/create-campaign-modal/create-camp
 @Component({
   selector: 'app-institution-campaign-list',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, RouterLink, CreateCampaignModal],
+  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, CreateCampaignModal],
   templateUrl: './institution-campaign-list.html',
 })
 export class InstitutionCampaignList implements OnInit {

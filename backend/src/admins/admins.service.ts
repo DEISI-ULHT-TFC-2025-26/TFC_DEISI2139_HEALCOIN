@@ -4,12 +4,19 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { Admin } from './entities/admin.entity';
 import { CreateAdminDto } from './dto/create-admin.dto';
 import { Role } from '../auth/roles.enum';
 import { AuthAccountsService } from '../auth-accounts/auth-accounts.service';
+
+import { DonorsService } from '../donors/donors.service';
+import { InstitutionsService } from '../institutions/institutions.service';
+import { DepositsService } from '../deposits/deposits.service';
+import { CampaignsService } from '../campaigns/campaigns.service';
+import { Donor } from '../donors/entities/donor.entity';
+import { Institution } from '../institutions/entities/institution.entity';
 
 @Injectable()
 export class AdminsService {
@@ -17,6 +24,10 @@ export class AdminsService {
     @InjectRepository(Admin)
     private readonly adminRepository: Repository<Admin>,
     private readonly authAccountsService: AuthAccountsService,
+    private readonly donorsService: DonorsService,
+    private readonly institutionsService: InstitutionsService,
+    private readonly depositsService: DepositsService,
+    private readonly campaignsService: CampaignsService,
   ) {}
 
   async create(createAdminDto: CreateAdminDto): Promise<Admin> {
@@ -105,5 +116,27 @@ export class AdminsService {
     }
 
     return savedAdmin;
+  }
+
+  async getDashboardMetrics() {
+    const pendingDeposits = await this.depositsService.countPendingDeposits();
+    const activeCampaigns = await this.campaignsService.countActiveCampaigns();
+    const activeDonors = await this.donorsService.countActiveDonors();
+    const activeInstitutions = await this.institutionsService.countActiveInstitutions();
+
+    return {
+      pendingDeposits,
+      activeCampaigns,
+      activeDonors,
+      activeInstitutions
+    };
+  }
+
+  async getAllDonors(): Promise<Donor[]> {
+    return this.donorsService.getAllDonors();
+  }
+
+  async getAllInstitutions(): Promise<Institution[]> {
+    return this.institutionsService.findAll();
   }
 }

@@ -137,6 +137,13 @@ export class DepositsService {
   }
 
   /**
+   * Returns the total count of pending deposits.
+   */
+  async countPendingDeposits(): Promise<number> {
+    return this.depositRepository.count({ where: { status: 'PENDING' } });
+  }
+
+  /**
    * Returns deposits for a specific donor, ordered by most recent first.
    */
   async getDonorDeposits(donorId: string, limit?: number): Promise<Deposit[]> {

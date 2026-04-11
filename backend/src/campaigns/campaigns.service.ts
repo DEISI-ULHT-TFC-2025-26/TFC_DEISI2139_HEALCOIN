@@ -114,6 +114,12 @@ export class CampaignsService {
     }
   }
 
+  async countActiveCampaigns(): Promise<number> {
+    return this.campaignRepository.count({
+      where: { status: CampaignStatus.ACTIVE },
+    });
+  }
+
   private isUniqueViolation(error: unknown): boolean {
     if (!(error instanceof QueryFailedError)) {
       return false;

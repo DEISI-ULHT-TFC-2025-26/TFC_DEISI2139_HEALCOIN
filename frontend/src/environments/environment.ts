@@ -14,4 +14,5 @@ export const environment = {
   apiUrl: 'http://localhost:3000',
   /** Base path for all REST API calls. In dev, the proxy handles forwarding. */
   apiBase: '/api/v1',
+  polygonScannerUrl: 'https://amoy.polygonscan.com/tx',
 };

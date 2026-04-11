@@ -16,6 +16,26 @@ export class AdminsController {
   create(@Body() createAdminDto: CreateAdminDto) {
     return this.adminsService.create(createAdminDto);
   }
+  @Get('metrics')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  getDashboardMetrics() {
+    return this.adminsService.getDashboardMetrics();
+  }
+
+  @Get('donors')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  getAllDonors() {
+    return this.adminsService.getAllDonors();
+  }
+
+  @Get('institutions')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  getAllInstitutions() {
+    return this.adminsService.getAllInstitutions();
+  }
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)

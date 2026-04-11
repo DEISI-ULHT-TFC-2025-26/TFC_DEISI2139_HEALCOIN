@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { Donor } from './entities/donor.entity';
 import { CreateDonorDto } from './dto/create-donor.dto';
@@ -113,6 +113,18 @@ export class DonorsService {
       take: limit,
       skip: offset,
       order: { createdAt: 'DESC' },
+    });
+  }
+
+  async getAllDonors(): Promise<Donor[]> {
+    return this.donorRepository.find({
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async countActiveDonors(): Promise<number> {
+    return this.donorRepository.count({
+      where: { deactivationDate: IsNull() },
     });
   }
 

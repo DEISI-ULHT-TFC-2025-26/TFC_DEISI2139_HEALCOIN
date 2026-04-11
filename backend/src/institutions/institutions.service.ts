@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { Institution } from './entities/institution.entity';
 import { CreateInstitutionDto } from './dto/create-institution.dto';
@@ -66,7 +66,15 @@ export class InstitutionsService {
   }
 
   async findAll(): Promise<Institution[]> {
-    return this.institutionRepository.find();
+    return this.institutionRepository.find({
+      order: { createdAt: 'DESC' }
+    });
+  }
+
+  async countActiveInstitutions(): Promise<number> {
+    return this.institutionRepository.count({
+      where: { deactivationDate: IsNull() },
+    });
   }
 
   async findOne(id: string): Promise<Institution> {
