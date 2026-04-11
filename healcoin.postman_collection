@@ -659,7 +659,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"HealCoin Foundation\",\n  \"email\": \"foundation@healcoin.com\",\n  \"password\": \"passwordSegura123\",\n  \"fiscalId\": \"500100200\",\n  \"country\": \"Portugal\",\n  \"address\": \"Avenida da Liberdade, 100\",\n  \"phone\": \"+351210000000\",\n  \"mobile\": \"+351910000000\",\n  \"district\": \"Lisboa\",\n  \"county\": \"Lisboa\",\n  \"zipCode\": \"1000-001\",\n  \"description\": \"Instituição de teste\",\n  \"walletAddress\": \"0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266\"\n}",
+              "raw": "{\n  \"name\": \"HealCoin Foundation\",\n  \"email\": \"foundation@healcoin.com\",\n  \"password\": \"passwordSegura123\",\n  \"fiscalId\": \"500100200\",\n  \"country\": \"PT\",\n  \"address\": \"Avenida da Liberdade, 100\",\n  \"phone\": \"+351210000000\",\n  \"mobile\": \"+351910000000\",\n  \"district\": \"Lisboa\",\n  \"county\": \"Lisboa\",\n  \"zipCode\": \"1000-001\",\n  \"description\": \"Instituição de teste\",\n  \"walletAddress\": \"0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2044,7 +2044,7 @@
     },
     {
       "key": "donorCountry",
-      "value": "Portugal",
+      "value": "PT",
       "type": "default"
     },
     {

@@ -4,8 +4,10 @@ import {
   IsNumber,
   IsObject,
   IsOptional,
+  IsPositive,
   IsString,
   IsUUID,
+  Min,
 } from 'class-validator';
 import { ValidationType } from '../enums/validation-type.enum';
 import { CampaignModelType } from '../enums/campaign-model-type.enum';
@@ -25,7 +27,8 @@ export class CreateCampaignDto {
 
   @IsNotEmpty()
   @IsNumber()
-  targetAmount: number; // Fundraising goal in EUR or tokens
+  @IsPositive()
+  targetAmount: number; // Fundraising goal in EUR or tokens (must be > 0)
 
   @IsNotEmpty()
   @IsUUID()
@@ -45,5 +48,6 @@ export class CreateCampaignDto {
 
   @IsOptional()
   @IsNumber()
-  minClinicalAmount?: number;
+  @Min(0)
+  minClinicalAmount?: number; // Minimum clinical validation amount (>= 0)
 }

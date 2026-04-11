@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
+import { CreateDepositDto } from './dto/create-deposit.dto';
 
 @Controller('deposits')
 export class DepositsController {
@@ -29,7 +30,7 @@ export class DepositsController {
    */
   @UseGuards(JwtAuthGuard)
   @Post('request')
-  async requestTopUp(@Request() req, @Body('fiatAmount') fiatAmount: number) {
+  async requestTopUp(@Request() req, @Body() dto: CreateDepositDto) {
     // Extract the User ID from the JWT payload safely
     const donorId = req.user?.id || req.user?.sub || req.user?.userId;
 
@@ -43,7 +44,7 @@ export class DepositsController {
     // Call the Service to interact with the DB
     const deposit = await this.depositsService.requestTopUp(
       donorId,
-      fiatAmount,
+      dto.fiatAmount,
     );
 
     return {
