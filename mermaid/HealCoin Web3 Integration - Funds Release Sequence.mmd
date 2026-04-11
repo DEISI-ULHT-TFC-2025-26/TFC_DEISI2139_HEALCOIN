@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor Medico as Clínica Parceira
+    participant Frontend as SPA (Angular)
+    participant Backend as API REST (NestJS)
+    participant Storage as Storage Externo (ex: S3)
+    participant SmartContracts as Blockchain (HealProject)
+
+    Medico->>Frontend: 1. Submete Comprovativo Clínico (PDF)
+    Frontend->>Storage: 2. Upload Binário Direto
+    Storage-->>Frontend: 3. Retorna metadados (`storageRef` e `bundleHash`)
+    Frontend->>Backend: 4. POST /campaigns/:id/docs (DTO com Metadados)
+    Backend->>Backend: 5. Validação de negócio e conformidade RGPD
+    Note over Backend, SmartContracts: Carrega ethers.Wallet via variável ADMIN_PRIVATE_KEY
+    Backend->>SmartContracts: 6. Assina e invoca `releaseFunds()` 
+    SmartContracts-->>Backend: 7. Transfere HEAL para Admin Custodial
+    Backend-->>Frontend: 8. Confirma fecho da campanha
+    Note over Backend, Medico: Processamento off-chain de liquidação SEPA para a clínica
