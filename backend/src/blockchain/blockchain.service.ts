@@ -4,10 +4,14 @@ import {
   InternalServerErrorException,
   BadRequestException,
   ConflictException,
+  Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
 import { ethers, Contract, JsonRpcProvider, Wallet } from 'ethers';
+import { Repository } from 'typeorm';
 import * as HealTokenABI from '../shared/abis/heal-token.abi.json';
+import { GasSponsorshipLimit } from './entities/gas-sponsorship-limit.entity';
 
 /**
  * EXAMPLE: How to use WalletsService to decrypt and sign transactions
@@ -37,17 +41,22 @@ const PROJECT_ABI = [
 
 @Injectable()
 export class BlockchainService implements OnModuleInit {
-  private provider: JsonRpcProvider;
-  private wallet: Wallet;
-  private factoryContract: Contract;
-  private healTokenAddress: string;
+  private readonly logger = new Logger(BlockchainService.name);
+  private provider!: JsonRpcProvider;
+  private wallet!: Wallet;
+  private factoryContract!: Contract;
+  private healTokenAddress!: string;
 
-  constructor(private configService: ConfigService) {}
+  constructor(
+    private configService: ConfigService,
+    @InjectRepository(GasSponsorshipLimit)
+    private readonly gasSponsorshipLimitRepository: Repository<GasSponsorshipLimit>,
+  ) {}
 
   async onModuleInit() {
     const rpcUrl =
       this.configService.get<string>('BLOCKCHAIN_RPC_URL') ||
-      'http://hardhat:8545';
+      'http://localhost:8545';
     this.provider = new ethers.JsonRpcProvider(rpcUrl);
 
     const privateKey = this.configService.get<string>('ADMIN_PRIVATE_KEY');
@@ -144,6 +153,8 @@ export class BlockchainService implements OnModuleInit {
         throw new BadRequestException('Invalid campaign contract address.');
       }
 
+      await this.ensureGasBalanceForDonation(signerWallet);
+
       const amountInWei = ethers.parseUnits(normalizedAmount.toString(), 18);
       const signerAddress = await signerWallet.getAddress();
       const allowance = (await healTokenContract.allowance(
@@ -232,6 +243,176 @@ export class BlockchainService implements OnModuleInit {
       .filter((value): value is string => typeof value === 'string')
       .join(' ')
       .toLowerCase();
+  }
+
+  private async ensureGasBalanceForDonation(signerWallet: Wallet): Promise<void> {
+    const signerAddress = await signerWallet.getAddress();
+    const nativeBalance = await this.provider.getBalance(signerAddress);
+    const minRequiredWei = this.getGasMinRequiredWei();
+
+    if (nativeBalance >= minRequiredWei) {
+      return;
+    }
+
+    if (!this.isGasSponsorshipEnabled()) {
+      throw new BadRequestException(
+        'Insufficient native token balance for gas fees. Please top up the wallet with network native coin and retry.',
+      );
+    }
+
+    const sponsorshipState = await this.getSponsorshipState(signerAddress);
+    this.assertGasTopUpAllowed(sponsorshipState);
+
+    const topUpWei = this.getGasTopUpAmountWei();
+    await this.sendNativeTopUp(signerAddress, topUpWei);
+    await this.registerGasTopUp(signerAddress, sponsorshipState);
+
+    const balanceAfterTopUp = await this.provider.getBalance(signerAddress);
+    if (balanceAfterTopUp < minRequiredWei) {
+      throw new BadRequestException(
+        'Gas sponsorship completed but wallet still has insufficient native balance for the donation transaction. Please top up and retry.',
+      );
+    }
+  }
+
+  private async sendNativeTopUp(to: string, amountWei: bigint): Promise<void> {
+    if (!this.wallet) {
+      throw new InternalServerErrorException(
+        'Blockchain admin wallet is not initialized.',
+      );
+    }
+
+    if (amountWei <= 0n) {
+      throw new BadRequestException(
+        'Gas sponsorship amount must be greater than 0.',
+      );
+    }
+
+    const tx = await this.wallet.sendTransaction({ to, value: amountWei });
+    await tx.wait();
+
+    this.logger.log(`Sponsored gas to ${to}. Tx: ${tx.hash}`);
+  }
+
+  private assertGasTopUpAllowed(
+    state: GasSponsorshipLimit | null,
+  ): void {
+    const now = Date.now();
+    const cooldownMs = this.getGasTopUpCooldownMs();
+    const maxPerDay = this.getGasTopUpMaxPerDay();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const lastTopUpMs = state?.lastTopUpAt?.getTime();
+    const windowStartMs = state?.windowStartAt?.getTime();
+    const count = state?.topUpCount ?? 0;
+
+    if (lastTopUpMs && now - lastTopUpMs < cooldownMs) {
+      throw new BadRequestException(
+        'Gas sponsorship is temporarily unavailable for this wallet due to cooldown. Please retry later or top up native balance manually.',
+      );
+    }
+
+    if (windowStartMs && now - windowStartMs < dayMs && count >= maxPerDay) {
+      throw new BadRequestException(
+        'Gas sponsorship daily limit reached for this wallet. Please top up native balance manually.',
+      );
+    }
+  }
+
+  private async registerGasTopUp(
+    address: string,
+    currentState: GasSponsorshipLimit | null,
+  ): Promise<void> {
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const state = currentState ?? this.gasSponsorshipLimitRepository.create({
+      walletAddress: address,
+      topUpCount: 0,
+      windowStartAt: null,
+      lastTopUpAt: null,
+    });
+
+    const windowStartMs = state.windowStartAt?.getTime();
+
+    if (!windowStartMs || now - windowStartMs >= dayMs) {
+      state.topUpCount = 1;
+      state.windowStartAt = new Date(now);
+      state.lastTopUpAt = new Date(now);
+      await this.gasSponsorshipLimitRepository.save(state);
+      return;
+    }
+
+    state.topUpCount += 1;
+    state.lastTopUpAt = new Date(now);
+    await this.gasSponsorshipLimitRepository.save(state);
+  }
+
+  private async getSponsorshipState(
+    address: string,
+  ): Promise<GasSponsorshipLimit | null> {
+    return this.gasSponsorshipLimitRepository.findOne({
+      where: { walletAddress: address },
+    });
+  }
+
+  private isGasSponsorshipEnabled(): boolean {
+    return this.getBooleanConfig('ENABLE_GAS_SPONSORSHIP', false);
+  }
+
+  private getGasTopUpAmountWei(): bigint {
+    return ethers.parseEther(this.getStringConfig('GAS_TOPUP_AMOUNT_POL', '0.02'));
+  }
+
+  private getGasMinRequiredWei(): bigint {
+    return ethers.parseEther(this.getStringConfig('GAS_MIN_REQUIRED_POL', '0.005'));
+  }
+
+  private getGasTopUpCooldownMs(): number {
+    const seconds = this.getNumberConfig('GAS_TOPUP_COOLDOWN_SECONDS', 600);
+    return Math.max(0, seconds) * 1000;
+  }
+
+  private getGasTopUpMaxPerDay(): number {
+    return Math.max(1, this.getNumberConfig('GAS_TOPUP_MAX_PER_DAY', 3));
+  }
+
+  private getStringConfig(key: string, fallback: string): string {
+    const value = this.configService.get<string>(key);
+    if (typeof value !== 'string' || value.trim().length === 0) {
+      return fallback;
+    }
+    return value.trim();
+  }
+
+  private getNumberConfig(key: string, fallback: number): number {
+    const value = this.configService.get<string>(key);
+    if (value === undefined || value === null || String(value).trim() === '') {
+      return fallback;
+    }
+
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  private getBooleanConfig(key: string, fallback: boolean): boolean {
+    const value = this.configService.get<string>(key);
+    if (typeof value !== 'string') {
+      return fallback;
+    }
+
+    const normalized = value.trim().toLowerCase();
+    if (normalized === 'true' || normalized === '1' || normalized === 'yes') {
+      return true;
+    }
+
+    if (
+      normalized === 'false' ||
+      normalized === '0' ||
+      normalized === 'no'
+    ) {
+      return false;
+    }
+
+    return fallback;
   }
 
   async releaseCampaignFunds(campaignContractAddress: string): Promise<string> {
