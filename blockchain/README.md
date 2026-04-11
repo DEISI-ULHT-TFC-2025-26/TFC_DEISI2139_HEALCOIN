@@ -39,19 +39,32 @@ npx hardhat compile
 npx hardhat test  # testes de contrato (Hardhat)
 
 # executar script de deploy local
-npx hardhat run scripts/deploy.ts --network hardhat
+npm run deploy:all:local
+
+# executar deploy na testnet Amoy
+npm run deploy:all:amoy
+
+# executar passos individuais, se necessário
+npm run deploy:token:local
+npm run deploy:project:local
+npm run deploy:factory:local
+
+# ver o estado guardado em deployments.json
+npm run deploy:show
 ```
 
 ## Estrutura principal
 
 - `contracts/`: código Solidity.
 - `scripts/`: scripts de deploy/utilitários.
+- `deployments.json`: estado local com endereços já implantados por rede.
 - `test/`: testes de contrato.
 - `typechain-types/`: tipos TypeScript gerados.
 
 ## Integração com backend
 
 - Endereços de contratos são lidos pelo backend via `.env` da raiz.
+- Os scripts de deploy guardam os endereços em `deployments.json` na raiz de `blockchain/`.
 - Variáveis comuns: `HEAL_TOKEN_ADDRESS` e `FACTORY_CONTRACT_ADDRESS`.
 
 ## Boas práticas do projeto

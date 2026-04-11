@@ -65,6 +65,7 @@ Para cada mudanca de contrato:
 - Validar eventos, reverts e cenarios limite
 
 Manter scripts de deploy alinhados com construtores e configuracao de rede.
+Scripts de deploy devem ser sequenciais e idempotentes, guardando enderecos em `deployments.json`.
 
 ------------------------------------------------------------------------
 
@@ -73,7 +74,8 @@ Manter scripts de deploy alinhados com construtores e configuracao de rede.
 ```bash
 npx hardhat compile
 npx hardhat test
-npx hardhat run scripts/deploy.ts --network hardhat
+npm run deploy:all:local
+npm run deploy:all:amoy
 ```
 
 ------------------------------------------------------------------------
