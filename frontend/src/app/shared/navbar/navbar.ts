@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { AuthSessionService } from '../../auth/auth-session.service';
 import { DonorService } from '../../pages/donor-dashboard/services/donor.service';
+import { InstitutionService } from '../../pages/institution-profile/institution.service';
 
 @Component({
   selector: 'app-navbar',
@@ -14,6 +15,7 @@ import { DonorService } from '../../pages/donor-dashboard/services/donor.service
 export class Navbar implements OnInit, OnDestroy {
   private authService = inject(AuthSessionService);
   private donorService = inject(DonorService);
+  private institutionService = inject(InstitutionService);
   private router = inject(Router);
   private elRef = inject(ElementRef);
   private authSub?: Subscription;
@@ -59,6 +61,19 @@ export class Navbar implements OnInit, OnDestroy {
             }
           },
           error: () => { /* keep fallback initials */ }
+        });
+      } else if (role === 'institution') {
+        this.userInitials.set(this.authService.getInitials());
+        this.institutionService.getMyProfile().subscribe({
+          next: (profile) => {
+            if (profile?.initials) {
+              this.authService.setInitials(profile.initials);
+              this.userInitials.set(profile.initials);
+            }
+          },
+          error: () => {
+            this.userInitials.set(this.authService.getInitialsFromEmail());
+          }
         });
       } else {
         this.userInitials.set(this.authService.getInitialsFromEmail());

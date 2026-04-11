@@ -143,10 +143,15 @@ export class DonorsService {
   async getProfile(donorId: string, accountId: string): Promise<ProfileResponseDto> {
     const donor = await this.findOne(donorId);
 
-    // Compute initials from firstName + lastName
-    const firstInitial = donor.firstName?.[0]?.toUpperCase() ?? '';
-    const lastInitial = donor.lastName?.[0]?.toUpperCase() ?? '';
-    const initials = firstInitial + lastInitial;
+    // Compute initials from the first word of the first name and very last word of the last name
+    const fullName = `${donor.firstName || ''} ${donor.lastName || ''}`.trim();
+    const words = fullName.split(/\s+/);
+    let initials = '';
+    if (words.length >= 2) {
+      initials = (words[0][0] + words[words.length - 1][0]).toUpperCase();
+    } else if (words.length === 1 && words[0].length >= 1) {
+      initials = words[0].slice(0, 2).toUpperCase();
+    }
 
     return {
       userId: donor.id,

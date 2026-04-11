@@ -110,12 +110,14 @@ export class InstitutionsService {
   ): Promise<InstitutionProfileResponseDto> {
     const institution = await this.findOne(institutionId);
 
-    // Derive initials from institution name (up to 2 words)
+    // Derive initials from first and very last word of the institution name
     const words = institution.name.trim().split(/\s+/);
-    const initials =
-      words.length >= 2
-        ? (words[0][0] + words[1][0]).toUpperCase()
-        : institution.name.slice(0, 2).toUpperCase();
+    let initials = '';
+    if (words.length >= 2) {
+      initials = (words[0][0] + words[words.length - 1][0]).toUpperCase();
+    } else if (words.length === 1 && words[0].length >= 1) {
+      initials = words[0].slice(0, 2).toUpperCase();
+    }
 
     const dto = new InstitutionProfileResponseDto();
     dto.id = institution.id;
