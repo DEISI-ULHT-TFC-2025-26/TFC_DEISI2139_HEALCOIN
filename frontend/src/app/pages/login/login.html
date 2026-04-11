@@ -102,11 +102,10 @@
               formControlName="email"
               autocomplete="email"
               placeholder="seu.email@exemplo.com"
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              [class.border-slate-200]="!shouldShowControlError('email')"
-              [class.dark:border-gray-600]="!shouldShowControlError('email')"
-              [class.border-rose-400]="shouldShowControlError('email')"
-              [class.focus:ring-rose-400]="shouldShowControlError('email')"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2"
+              [ngClass]="shouldShowControlError('email')
+                ? 'border-rose-400 focus:ring-rose-400'
+                : 'border-slate-200 dark:border-gray-600 focus:ring-blue-500'"
             />
           </div>
           @if (shouldShowControlError('email')) {
@@ -127,17 +126,16 @@
               class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none">
               <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <input
+             <input
               id="password"
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="password"
               autocomplete="current-password"
               placeholder="••••••••"
-              class="w-full pl-10 pr-10 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-              [class.border-slate-200]="!shouldShowControlError('password')"
-              [class.dark:border-gray-600]="!shouldShowControlError('password')"
-              [class.border-rose-400]="shouldShowControlError('password')"
-              [class.focus:ring-rose-400]="shouldShowControlError('password')"
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border text-slate-900 dark:text-white bg-white dark:bg-gray-700 placeholder-slate-400 transition focus:outline-none focus:ring-2"
+              [ngClass]="shouldShowControlError('password')
+                ? 'border-rose-400 focus:ring-rose-400'
+                : 'border-slate-200 dark:border-gray-600 focus:ring-blue-500'"
             />
             <!-- Show/hide toggle -->
             <button
@@ -171,14 +169,10 @@
         <button
           type="submit"
           id="btn-login"
-          [attr.aria-disabled]="form.invalid || isLoading()"
-          class="w-full py-3 rounded-xl font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center gap-2"
-          [class.bg-blue-600]="!form.invalid && !isLoading()"
-          [class.hover:bg-blue-700]="!form.invalid && !isLoading()"
-          [class.active:bg-blue-800]="!form.invalid && !isLoading()"
-          [class.bg-slate-400]="form.invalid || isLoading()"
-          [class.cursor-not-allowed]="form.invalid || isLoading()"
-          [class.opacity-80]="form.invalid || isLoading()"
+          [disabled]="form.invalid || isLoading()"
+          class="w-full py-3 rounded-xl font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center gap-2
+                 bg-blue-600 hover:bg-blue-700 active:bg-blue-800
+                 disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-70"
         >
           @if (isLoading()) {
             <!-- Spinner -->

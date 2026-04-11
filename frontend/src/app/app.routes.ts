@@ -11,6 +11,8 @@ import { CampaignList } from './pages/campaign-list/campaign-list';
 import { DonationList } from './pages/donation-list/donation-list';
 import { FiscalDetail } from './pages/fiscal-detail/fiscal-detail';
 import { InstitutionCampaignList } from './pages/institution-campaign-list/institution-campaign-list';
+import { DonorProfile } from './pages/donor-profile/donor-profile';
+import { InstitutionProfile } from './pages/institution-profile/institution-profile';
 
 export const routes: Routes = [
   {
@@ -72,6 +74,16 @@ export const routes: Routes = [
     path: 'institution-campaigns',
     canActivate: [roleGuard('institution')],
     component: InstitutionCampaignList
+  },
+  {
+    path: 'donor-profile',
+    canActivate: [roleGuard('donor')],
+    component: DonorProfile
+  },
+  {
+    path: 'institution-profile',
+    canActivate: [roleGuard('institution')],
+    component: InstitutionProfile
   },
   {
     path: '**',

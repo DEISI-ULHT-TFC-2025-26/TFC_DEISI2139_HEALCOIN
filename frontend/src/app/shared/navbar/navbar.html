@@ -3,7 +3,7 @@
     <div class="flex justify-between items-center h-16">
 
       <!-- Logo -->
-      <a routerLink="/" class="flex items-center gap-3">
+      <a routerLink="/" class="flex items-center gap-3 shrink-0">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 text-blue-600 dark:text-blue-400">
           <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
         </svg>
@@ -13,46 +13,86 @@
         </div>
       </a>
 
-
-
       <!-- Right Side Actions desktop -->
-      <div class="hidden md:flex items-center gap-4">
+      <div class="hidden md:flex items-center gap-1">
 
-        <button (click)="toggleTheme()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" aria-label="Alternar tema">
+        @if (!(isAuthenticated$ | async)) {
+          <!-- Unauthenticated: Início | Login | Registar | [theme toggle] -->
+          <a routerLink="/" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            Início
+          </a>
+          <a routerLink="/login" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            Login
+          </a>
+          <a routerLink="/donor-signup" class="ml-1 px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 font-medium transition-colors shadow-sm">
+            Registar
+          </a>
+        } @else {
+          <!-- Authenticated: Início | Dashboard | [avatar dropdown] | [theme toggle] -->
+          <a routerLink="/" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            Início
+          </a>
+          <a [routerLink]="dashboardPath" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            Dashboard
+          </a>
+
+          <!-- Avatar Dropdown -->
+          <div class="relative ml-1">
+            <button
+              id="navbar-avatar-btn"
+              (click)="toggleDropdown($event)"
+              class="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold text-sm flex items-center justify-center shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+              aria-label="Menu do utilizador"
+              [attr.aria-expanded]="isDropdownOpen()">
+              {{ userInitials() }}
+            </button>
+
+            @if (isDropdownOpen()) {
+              <div
+                class="absolute right-0 mt-2 w-44 rounded-xl bg-white dark:bg-slate-800 shadow-lg border border-slate-100 dark:border-slate-700 py-1 z-50"
+                role="menu">
+                <button
+                  (click)="navigateToProfile()"
+                  class="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors"
+                  role="menuitem">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-400">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                  </svg>
+                  Perfil
+                </button>
+                <div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
+                <button
+                  (click)="logout()"
+                  class="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+                  role="menuitem">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+                  </svg>
+                  Sair
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Theme toggle — always rightmost, with left separator -->
+        <div class="w-px h-5 bg-gray-200 dark:bg-gray-600 mx-2"></div>
+        <button (click)="toggleTheme()" class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="Alternar tema">
           @if (isDark()) {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-yellow-500">
               <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
             </svg>
           } @else {
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-700">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
             </svg>
           }
         </button>
 
-        @if (!(isAuthenticated$ | async)) {
-          <div class="flex gap-3">
-            <a routerLink="/login" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
-              Login
-            </a>
-            <a routerLink="/donor-signup" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors shadow-sm">
-              Registar
-            </a>
-          </div>
-        } @else {
-          <div class="flex gap-3">
-            <a [routerLink]="dashboardPath" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
-              Dashboard
-            </a>
-            <button (click)="logout()" class="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 font-medium transition-colors shadow-sm">
-              Sair
-            </button>
-          </div>
-        }
       </div>
 
       <!-- Mobile menu button -->
-      <div class="flex items-center gap-4 md:hidden">
+      <div class="flex items-center gap-2 md:hidden">
         <button (click)="toggleTheme()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" aria-label="Alternar tema">
           @if (isDark()) {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-yellow-500">
@@ -84,26 +124,41 @@
   <!-- Mobile Menu -->
   @if (isMenuOpen()) {
     <div class="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-
-
-      <div class="pt-4 pb-3 border-t border-gray-200 dark:border-gray-700">
-        <div class="px-4 space-y-2">
-          @if (!(isAuthenticated$ | async)) {
-            <a routerLink="/login" (click)="toggleMenu()" class="block w-full text-center px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
-              Login
-            </a>
-            <a routerLink="/donor-signup" (click)="toggleMenu()" class="block w-full text-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors shadow-sm">
-              Registar
-            </a>
-          } @else {
-            <a [routerLink]="dashboardPath" (click)="toggleMenu()" class="block px-3 py-2 rounded-md font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">
-              Dashboard
-            </a>
-            <button (click)="logout(); toggleMenu()" class="block w-full text-left px-3 py-2 rounded-md font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/10 transition-colors">
-              Sair
-            </button>
-          }
-        </div>
+      <div class="px-4 py-3 space-y-1">
+        <a routerLink="/" (click)="toggleMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">
+          Início
+        </a>
+        @if (!(isAuthenticated$ | async)) {
+          <a routerLink="/login" (click)="toggleMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">
+            Login
+          </a>
+          <a routerLink="/donor-signup" (click)="toggleMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white text-center hover:bg-blue-700 transition-colors">
+            Registar
+          </a>
+        } @else {
+          <!-- Mobile: avatar row -->
+          <div class="flex items-center gap-3 px-3 py-2">
+            <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0">
+              {{ userInitials() }}
+            </div>
+            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">A minha conta</span>
+          </div>
+          <a [routerLink]="dashboardPath" (click)="toggleMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">
+            Dashboard
+          </a>
+          <button (click)="navigateToProfile(); toggleMenu()" class="flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-400">
+              <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+            Perfil
+          </button>
+          <button (click)="logout(); toggleMenu()" class="flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/10 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+            </svg>
+            Sair
+          </button>
+        }
       </div>
     </div>
   }

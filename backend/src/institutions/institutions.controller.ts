@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Request,
   UseGuards,
 } from '@nestjs/common';
 import { InstitutionsService } from './institutions.service';
@@ -15,6 +16,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { RolesGuard } from '../auth/roles.guard';
+import { InstitutionProfileResponseDto } from './dto/institution-profile-response.dto';
 
 @Controller('institutions')
 export class InstitutionsController {
@@ -28,13 +30,28 @@ export class InstitutionsController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard) // Now requires a valid Token
+  @UseGuards(JwtAuthGuard)
   findAll() {
     return this.institutionsService.findAll();
   }
 
+  /**
+   * Get the authenticated institution's own profile.
+   * Must be declared before :id to avoid route conflict.
+   */
+  @Get('me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.INSTITUTION)
+  async getMyProfile(
+    @Request() req,
+  ): Promise<InstitutionProfileResponseDto> {
+    const institutionId = req.user?.userId ?? req.user?.id;
+    const accountId = req.user?.accountId;
+    return this.institutionsService.getMyProfile(institutionId, accountId);
+  }
+
   @Get(':id')
-  @UseGuards(JwtAuthGuard) // Now requires a valid Token
+  @UseGuards(JwtAuthGuard)
   findOne(@Param('id') id: string) {
     return this.institutionsService.findOne(id);
   }
