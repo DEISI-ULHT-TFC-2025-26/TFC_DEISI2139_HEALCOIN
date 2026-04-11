@@ -1,7 +1,7 @@
 # Donor Endpoints Separation & Refactor
 
-**Date**: April 11, 2026  
-**Status**: ✅ Implemented & Tested  
+**Date**: April 11, 2026
+**Status**: ✅ Implemented & Tested
 **Scope**: Backend API refactoring + Frontend service improvements
 
 ---
@@ -97,7 +97,7 @@ async deactivate(donorId): Promise<Donor>
 | `GET` | `/donors` | JWT | Admin | List all donors (with pagination) 📋 |
 | `GET` | `/donors/:id` | JWT | Admin | Get specific donor |
 
-✨ = New endpoint  
+✨ = New endpoint
 📋 = Enhanced with pagination
 
 ---
@@ -113,13 +113,13 @@ async deactivate(donorId): Promise<Donor>
 export class DonorService {
   // Get profile only
   getProfile(): Observable<DonorProfileDto>
-  
+
   // Get balance only
   getBalance(): Observable<DonorBalanceDto>
-  
+
   // Update profile
   updateProfile(update: Partial<DonorProfileDto>): Observable<any>
-  
+
   // Deactivate account
   deactivate(): Observable<any>
 }
