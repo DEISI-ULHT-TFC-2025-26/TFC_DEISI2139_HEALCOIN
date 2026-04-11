@@ -86,7 +86,7 @@ describe('DonorSignup', () => {
       password: 'password123',
       address: 'Rua Principal 1',
       country: 'PT',
-      fiscalId: '12345678',
+      fiscalId: '123456789',
     });
     expect(component.successMessage()).toContain('Conta criada');
   });

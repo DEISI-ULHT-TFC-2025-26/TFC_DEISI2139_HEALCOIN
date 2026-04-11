@@ -146,10 +146,13 @@ export class DonorSignup {
 
     this.errorMessage.set(null);
     this.successMessage.set(null);
+
+    // Read values before disabling the form to avoid undefined payload fields.
+    const { firstName, lastName, email, password, address, country, fiscalId } =
+      this.form.getRawValue();
+
     this.isLoading.set(true);
     this.form.disable();
-
-    const { firstName, lastName, email, password, address, country, fiscalId } = this.form.value;
 
     this.authSession.signup({
       firstName,

@@ -5,20 +5,20 @@
  */
 export class ProfileResponseDto {
   // Core identity
-  userId: string; // Donor ID (profile)
-  email: string;
-  role: string; // 'donor'
-  accountId: string; // Auth account ID
+  userId!: string; // Donor ID (profile)
+  email!: string;
+  role!: string; // 'donor'
+  accountId!: string; // Auth account ID
 
   // Profile data
-  firstName: string;
-  lastName: string;
-  initials: string; // e.g. "JD" for John Doe
+  firstName!: string;
+  lastName!: string;
+  initials!: string; // e.g. "JD" for John Doe
 
   // Registration & location
-  fiscalId: string;
-  country: string;
-  address: string;
+  fiscalId!: string;
+  country!: string;
+  address!: string;
   district?: string;
   county?: string;
   zipCode?: string;
@@ -28,7 +28,7 @@ export class ProfileResponseDto {
   mobile?: string;
 
   // System metadata
-  createdAt: Date;
+  createdAt!: Date;
   deactivationDate?: Date;
-  version: number;
+  version!: number;
 }
