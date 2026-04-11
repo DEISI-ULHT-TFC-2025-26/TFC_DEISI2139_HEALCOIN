@@ -18,7 +18,7 @@ export class CampaignCard {
 
   // Donation Modal State
   isDonationModalVisible = signal(false);
-  donationAmount = signal<number>(0);
+  donationAmount = signal<number | null>(null);
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
   isSuccess = signal(false);
@@ -58,7 +58,7 @@ export class CampaignCard {
 
   // Modal Actions
   openDonationModal(): void {
-    this.donationAmount.set(0);
+    this.donationAmount.set(null);
     this.errorMessage.set(null);
     this.isSuccess.set(false);
     this.isDonationModalVisible.set(true);
@@ -71,7 +71,7 @@ export class CampaignCard {
 
   confirmDonation(): void {
     const amount = this.donationAmount();
-    if (amount <= 0) {
+    if (!amount || amount <= 0) {
       this.errorMessage.set('Introduza uma quantia superior a 0 HLC.');
       return;
     }
