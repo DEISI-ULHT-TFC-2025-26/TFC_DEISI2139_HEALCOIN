@@ -17,9 +17,9 @@ Objetivo do documento: referência operacional do serviço backend
 - Endpoint de login: `POST /api/v1/auth/login`.
 - Resposta de login: `{ access_token }`.
 - Claims principais do JWT:
-  - `sub`: id do perfil (não é o id interno da conta)
+  - `sub`: id do perfil (`userId`) do donor/admin/institution
   - `role`: `donor` | `admin` | `institution`
-  - `accountId`: id da conta em `auth_accounts`
+  - `accountId`: id da conta em `auth_accounts` (credencial de autenticação)
 
 Modelo de dados de autenticação:
 
@@ -31,6 +31,24 @@ Autorização:
 
 - `JwtAuthGuard` valida token Bearer.
 - `RolesGuard` aplica `@Roles(...)` com base no claim `role` do JWT.
+
+### Identificadores no payload autenticado
+
+- `userId` vem de `sub` e identifica o perfil de domínio do utilizador.
+- `accountId` identifica a conta de autenticação em `auth_accounts`.
+- Em endpoints de perfil, use `userId` para carregar dados do donor/admin/institution.
+
+## Endpoints de Donor
+
+- `POST /api/v1/donors` cria um donor público.
+- `GET /api/v1/donors/profile` devolve apenas os dados do perfil autenticado.
+- `GET /api/v1/donors/balance` devolve apenas o saldo e endereço da carteira do donor autenticado.
+- `PATCH /api/v1/donors/me` atualiza parcialmente o perfil do donor autenticado.
+- `DELETE /api/v1/donors/me` desativa a conta do donor autenticado.
+- `GET /api/v1/donors` lista donors para admin, com paginação via `limit` e `offset`.
+- `GET /api/v1/donors/:id` devolve um donor específico para admin.
+
+Os endpoints `profile` e `balance` estão separados de propósito para manter payloads pequenos e permitir refresh independente no frontend.
 
 ## Requisitos
 

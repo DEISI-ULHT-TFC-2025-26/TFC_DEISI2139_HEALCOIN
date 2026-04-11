@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { DonorService, DonorProfileDto } from './services/donor.service';
 import { WalletService } from './services/wallet.service';
 import { DonationService } from './services/donation.service';
 import { DepositService } from './services/deposit.service';
@@ -27,13 +28,14 @@ import {
   templateUrl: './donor-dashboard.html',
 })
 export class DonorDashboard implements OnInit {
+  private donorService = inject(DonorService);
   private walletService = inject(WalletService);
   private donationService = inject(DonationService);
   private depositService = inject(DepositService);
   private fiscalService = inject(FiscalService);
   private campaignService = inject(CampaignService);
   private router = inject(Router);
-
+  profile = signal<DonorProfileDto | null>(null);
   balance = signal<DonorBalanceDto | null>(null);
   donations = signal<DonationDto[]>([]);
   deposits = signal<DepositDto[]>([]);
@@ -41,6 +43,7 @@ export class DonorDashboard implements OnInit {
   recentCampaigns = signal<CampaignDto[]>([]);
 
   // UI States
+  isLoadingProfile = signal(true);
   isLoadingBalance = signal(true);
   isLoadingDonations = signal(true);
   isLoadingDeposits = signal(true);
@@ -56,6 +59,7 @@ export class DonorDashboard implements OnInit {
   fiscalYear = signal<number>(new Date().getFullYear());
 
   ngOnInit(): void {
+    this.loadProfile();
     this.loadBalance();
     this.loadDonations();
     this.loadDeposits();
@@ -63,6 +67,25 @@ export class DonorDashboard implements OnInit {
     this.loadRecentCampaigns();
   }
 
+  /**
+   * Load donor profile only.
+   */
+  loadProfile(): void {
+    this.donorService.getProfile().subscribe({
+      next: (data: DonorProfileDto) => {
+        this.profile.set(data);
+        this.isLoadingProfile.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading profile:', err);
+        this.isLoadingProfile.set(false);
+      }
+    });
+  }
+
+  /**
+   * Load donor wallet balance only.
+   */
   loadBalance(): void {
     this.walletService.getBalance().subscribe({
       next: (data) => {

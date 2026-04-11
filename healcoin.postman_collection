@@ -522,33 +522,6 @@
           "response": []
         },
         {
-          "name": "List Donors (Admin)",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{adminAccessToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseURL}}/donors",
-              "host": [
-                "{{baseURL}}"
-              ],
-              "path": [
-                "donors"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Get My Profile",
           "request": {
             "auth": {
@@ -563,6 +536,7 @@
             },
             "method": "GET",
             "header": [],
+            "description": "Get authenticated donor profile data (separate from balance)",
             "url": {
               "raw": "{{baseURL}}/donors/profile",
               "host": [
@@ -591,6 +565,7 @@
             },
             "method": "GET",
             "header": [],
+            "description": "Get authenticated donor balance data (separate from profile)",
             "url": {
               "raw": "{{baseURL}}/donors/balance",
               "host": [
@@ -599,6 +574,116 @@
               "path": [
                 "donors",
                 "balance"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{donorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Update authenticated donor's profile (partial update)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Updated\",\n  \"lastName\": \"Name\",\n  \"phone\": \"+351910000000\",\n  \"mobile\": \"+351910000001\",\n  \"address\": \"New Address 123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/donors/me",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "donors",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate My Account",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{donorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "description": "Soft-delete authenticated donor account (marks deactivation date)",
+            "url": {
+              "raw": "{{baseURL}}/donors/me",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "donors",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Donors (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "description": "List all donors with pagination (admin only)",
+            "url": {
+              "raw": "{{baseURL}}/donors?limit=10&offset=0",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "donors"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
               ]
             }
           },
@@ -619,6 +704,7 @@
             },
             "method": "GET",
             "header": [],
+            "description": "Get specific donor details by ID (admin only)",
             "url": {
               "raw": "{{baseURL}}/donors/{{donorId}}",
               "host": [

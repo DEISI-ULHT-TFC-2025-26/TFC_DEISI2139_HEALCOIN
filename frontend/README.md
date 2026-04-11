@@ -23,6 +23,15 @@ Notas de role:
 - Fluxos de administração existem no backend/API, mas o frontend atual não está estruturado como dashboard de admin.
 - O claim `role` vem no JWT; ao integrar novos fluxos, preferir obter role a partir do token para manter consistência com o backend.
 
+## Donor Dashboard (atual)
+
+- O dashboard do donor consome dados em chamadas separadas:
+	- `GET /api/v1/donors/profile` para dados do perfil
+	- `GET /api/v1/donors/balance` para saldo e endereço da carteira
+- O frontend trata estes dados como responsabilidades distintas, o que simplifica refresh, caching e manutenção.
+- O fluxo de update/deactivate do donor usa `PATCH /api/v1/donors/me` e `DELETE /api/v1/donors/me`.
+- O frontend atual não inclui um dashboard admin completo; os endpoints de admin continuam disponíveis na API.
+
 ## Requisitos
 
 - Node.js 20+
@@ -83,3 +92,9 @@ Remove-Item -Recurse -Force .angular/cache
 
 npm install
 ```
+
+## Notas de integração
+
+- Para obter o perfil autenticado do donor no frontend, use o serviço de donor da dashboard.
+- Para obter o saldo, use o serviço de wallet da dashboard.
+- Se precisares de uma visão consolidada no futuro, cria um endpoint dedicado, mas o contrato atual mantém as chamadas separadas.

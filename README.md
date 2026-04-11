@@ -11,6 +11,12 @@ O **HEALCOIN** é uma plataforma híbrida de financiamento descentralizado focad
 
 O sistema combina a usabilidade da Web2 (pagamentos fiat, gestão custodial) com a auditabilidade da Web3.
 
+### Identificadores de autenticação
+
+- `sub` no JWT corresponde ao `userId` do perfil autenticado (donor/admin/institution).
+- `accountId` identifica a conta de autenticação em `auth_accounts`.
+- Os endpoints de donor mantêm `GET /api/v1/donors/profile` e `GET /api/v1/donors/balance` separados por desenho.
+
 ---
 
 ## 🛠️ Stack Tecnológica

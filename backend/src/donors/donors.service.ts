@@ -10,6 +10,8 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { Donor } from './entities/donor.entity';
 import { CreateDonorDto } from './dto/create-donor.dto';
+import { ProfileResponseDto } from './dto/profile-response.dto';
+import { UpdateDonorDto } from './dto/update-donor.dto';
 import { WalletsService } from '../wallets/wallets.service';
 import { WalletOwnerType } from '../wallets/wallet-owner.enum';
 import { Wallet } from '../wallets/entities/wallet.entity';
@@ -106,8 +108,12 @@ export class DonorsService {
     }
   }
 
-  async findAll(): Promise<Donor[]> {
-    return this.donorRepository.find();
+  async findAll(limit = 10, offset = 0): Promise<Donor[]> {
+    return this.donorRepository.find({
+      take: limit,
+      skip: offset,
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async findOne(id: string): Promise<Donor> {
@@ -127,5 +133,75 @@ export class DonorsService {
     }
 
     return donor.wallet;
+  }
+
+  /**
+   * Get complete donor profile data for authenticated user.
+   * Includes initials computed from firstName + lastName.
+   * Wallet/balance data is provided separately by /balance endpoint.
+   */
+  async getProfile(donorId: string, accountId: string): Promise<ProfileResponseDto> {
+    const donor = await this.findOne(donorId);
+
+    // Compute initials from firstName + lastName
+    const firstInitial = donor.firstName?.[0]?.toUpperCase() ?? '';
+    const lastInitial = donor.lastName?.[0]?.toUpperCase() ?? '';
+    const initials = firstInitial + lastInitial;
+
+    return {
+      userId: donor.id,
+      email: donor.email,
+      role: Role.DONOR,
+      accountId,
+      firstName: donor.firstName,
+      lastName: donor.lastName,
+      initials,
+      fiscalId: donor.fiscalId,
+      country: donor.country,
+      address: donor.address,
+      district: donor.district,
+      county: donor.county,
+      zipCode: donor.zipCode,
+      phone: donor.phone,
+      mobile: donor.mobile,
+      createdAt: donor.createdAt,
+      deactivationDate: donor.deactivationDate,
+      version: donor.version,
+    };
+  }
+
+  /**
+   * Update donor profile (PATCH /donors/me)
+   * Allows authenticated donor to update personal information.
+   */
+  async updateProfile(donorId: string, updateDto: UpdateDonorDto): Promise<Donor> {
+    const donor = await this.findOne(donorId);
+
+    // Apply only provided fields
+    if (updateDto.firstName !== undefined) donor.firstName = updateDto.firstName;
+    if (updateDto.lastName !== undefined) donor.lastName = updateDto.lastName;
+    if (updateDto.phone !== undefined) donor.phone = updateDto.phone;
+    if (updateDto.mobile !== undefined) donor.mobile = updateDto.mobile;
+    if (updateDto.address !== undefined) donor.address = updateDto.address;
+    if (updateDto.district !== undefined) donor.district = updateDto.district;
+    if (updateDto.county !== undefined) donor.county = updateDto.county;
+    if (updateDto.zipCode !== undefined) donor.zipCode = updateDto.zipCode;
+
+    return this.donorRepository.save(donor);
+  }
+
+  /**
+   * Soft-delete donor by marking deactivation date.
+   * Does not cascade delete existing donations/wallets.
+   */
+  async deactivate(donorId: string): Promise<Donor> {
+    const donor = await this.findOne(donorId);
+
+    if (donor.deactivationDate) {
+      throw new ConflictException('Donor account is already deactivated');
+    }
+
+    donor.deactivationDate = new Date();
+    return this.donorRepository.save(donor);
   }
 }
