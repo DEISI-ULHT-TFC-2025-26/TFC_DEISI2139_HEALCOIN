@@ -9,7 +9,6 @@ describe('CreateCampaignDto', () => {
     dto.title = 'Campanha Teste';
     dto.description = 'Descricao';
     dto.targetAmount = 100;
-    dto.institutionId = '11111111-1111-1111-1111-111111111111';
     dto.validationType = ValidationType.AUTO_GOAL;
     dto.modelType = CampaignModelType.ALL_OR_NOTHING;
     dto.minClinicalAmount = 0;

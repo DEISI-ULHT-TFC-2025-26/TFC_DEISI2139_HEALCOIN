@@ -46,11 +46,11 @@ export class CampaignsService {
     private lockService: LockService,
   ) { }
 
-  async create(dto: CreateCampaignDto) {
+  async create(dto: CreateCampaignDto, institutionId: string) {
     const normalizedTitle = dto.title.trim();
 
     const institution = await this.institutionRepository.findOne({
-      where: { id: dto.institutionId },
+      where: { id: institutionId },
     });
 
     if (!institution) {
@@ -83,8 +83,9 @@ export class CampaignsService {
         dto.targetAmount,
       );
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(
-        'Blockchain deployment failed: ' + error.message,
+        'Blockchain deployment failed: ' + errorMessage,
       );
     }
 

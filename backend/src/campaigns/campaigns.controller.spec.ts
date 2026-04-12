@@ -46,15 +46,14 @@ describe('CampaignsController', () => {
       const dto = {
         title: 'Campaign A',
         targetAmount: 100,
-        institutionId: 'institution-1',
         validationType: 'AUTO_GOAL',
       } as any;
       const expected = { id: 'campaign-1' };
       service.create.mockResolvedValue(expected as any);
 
-      const result = await controller.create(dto);
+      const result = await controller.create({ user: { userId: 'institution-1' } } as any, dto);
 
-      expect(service.create).toHaveBeenCalledWith(dto);
+      expect(service.create).toHaveBeenCalledWith(dto, 'institution-1');
       expect(result).toEqual(expected);
     });
   });

@@ -1,10 +1,9 @@
-/**
- * Production environment configuration.
- * Replace apiBase with the real production API URL before deploying.
- */
+/** Production build environment configuration. */
 export const environment = {
   production: true,
 
-  /** Full URL of the deployed NestJS API. Override via CI/CD env substitution. */
-  apiBase: 'https://api.healcoin.pt/api/v1',
+  apiUrl: 'http://localhost:3000',
+  /** Base path for REST API calls. */
+  apiBase: '/api/v1',
+  polygonScannerUrl: 'https://amoy.polygonscan.com/tx',
 };

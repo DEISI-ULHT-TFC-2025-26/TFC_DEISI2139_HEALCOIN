@@ -6,7 +6,6 @@ import {
   IsOptional,
   IsPositive,
   IsString,
-  IsUUID,
   Min,
 } from 'class-validator';
 import { ValidationType } from '../enums/validation-type.enum';
@@ -19,7 +18,7 @@ import { CampaignModelType } from '../enums/campaign-model-type.enum';
 export class CreateCampaignDto {
   @IsNotEmpty()
   @IsString()
-  title: string;
+  title!: string;
 
   @IsOptional()
   @IsString()
@@ -28,15 +27,11 @@ export class CreateCampaignDto {
   @IsNotEmpty()
   @IsNumber()
   @IsPositive()
-  targetAmount: number; // Fundraising goal in EUR or tokens (must be > 0)
-
-  @IsNotEmpty()
-  @IsUUID()
-  institutionId: string; // UUID of the beneficiary Institution
+  targetAmount!: number; // Fundraising goal in EUR or tokens (must be > 0)
 
   @IsNotEmpty()
   @IsEnum(ValidationType)
-  validationType: ValidationType;
+  validationType!: ValidationType;
 
   @IsOptional()
   @IsObject()

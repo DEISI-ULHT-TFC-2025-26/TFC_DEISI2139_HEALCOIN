@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { InstitutionCampaignService } from '../../institution-dashboard/services/institution-campaign.service';
-import { AuthSessionService } from '../../../auth/auth-session.service';
 
 export enum ValidationType {
   MANUAL_ADMIN = 'MANUAL_ADMIN',
@@ -23,7 +22,6 @@ export enum CampaignModelType {
 })
 export class CreateCampaignModal {
   private campaignService = inject(InstitutionCampaignService);
-  private authService = inject(AuthSessionService);
 
   @Output() closed = new EventEmitter<void>();
   @Output() created = new EventEmitter<void>();
@@ -46,12 +44,6 @@ export class CreateCampaignModal {
 
   onSubmit(): void {
     this.errorMessage.set('');
-    
-    const institutionId = this.authService.getUserIdFromToken();
-    if (!institutionId) {
-      this.errorMessage.set('Sessão expirada. Por favor, faça login novamente.');
-      return;
-    }
 
     if (!this.title() || !this.targetAmount()) {
       this.errorMessage.set('Por favor, preencha todos os campos obrigatórios (Título e Objetivo).');
@@ -69,7 +61,6 @@ export class CreateCampaignModal {
       title: this.title(),
       description: this.description(),
       targetAmount: this.targetAmount(),
-      institutionId: institutionId,
       validationType: this.validationType(),
       modelType: this.modelType(),
       minClinicalAmount: this.modelType() === CampaignModelType.FLEX_MIN_CLINICAL ? this.minClinicalAmount() : null

@@ -21,7 +21,12 @@ async function bootstrap() {
 
   app.useGlobalFilters(new GlobalExceptionFilter());
 
-  app.enableCors();
+  const allowedOrigins = [process.env.FRONTEND_URL ?? 'http://localhost:8080'];
+
+  app.enableCors({
+    origin: allowedOrigins,
+    credentials: true,
+  });
 
   await app.listen(process.env.PORT || 3000);
 }

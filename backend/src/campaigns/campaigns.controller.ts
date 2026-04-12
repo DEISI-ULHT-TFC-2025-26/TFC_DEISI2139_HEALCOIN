@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -28,8 +29,14 @@ export class CampaignsController {
    */
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() createCampaignDto: CreateCampaignDto) {
-    return this.campaignsService.create(createCampaignDto);
+  create(@Req() req: { user?: { userId?: string } }, @Body() createCampaignDto: CreateCampaignDto) {
+    const institutionId = req.user?.userId;
+
+    if (!institutionId) {
+      throw new BadRequestException('Authenticated institution ID is missing.');
+    }
+
+    return this.campaignsService.create(createCampaignDto, institutionId);
   }
 
   /**

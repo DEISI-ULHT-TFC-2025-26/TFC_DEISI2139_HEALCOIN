@@ -182,11 +182,11 @@ describe('CampaignsService', () => {
   });
 
   describe('create', () => {
+    const institutionId = 'institution-uuid-123';
     const createCampaignDto: CreateCampaignDto = {
       title: 'Diabetes Treatment PT-001',
       description: 'Help patient with diabetes treatment',
       targetAmount: 5000,
-      institutionId: 'institution-uuid-123',
       validationType: ValidationType.MANUAL_ADMIN,
       validationMetadata: { requiredApprovals: 2 },
     };
@@ -202,17 +202,17 @@ describe('CampaignsService', () => {
       campaignRepository.save.mockResolvedValue(mockCampaign as any);
 
       // Act
-      const result = await service.create(createCampaignDto);
+      const result = await service.create(createCampaignDto, institutionId);
 
       // Assert
       expect(campaignRepository.findOne).toHaveBeenCalledWith({
         where: {
           title: createCampaignDto.title,
-          institution: { id: createCampaignDto.institutionId },
+          institution: { id: institutionId },
         },
       });
       expect(institutionRepository.findOne).toHaveBeenCalledWith({
-        where: { id: createCampaignDto.institutionId },
+        where: { id: institutionId },
       });
       expect(blockchainService.createCampaignOnBlockchain).toHaveBeenCalledWith(
         createCampaignDto.title,
@@ -251,7 +251,7 @@ describe('CampaignsService', () => {
       campaignRepository.save.mockResolvedValue(mockCampaign as any);
 
       // Act
-      await service.create(dtoWithoutDescription);
+      await service.create(dtoWithoutDescription, institutionId);
 
       // Assert
       expect(blockchainService.createCampaignOnBlockchain).toHaveBeenCalledWith(
@@ -267,10 +267,10 @@ describe('CampaignsService', () => {
       institutionRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         NotFoundException,
       );
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         'Institution not found',
       );
       expect(
@@ -290,10 +290,10 @@ describe('CampaignsService', () => {
       );
 
       // Act & Assert
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         NotFoundException,
       );
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         'Institution has no wallet address',
       );
       expect(
@@ -310,10 +310,10 @@ describe('CampaignsService', () => {
       );
 
       // Act & Assert
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         InternalServerErrorException,
       );
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         'Blockchain deployment failed',
       );
       expect(campaignRepository.save).not.toHaveBeenCalled();
@@ -328,7 +328,7 @@ describe('CampaignsService', () => {
       );
 
       // Act & Assert
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         'Blockchain deployment failed: Insufficient funds',
       );
     });
@@ -339,15 +339,15 @@ describe('CampaignsService', () => {
       campaignRepository.findOne.mockResolvedValue(mockCampaign as any);
 
       // Act & Assert
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         ConflictException,
       );
-      await expect(service.create(createCampaignDto)).rejects.toThrow(
+      await expect(service.create(createCampaignDto, institutionId)).rejects.toThrow(
         'Campaign title already exists for this institution',
       );
 
       expect(institutionRepository.findOne).toHaveBeenCalledWith({
-        where: { id: createCampaignDto.institutionId },
+        where: { id: institutionId },
       });
       expect(
         blockchainService.createCampaignOnBlockchain,
@@ -370,13 +370,13 @@ describe('CampaignsService', () => {
       campaignRepository.save.mockResolvedValue(mockCampaign as any);
 
       // Act
-      await service.create(dtoWithSpaces);
+      await service.create(dtoWithSpaces, institutionId);
 
       // Assert
       expect(campaignRepository.findOne).toHaveBeenCalledWith({
         where: {
           title: 'Diabetes Treatment PT-001',
-          institution: { id: dtoWithSpaces.institutionId },
+          institution: { id: institutionId },
         },
       });
       expect(blockchainService.createCampaignOnBlockchain).toHaveBeenCalledWith(
