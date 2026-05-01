@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { DepositDto, DepositRequestDto } from './dtos/deposit.dto';
 
 @Injectable({
@@ -9,7 +8,7 @@ import { DepositDto, DepositRequestDto } from './dtos/deposit.dto';
 })
 export class DepositService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/api/v1/deposits`;
+  private apiUrl = '/api/v1/deposits';
 
   // Endpoint to request a fiat top-up
   requestDeposit(payload: DepositRequestDto): Observable<any> {
