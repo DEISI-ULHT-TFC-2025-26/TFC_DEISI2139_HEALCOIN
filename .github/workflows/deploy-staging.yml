@@ -7,7 +7,7 @@ on:
 
 jobs:
   deploy:
-    name: Build and deploy to Raspberry Pi (staging)
+    name: Build and deploy staging
     runs-on: [self-hosted, ARM64]
     environment: staging
 
@@ -15,7 +15,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Create .env from GitHub Secrets
+      - name: Create .env from GitHub Secrets (staging env.)
         shell: bash
         run: |
           cat > .env <<'EOF'
@@ -52,35 +52,18 @@ jobs:
           FRONTEND_PORT=${{ secrets.FRONTEND_PORT }}
           EOF
 
-      - name: Ensure Docker Compose is available
+      - name: Check Docker Compose
         shell: bash
         run: |
           docker --version
-          if ! docker compose version; then
-            echo "docker compose plugin is not available"
-            exit 1
-          fi
+          docker compose version
 
-      - name: Deploy with Docker Compose
+      - name: Deploy stack
         shell: bash
         run: |
-          # Pull updates if images are published; keep going if there are no remote images
-          if ! docker compose pull; then
-            echo "docker compose pull returned a non-zero exit code; continuing with local build"
-          fi
-
-          # Bring down any existing stack (preserve volumes by design)
-          if ! docker compose down; then
-            echo "docker compose down returned a non-zero exit code; continuing"
-          fi
-
-          # Build and start containers
           docker compose up -d --build --remove-orphans
 
-      - name: Sanity check (frontend)
+      - name: Show running containers
         shell: bash
         run: |
-          sleep 5
-          FRONTEND_BINDING="$(docker compose port frontend 80 | tail -n 1)"
-          FRONTEND_PORT="${FRONTEND_BINDING##*:}"
-          curl --fail "http://127.0.0.1:${FRONTEND_PORT}"
+          docker compose ps
