@@ -17,12 +17,11 @@ RUN npm install
 COPY . .
 
 # Allow the Angular build configuration to be selected by the caller.
-# Default to development so local developer builds remain dev-friendly when ENV is not set.
-ARG ANGULAR_CONFIGURATION=development
+# Default to development so local developer builds remain dev-friendly when the build arg is not set.
+ARG ENV=development
 
-# Build the Angular application using the selected configuration
-# This will generate the static files inside the /app/dist/ folder
-RUN npm run build --configuration=${ANGULAR_CONFIGURATION}
+# Build the Angular application using the selected configuration.
+RUN npx ng build --configuration=${ENV}
 
 # ==========================================
 # STAGE 2: Serve the application with Nginx
