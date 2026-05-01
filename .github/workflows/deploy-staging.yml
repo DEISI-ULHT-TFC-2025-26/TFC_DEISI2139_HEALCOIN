@@ -12,10 +12,10 @@ jobs:
     environment: staging
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Create .env from GitHub Secrets (staging env.)
+      - name: Create .env from GitHub Secrets (Staging Environment)
         shell: bash
         run: |
           cat > .env <<'EOF'
@@ -52,18 +52,18 @@ jobs:
           FRONTEND_PORT=${{ secrets.FRONTEND_PORT }}
           EOF
 
-      - name: Check Docker Compose
+      - name: Check Docker Compose Installation
         shell: bash
         run: |
           docker --version
           docker compose version
 
-      - name: Deploy stack
+      - name: Deploy Stack
         shell: bash
         run: |
           docker compose up -d --build --remove-orphans
 
-      - name: Show running containers
+      - name: Show Running Containers
         shell: bash
         run: |
           docker compose ps
