@@ -299,6 +299,7 @@
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (fiscalIdControl.errors?.['required']) { O {{ fiscalIdLabel() }} é obrigatório. }
               @else if (fiscalIdControl.errors?.['fiscalIdFormat']) { {{ fiscalIdHint() }} }
+              @else if (fiscalIdControl.errors?.['fiscalIdInvalid']) { O {{ fiscalIdLabel() }} não é válido. }
             </p>
           }
         </div>
