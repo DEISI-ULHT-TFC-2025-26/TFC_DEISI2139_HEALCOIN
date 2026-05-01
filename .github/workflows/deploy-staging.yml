@@ -53,16 +53,27 @@ jobs:
           EOF
 
       - name: Ensure Docker Compose is available
+        shell: bash
         run: |
           docker --version
-          docker compose version || true
+          if ! docker compose version; then
+            echo "docker compose plugin is not available"
+            exit 1
+          fi
 
       - name: Deploy with Docker Compose
+        shell: bash
         run: |
-          # Pull updates if images are published; ignore failure
-          docker compose pull || true
+          # Pull updates if images are published; keep going if there are no remote images
+          if ! docker compose pull; then
+            echo "docker compose pull returned a non-zero exit code; continuing with local build"
+          fi
+
           # Bring down any existing stack (preserve volumes by design)
-          docker compose down || true
+          if ! docker compose down; then
+            echo "docker compose down returned a non-zero exit code; continuing"
+          fi
+
           # Build and start containers
           docker compose up -d --build --remove-orphans
 
