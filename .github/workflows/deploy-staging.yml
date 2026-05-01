@@ -79,9 +79,8 @@ jobs:
 
       - name: Sanity check (frontend)
         shell: bash
-        env:
-          FRONTEND_PORT: ${{ secrets.FRONTEND_PORT }}
         run: |
           sleep 5
-          FRONTEND_PORT="${FRONTEND_PORT:-8080}"
-          curl --fail "http://localhost:${FRONTEND_PORT}"
+          FRONTEND_BINDING="$(docker compose port frontend 80 | tail -n 1)"
+          FRONTEND_PORT="${FRONTEND_BINDING##*:}"
+          curl --fail "http://127.0.0.1:${FRONTEND_PORT}"
