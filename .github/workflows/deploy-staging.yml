@@ -67,6 +67,10 @@ jobs:
           docker compose up -d --build --remove-orphans
 
       - name: Sanity check (frontend)
+        shell: bash
+        env:
+          FRONTEND_PORT: ${{ secrets.FRONTEND_PORT }}
         run: |
           sleep 5
-          curl --fail http://localhost:${{ secrets.FRONTEND_PORT }} || echo "Frontend unavailable"
+          FRONTEND_PORT="${FRONTEND_PORT:-8080}"
+          curl --fail "http://localhost:${FRONTEND_PORT}"
