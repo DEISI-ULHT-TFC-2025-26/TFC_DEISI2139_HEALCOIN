@@ -1,0 +1,72 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    name: Build and deploy to Raspberry Pi (staging)
+    runs-on: [self-hosted, ARM64]
+    environment: staging
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create .env from GitHub Secrets
+        shell: bash
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_USER=${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB=${{ secrets.POSTGRES_DB }}
+          POSTGRES_PORT=${{ secrets.POSTGRES_PORT }}
+          DB_HOST=${{ secrets.DB_HOST }}
+
+          PORT=${{ secrets.PORT }}
+          BACKEND_PORT=${{ secrets.BACKEND_PORT }}
+
+          ENCRYPTION_KEY=${{ secrets.ENCRYPTION_KEY }}
+
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          JWT_EXPIRATION=${{ secrets.JWT_EXPIRATION }}
+
+          ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_NAME=${{ secrets.ADMIN_NAME }}
+
+          BLOCKCHAIN_RPC_URL=${{ secrets.BLOCKCHAIN_RPC_URL }}
+          NATIVE_TOKEN_SYMBOL=${{ secrets.NATIVE_TOKEN_SYMBOL }}
+          ENABLE_GAS_SPONSORSHIP=${{ secrets.ENABLE_GAS_SPONSORSHIP }}
+          GAS_TOPUP_AMOUNT_POL=${{ secrets.GAS_TOPUP_AMOUNT_POL }}
+          GAS_MIN_REQUIRED_POL=${{ secrets.GAS_MIN_REQUIRED_POL }}
+          GAS_TOPUP_COOLDOWN_SECONDS=${{ secrets.GAS_TOPUP_COOLDOWN_SECONDS }}
+          GAS_TOPUP_MAX_PER_DAY=${{ secrets.GAS_TOPUP_MAX_PER_DAY }}
+          ADMIN_PRIVATE_KEY=${{ secrets.ADMIN_PRIVATE_KEY }}
+          HEAL_TOKEN_ADDRESS=${{ secrets.HEAL_TOKEN_ADDRESS }}
+          FACTORY_CONTRACT_ADDRESS=${{ secrets.FACTORY_CONTRACT_ADDRESS }}
+
+          FRONTEND_URL=${{ secrets.FRONTEND_URL }}
+          FRONTEND_PORT=${{ secrets.FRONTEND_PORT }}
+          EOF
+
+      - name: Ensure Docker Compose is available
+        run: |
+          docker --version
+          docker-compose --version || true
+
+      - name: Deploy with Docker Compose
+        run: |
+          # Pull updates if images are published; ignore failure
+          docker-compose pull || true
+          # Bring down any existing stack (preserve volumes by design)
+          docker-compose down || true
+          # Build and start containers
+          docker-compose up -d --build --remove-orphans
+
+      - name: Sanity check (frontend)
+        run: |
+          sleep 5
+          curl --fail http://localhost:${{ secrets.FRONTEND_PORT }} || echo "Frontend unavailable"
