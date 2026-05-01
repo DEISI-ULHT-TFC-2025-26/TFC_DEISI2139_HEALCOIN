@@ -62,7 +62,7 @@ Os endpoints `profile` e `balance` estão separados de propósito para manter pa
 Na raiz do monorepo:
 
 ```bash
-docker-compose up -d backend postgres
+docker compose up -d backend postgres
 ```
 
 API base URL: `http://localhost:${PORT}/api/v1` (default `http://localhost:3000/api/v1`)
@@ -90,8 +90,8 @@ npm run test:cov     # cobertura
 - Em caso de estado inconsistente de banco para e2e, reinicie os containers:
 
 ```bash
-docker-compose down
-docker-compose up -d postgres
+docker compose down
+docker compose up -d postgres
 ```
 
 ## Pontos de arquitetura
@@ -105,7 +105,7 @@ docker-compose up -d postgres
 - API não arranca:
   - Verifique `.env` na raiz.
   - Verifique se a porta `${PORT}` (default `3000`) está livre.
-  - Verifique status do DB com `docker-compose ps`.
+  - Verifique status do DB com `docker compose ps`.
 
 - Erros de ligação ao DB:
   - Confirme credenciais e host no `.env`.

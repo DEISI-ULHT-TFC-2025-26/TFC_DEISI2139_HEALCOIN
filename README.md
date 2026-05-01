@@ -62,7 +62,7 @@ Copy-Item .env.example .env
 ### 2) Subir stack
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 > Nota: a camada `blockchain` não sobe via `docker-compose` por padrão; para compilar/testar contratos, consulte `blockchain/README.md`.
@@ -120,18 +120,18 @@ ng build --configuration production
 
 ```bash
 # executar stack completa via Docker
-docker-compose up -d
+docker compose up -d
 
 # parar stack
-docker-compose down
+docker compose down
 ```
 
 ```bash
 # acompanhar logs
-docker-compose logs -f
+docker compose logs -f
 
 # reiniciar apenas a API
-docker-compose restart backend
+docker compose restart backend
 ```
 
 Para detalhes de scripts, testes e resolução de problemas, consulte os READMEs de cada pasta.

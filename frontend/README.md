@@ -58,7 +58,7 @@ ng build --configuration production
 Na raiz do monorepo:
 
 ```bash
-docker-compose up -d frontend backend postgres
+docker compose up -d frontend backend postgres
 ```
 
 Frontend (Docker/Nginx): `http://localhost:${FRONTEND_PORT}` (default `http://localhost:8080`)
