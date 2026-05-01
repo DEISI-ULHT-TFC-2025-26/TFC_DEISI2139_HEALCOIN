@@ -50,6 +50,11 @@ export class DepositList implements OnInit {
     this.successMessage.set(null);
   }
 
+  setFiatAmountInput(val: string | number): void {
+    const num = Number(val);
+    this.fiatAmountInput.set(isNaN(num) ? 0 : num);
+  }
+
   closeModal(): void {
     this.isModalOpen.set(false);
   }

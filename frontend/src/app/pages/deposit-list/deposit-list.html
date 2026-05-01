@@ -117,7 +117,7 @@
   
         <div class="mb-6">
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Outro valor (€)</label>
-          <input type="number" [value]="fiatAmountInput()" (input)="fiatAmountInput.set($any($event.target).value)"
+          <input type="number" [value]="fiatAmountInput()" (input)="setFiatAmountInput($any($event.target).value)"
             class="w-full px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all outline-none"
             placeholder="Ex: 150">
         </div>
