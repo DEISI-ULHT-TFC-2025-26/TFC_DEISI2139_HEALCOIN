@@ -99,6 +99,21 @@ Regras de criação de utilizadores:
 - Blockchain: [blockchain/README.md](blockchain/README.md)
 - Modelo de Dados (PostgreSQL): [docs/database-data-model.md](docs/database-data-model.md)
 
+### Frontend: ambientes de build
+
+O frontend Angular mantém três ambientes em `src/environments`:
+
+- `development` para uso local.
+- `staging` para pré-produção em URL real, mas fora da produção.
+- `production` para release final.
+
+Neste momento, `ng build` usa `development` por omissão no frontend. Para gerar uma build de staging ou produção, usa a configuração explícita no diretório `frontend/`:
+
+```bash
+ng build --configuration staging
+ng build --configuration production
+```
+
 ---
 
 ## 🧪 Comandos Úteis

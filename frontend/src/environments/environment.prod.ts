@@ -2,8 +2,8 @@
 export const environment = {
   production: true,
 
-  apiUrl: 'http://localhost:3000',
+  apiUrl: 'https://api.example.com',
   /** Base path for REST API calls. */
   apiBase: '/api/v1',
-  polygonScannerUrl: 'https://amoy.polygonscan.com/tx',
+  polygonScannerUrl: 'https://explorer.example.com/tx',
 };

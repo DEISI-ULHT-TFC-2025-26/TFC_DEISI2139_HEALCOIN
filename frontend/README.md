@@ -38,6 +38,21 @@ Notas de role:
 - npm 10+
 - Ficheiro `.env` configurado na raiz do monorepo
 
+## Ambientes do Frontend
+
+O frontend usa três configurações de build via `src/environments`:
+
+- `development`: execução local e debug-friendly.
+- `staging`: pré-produção em URL real, com dados/serviços não produtivos.
+- `production`: valores finais para release.
+
+Por padrão, `ng build` e `npm run build` usam `development` neste repositório. Para compilar outro ambiente, usa a configuração explícita:
+
+```bash
+ng build --configuration staging
+ng build --configuration production
+```
+
 ## Execução recomendada (Docker)
 
 Na raiz do monorepo:
@@ -61,7 +76,7 @@ Variáveis relevantes:
 
 ```bash
 npm run start   # equivalente ao ng serve
-npm run build   # build de produção
+npm run build   # build de desenvolvimento (default)
 npm run watch   # build em watch (development)
 npm run test    # testes (Jasmine + Karma via ng test)
 ```
@@ -74,6 +89,13 @@ npm run build
 ```
 
 Ficheiros gerados ficam em `dist/`.
+
+Para produzir uma build de staging ou produção, usa explicitamente a configuração:
+
+```bash
+ng build --configuration staging
+ng build --configuration production
+```
 
 ## Troubleshooting rápido
 
