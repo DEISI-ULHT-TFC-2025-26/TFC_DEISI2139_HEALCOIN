@@ -10,6 +10,10 @@ jobs:
     name: Build and deploy staging
     runs-on: [self-hosted, ARM64]
     environment: staging
+    env:
+      # Optionally define an ENV secret in the GitHub Environment (staging) or repository secrets.
+      # If not present, this will be empty and docker-compose will fall back to the default (development).
+      ENV: ${{ secrets.ENV }}
 
     steps:
       - name: Checkout Repository
@@ -47,9 +51,9 @@ jobs:
           ADMIN_PRIVATE_KEY=${{ secrets.ADMIN_PRIVATE_KEY }}
           HEAL_TOKEN_ADDRESS=${{ secrets.HEAL_TOKEN_ADDRESS }}
           FACTORY_CONTRACT_ADDRESS=${{ secrets.FACTORY_CONTRACT_ADDRESS }}
-
           FRONTEND_URL=${{ secrets.FRONTEND_URL }}
           FRONTEND_PORT=${{ secrets.FRONTEND_PORT }}
+          ENV=${{ env.ENV }}
           EOF
 
       - name: Check Docker Compose Installation

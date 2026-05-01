@@ -48,6 +48,10 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # Use ENV from the .env file to choose the Angular build configuration.
+        # If ENV is not set, default to 'development' so local builds stay dev-friendly.
+        ANGULAR_CONFIGURATION: ${ENV:-development}
     container_name: healcoin_fe
     # Maps host frontend port to Nginx's internal port 80
     ports:
@@ -55,6 +59,8 @@ services:
     networks:
       - healcoin-network
     restart: unless-stopped
+    environment:
+      - ENV=${ENV}
 
 # ==========================================
 # DOCKER VOLUMES & NETWORKS
