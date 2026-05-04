@@ -76,7 +76,7 @@ export class FiscalList implements OnInit {
       error: (err) => {
         console.error('Failure generating fiscal report', err);
         this.isGeneratingFiscal.set(false);
-        this.errorMessage.set(err.error?.message || 'Erro ao gerar declaração (ex: Não existem doações ou já foi gerada).');
+        this.errorMessage.set(err.error?.message || 'Não existem doações registadas para este ano fiscal, ou a declaração já foi gerada.');
       }
     });
   }

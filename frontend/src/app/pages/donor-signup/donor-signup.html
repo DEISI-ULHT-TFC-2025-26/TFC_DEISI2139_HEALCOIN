@@ -299,6 +299,7 @@
             <p class="mt-1 text-xs text-rose-500 dark:text-rose-400">
               @if (fiscalIdControl.errors?.['required']) { O {{ fiscalIdLabel() }} é obrigatório. }
               @else if (fiscalIdControl.errors?.['fiscalIdFormat']) { {{ fiscalIdHint() }} }
+              @else if (fiscalIdControl.errors?.['fiscalIdInvalid']) { O {{ fiscalIdLabel() }} não é válido. }
             </p>
           }
         </div>
@@ -306,6 +307,7 @@
         <!-- Submit Button -->
         <button
           type="submit"
+          [disabled]="form.invalid || isLoading()"
           [attr.aria-disabled]="form.invalid || isLoading()"
           class="w-full mt-6 py-2.5 px-4 rounded-xl font-medium text-white transition flex items-center justify-center gap-2"
           [class.bg-blue-600]="!form.invalid && !isLoading()"

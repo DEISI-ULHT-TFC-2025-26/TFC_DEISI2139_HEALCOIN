@@ -1,6 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsNotEmpty, IsString, MinLength } from 'class-validator';
 import { SUPPORTED_DONOR_COUNTRIES } from '../donor-registration-rules';
+import { IsNif } from './is-nif.validator';
 
 /**
  * Data Transfer Object for creating a new Donor account
@@ -37,5 +38,6 @@ export class CreateDonorDto {
   @IsString()
   @IsNotEmpty()
   @Transform(({ value }) => String(value ?? '').trim())
+  @IsNif({ message: 'O NIF fornecido não é válido.' })
   fiscalId: string; // Portuguese NIF (Tax Identification Number)
 }

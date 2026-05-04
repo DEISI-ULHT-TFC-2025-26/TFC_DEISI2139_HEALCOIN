@@ -53,11 +53,13 @@ export class DonorDashboard implements OnInit {
   isTopUpModalOpen = signal(false);
   isToppingUp = signal(false);
   topUpAmount = signal<number>(100);
+  topUpErrorMessage = signal<string | null>(null);
 
   // Fiscal States
   isFiscalModalOpen = signal(false);
   isGeneratingFiscal = signal(false);
   fiscalYear = signal<number>(new Date().getFullYear());
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     this.loadProfile();
@@ -138,6 +140,7 @@ export class DonorDashboard implements OnInit {
   }
 
   openTopUpModal(): void {
+    this.topUpErrorMessage.set(null);
     this.isTopUpModalOpen.set(true);
   }
 
@@ -145,13 +148,20 @@ export class DonorDashboard implements OnInit {
     this.isTopUpModalOpen.set(false);
   }
 
-  setTopUpAmount(amount: number): void {
-    this.topUpAmount.set(amount);
+  setTopUpAmount(amount: string | number): void {
+    const val = Number(amount);
+    this.topUpAmount.set(isNaN(val) ? 0 : val);
   }
 
   confirmTopUp(): void {
     if (this.isToppingUp()) return;
+    if (this.topUpAmount() <= 0) {
+      this.topUpErrorMessage.set('Insira um valor maior que 0.');
+      return;
+    }
+    
     this.isToppingUp.set(true);
+    this.topUpErrorMessage.set(null);
 
     this.depositService.requestDeposit({ fiatAmount: this.topUpAmount() }).subscribe({
       next: () => {
@@ -159,14 +169,15 @@ export class DonorDashboard implements OnInit {
         this.closeTopUpModal();
         this.loadDeposits(); // Refresh list
       },
-      error: () => {
-        // Assume failure handles gracefully
+      error: (err) => {
         this.isToppingUp.set(false);
+        this.topUpErrorMessage.set(err.error?.message || 'Falha ao processar depósito.');
       }
     });
   }
 
   openFiscalModal(): void {
+    this.errorMessage.set(null);
     this.isFiscalModalOpen.set(true);
   }
 
@@ -182,6 +193,7 @@ export class DonorDashboard implements OnInit {
   generateFiscalReport(): void {
     if (this.isGeneratingFiscal()) return;
     this.isGeneratingFiscal.set(true);
+    this.errorMessage.set(null);
 
     this.fiscalService.generateReport(this.fiscalYear()).subscribe({
       next: () => {
@@ -192,6 +204,7 @@ export class DonorDashboard implements OnInit {
       error: (err) => {
         console.error('Failure generating fiscal report', err);
         this.isGeneratingFiscal.set(false);
+        this.errorMessage.set(err.error?.message || 'Não existem doações registadas para este ano fiscal, ou a declaração já foi gerada.');
       }
     });
   }
