@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 export type UserRole = 'donor' | 'institution' | 'admin';
 
@@ -43,7 +44,7 @@ export class AuthSessionService {
   // Example of login using proper HTTP Client and REST API flow
   // Note: DTO expects email/password
   login(credentials: any): Observable<any> {
-    return this.http.post<any>('/api/v1/auth/login', credentials).pipe(
+    return this.http.post<any>(`${environment.apiBase}/auth/login`, credentials).pipe(
       tap(response => {
         if (response && response.access_token) {
           localStorage.setItem(this.tokenKey, response.access_token);
@@ -60,7 +61,7 @@ export class AuthSessionService {
 
   // Signup for new donor accounts
   signup(donorData: any): Observable<any> {
-    return this.http.post<any>('/api/v1/donors', donorData);
+    return this.http.post<any>(`${environment.apiBase}/donors`, donorData);
   }
 
   signInAs(role: UserRole): void {

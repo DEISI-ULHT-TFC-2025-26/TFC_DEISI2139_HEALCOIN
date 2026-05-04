@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface InstitutionProfileDto {
   id: string;
@@ -29,7 +30,7 @@ export interface InstitutionProfileDto {
 })
 export class InstitutionService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/institutions';
+  private apiUrl = `${environment.apiBase}/institutions`;
 
   /**
    * Get the authenticated institution's own profile.

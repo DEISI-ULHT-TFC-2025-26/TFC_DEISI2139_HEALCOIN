@@ -2,13 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CampaignDto } from './dtos/campaign.dto';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class InstitutionCampaignListService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/campaigns';
+  private apiUrl = `${environment.apiBase}/campaigns`;
 
   getMyCampaignsPaginated(options: {
     page: number;

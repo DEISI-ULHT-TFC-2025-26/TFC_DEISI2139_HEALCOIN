@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface AdminDonorDto {
   id: string;
@@ -31,7 +32,7 @@ export interface AdminInstitutionDto {
 })
 export class AdminUsersService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/admins';
+  private apiUrl = `${environment.apiBase}/admins`;
 
   getDonors(): Observable<AdminDonorDto[]> {
     return this.http.get<AdminDonorDto[]>(`${this.apiUrl}/donors`);
@@ -43,6 +44,6 @@ export class AdminUsersService {
 
   createInstitution(data: any): Observable<any> {
     // Relative path — apiPrefixInterceptor will prepend environment.apiUrl
-    return this.http.post('/api/v1/institutions', data);
+    return this.http.post(`${environment.apiBase}/institutions`, data);
   }
 }

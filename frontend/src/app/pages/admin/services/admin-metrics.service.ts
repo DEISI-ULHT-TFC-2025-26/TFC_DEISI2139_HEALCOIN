@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface AdminMetricsDto {
   pendingDeposits: number;
@@ -14,7 +15,7 @@ export interface AdminMetricsDto {
 })
 export class AdminMetricsService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/admins/metrics';
+  private apiUrl = `${environment.apiBase}/admins/metrics`;
 
   getDashboardMetrics(): Observable<AdminMetricsDto> {
     return this.http.get<AdminMetricsDto>(this.apiUrl);

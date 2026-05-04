@@ -10,8 +10,8 @@ import { environment } from '../../environments/environment';
  * Runs before authInterceptor so that Authorization header is still applied.
  */
 export const apiPrefixInterceptor: HttpInterceptorFn = (req, next) => {
-  // Only modify requests that start with /api (relative paths)
-  if (req.url.startsWith('/api')) {
+  // Only modify requests that start with the configured API base.
+  if (req.url.startsWith(environment.apiBase)) {
     const prefixedUrl = `${environment.apiUrl}${req.url}`;
     const cloned = req.clone({
       url: prefixedUrl

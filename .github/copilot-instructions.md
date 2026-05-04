@@ -110,6 +110,108 @@ ls typechain-types/
 
 ---
 
+## Cross-Service Patterns & Standards
+
+These patterns are **reusable across all services** and must be understood before implementation:
+
+### Financial Mutation Pattern (Idempotency & Concurrency Safety)
+
+**Applies to**: Donations, Settlements, Minting, Cancellations
+
+**Mandatory structure**:
+```typescript
+const locked = await this.lockService.tryAcquireLock(lockKey);
+try {
+  // 1. Validate preconditions
+  // 2. Update state atomically
+  // 3. Emit events
+} finally {
+  await this.lockService.releaseLock(locked);
+}
+```
+
+**Lock key strategy**:
+- Single user mutations: `tx_user_${userId}`
+- Campaign mutations: `campaign_${campaignId}`
+- Cross-entity: `donation_${donationId}`
+
+**Why**: Prevents double-spending, ensures idempotency, safe for concurrent requests.
+
+---
+
+### Strategy Pattern for Campaign Validation
+
+**Current implementations**:
+- `AutoGoalStrategy` — Auto-settle if goal reached
+- `ManualAdminStrategy` — Admin manual approval required
+
+**How to add new strategy**:
+1. Implement `IValidationStrategy` interface
+2. Register in `ValidationStrategyFactory`
+3. No changes to existing strategies needed (OCP)
+
+---
+
+### Pull Pattern for Refunds
+
+**Avoid**: Push-based refunds (contract sends funds)
+**Use**: Pull-based refunds (donors claim)
+
+**Flow**:
+1. Backend sets `campaign.isCancelled = true`
+2. Donor calls `claimRefund()` on contract
+3. Funds pulled individually → safer, no reentrancy risk
+
+---
+
+### Checks-Effects-Interactions (CEI) Pattern (Solidity Only)
+
+**Order matters for security**:
+```solidity
+// 1. Check (verify preconditions)
+require(amount > 0, "Amount must be positive");
+
+// 2. Effect (update state FIRST)
+balance[msg.sender] -= amount;
+
+// 3. Interaction (external call LAST)
+token.transfer(recipient, amount);
+```
+
+---
+
+### State Machine Pattern: Campaign Lifecycle
+
+**Strict state transitions**:
+```
+ACTIVE
+  ↓
+PENDING_VALIDATION
+  ↓
+PROCESSING_RELEASE
+  ↓
+COMPLETED   OR   CANCELLED
+```
+
+**Validation at each transition**:
+- ACTIVE → PENDING_VALIDATION: goal met? time limit reached?
+- PENDING_VALIDATION → PROCESSING_RELEASE: admin approval?
+- PROCESSING_RELEASE → COMPLETED: funds minted on-chain?
+
+---
+
+## SOLID Principles Checklist
+
+Before submitting code, verify:
+
+- ✅ **S (Single Responsibility)**: Does this class have exactly one reason to change?
+- ✅ **O (Open/Closed)**: Can this be extended without modifying existing code? (Use polymorphism)
+- ✅ **L (Liskov Substitution)**: Can I swap implementations without breaking contracts?
+- ✅ **I (Interface Segregation)**: Are my interfaces small and focused? (Not fat interfaces)
+- ✅ **D (Dependency Inversion)**: Do I depend on abstractions, not concrete classes?
+
+---
+
 ## Architecture Patterns & Conventions
 
 ### Backend (NestJS)
@@ -145,6 +247,249 @@ ls typechain-types/
 
 ---
 
+## SOLID Principles & Architecture Guidelines
+
+### Single Responsibility Principle (SRP)
+- Each class has **one reason to change**
+- **Controllers**: HTTP validation & request/response mapping only
+- **Services**: Business logic only (no HTTP, no database queries directly)
+- **Repositories**: Database access only
+- **Modules**: Domain-focused (e.g., `AuthModule` ≠ `CampaignModule`)
+
+### Dependency Inversion Principle (DIP)
+- **Always inject dependencies**, never instantiate with `new`
+- Use NestJS `@Injectable()` and module imports
+- Depend on abstractions (interfaces), not concrete classes
+- Example: `constructor(private lockService: LockService)` ✓
+
+### Open/Closed Principle (OCP) — Extensibility
+- Use **Strategy pattern** for varying behaviors (campaign validation, refund flows)
+- Use **Factory pattern** for object creation
+- Avoid hardcoded `if/else` chains; rely on polymorphism
+
+### Liskov Substitution & Interface Segregation (LSP/ISP)
+- Keep interfaces small and focused (e.g., `IValidationStrategy` has one method: `validate()`)
+- Implementations must be substitutable (same contract)
+- Don't force unrelated methods into shared interfaces
+
+---
+
+## 12-Factor App Methodology Compliance
+
+HealCoin adheres to the **12-Factor App** methodology for deployment reliability:
+
+| Factor | Implementation |
+|--------|-----------------|
+| **I. Codebase** | Single monorepo; each service has `package.json` |
+| **II. Dependencies** | Explicit in `package.json`; `npm install` before run |
+| **III. Config** | Externalized in `.env`; loaded via `ConfigModule` (never hardcoded) |
+| **IV. Backing Services** | PostgreSQL treated as attached resource; connection via env variables |
+| **V. Build/Run/Dev Separation** | `npm run build` (compile) ≠ `npm start` (run) ≠ `npm run start:dev` (watch) |
+| **VI. Stateless Processes** | Services have no local state; distributed state via PostgreSQL + caching |
+| **VII. Port Binding** | Each service self-contained (NestJS, Angular, Hardhat); no external server required |
+| **VIII. Concurrency** | Lock-based concurrency (financial mutations); horizontally scalable |
+| **IX. Disposability** | Services start quickly; stop gracefully (try/finally blocks ensure cleanup) |
+| **X. Dev/Prod Parity** | Docker ensures same environment; same code runs everywhere |
+| **XI. Logs** | Treat logs as event streams (structure logs; don't write to files) |
+| **XII. Admin Processes** | Migrations run in separate process; seeders isolated from main app |
+
+**Key Rule**: Environment-specific config is **external** (`.env`, environment variables)—never baked into code.
+
+### Configuration Management (12-Factor Factor III)
+
+**Strict rules for externalizing configuration**:
+- ✅ **DO**: Load from environment variables via `ConfigModule`
+- ✅ **DO**: Store sensitive values (DB_PASSWORD, JWT_SECRET) in `.env.local` or secrets manager
+- ✅ **DO**: Treat `.env` as deployment config, not code
+- ❌ **DON'T**: Hardcode URLs, API keys, or credentials in source code
+- ❌ **DON'T**: Commit `.env.production` to version control
+
+**Example (Backend)**:
+```typescript
+@Injectable()
+export class ConfigService {
+  getDatabaseUrl() {
+    return process.env.DATABASE_URL; // ✅ External
+  }
+
+  getJwtSecret() {
+    return process.env.JWT_SECRET; // ✅ External, never hardcoded
+  }
+}
+```
+
+### Logging (12-Factor Factor XI)
+
+**Treat logs as event streams, not persistent files**:
+- Write logs to `stdout` / `stderr`, not files
+- Let deployment environment (Docker, systemd) capture/aggregate logs
+- Structure logs for parsing (JSON, key-value pairs)
+- **NestJS Logger**: Use `Logger` service; configure transport externally
+
+### Admin Processes (12-Factor Factor XII)
+
+**Database migrations and admin tasks run in separate processes**:
+- Migrations are **not** part of the main application startup
+- Create dedicated scripts for one-off tasks (seeders, data cleanup)
+- **Pattern**:
+  ```bash
+  # Separate process, not in app runtime
+  npm run migrate:latest   # Database migrations
+  npm run seed             # Seeding data
+  npm run admin:command    # Admin one-off tasks
+  ```
+- Admin processes use the same codebase and config as main app (same `ConfigModule`, same database connection string from `.env`)
+
+---
+
+## Mandatory Rules by Service
+
+**These rules are non-negotiable. Always consult before implementing features in each service.**
+
+### Backend Rules (NestJS API)
+
+**Objective**: Ensure secure, auditable, and financially consistent API with proper architecture and concurrency handling.
+
+**Architecture & Code Organization**
+- Controllers validate input and delegate to Services
+- Services contain all business logic
+- DTOs must be in `/dto/` folders; entities in `/entities/`
+- Follow the layer pattern: `Controller` → `Service` → `Repository/Provider` → `PostgreSQL`
+
+**Security & Authorization**
+- Use `JwtAuthGuard` on all protected routes
+- Use `RolesGuard` + `@Roles('DONOR', 'ADMIN', etc.)` decorator for role-based access
+- **Never** trust client-sent IDs to identify authenticated user; always extract from JWT payload
+- All API routes start with `/api/v1`
+
+**Financial Integrity & Concurrency** (CRITICAL)
+- **All financial mutations** (Donations, Minting, Settlement, Cancellation) **MUST use locks**
+- See **"Financial Mutation Pattern"** above for mandatory structure
+- Lock key examples: `tx_user_${userId}`, `campaign_${campaignId}`, `donation_${donationId}`
+- **Campaign State Machine** (strict flow): See **"State Machine Pattern"** in Cross-Service Patterns section for full documentation
+  - Validate state transitions in service logic
+
+**Database & Migrations**
+- Use TypeORM with PostgreSQL
+- All migrations must be idempotent and reversible
+- Add new migrations before running them
+
+**Web3 Integration**
+- Use `ethers.js` for wallet operations (in `/wallets`, `/blockchain-writer` modules)
+- Verify token balances before executing transfers
+- Keep Web3 logic isolated in dedicated modules; don't mix with REST logic
+
+**Testing**
+- Write unit tests for all service business logic
+- Write e2e tests for critical flows: auth, campaigns, financial mutations, concurrency scenarios
+- Run locally: `npm run test && npm run test:e2e`
+
+---
+
+### Frontend Rules (Angular SPA)
+
+**Objective**: Maintain clean UI architecture, consistent design system, and secure API integration.
+
+**Architecture & Code Organization**
+- Use **Standalone Components** (Angular 21+; no NgModules)
+- All HTTP calls must go through **Services** (never direct HttpClient in components)
+- Layer pattern: `Component` → `Service` → `HttpClient` → `API REST`
+- Keep components small and focused; move complex logic to services
+
+**Design System (Mandatory Tailwind Classes)**
+- **Primary color**: `bg-blue-600` (`#1D4ED8`)
+- **Main background**: `bg-slate-50`
+- **Cards/Surfaces**: `bg-white` + `shadow-sm` or `shadow-md`
+- **Border radius**: `rounded-xl`
+- **Typography**: Modern sans-serif (Inter or equivalent)
+- **Status colors**:
+  - Success: `text-emerald-500`
+  - Pending: `text-amber-500`
+  - Error/Rejected: `text-rose-500`
+- **UX Details**:
+  - Progress bars: neutral background with blue fill
+  - Dark mode must maintain contrast and readability
+
+**Security & API Integration**
+- Auth token obtained from `POST /auth/login`
+- Send JWT in HTTP header: `Authorization: Bearer <token>`
+- JWT interceptor configured globally in `app.config.ts`
+- Admin routes require JWT + `ADMIN` role
+- All authenticated routes must include valid token
+
+**Code Quality**
+- Small, focused components
+- Encapsulate HTTP logic in services
+- Reuse components and utilities before creating new ones
+- Prefer **Observables** over Promises when there's no real need for conversion
+- Match naming and structure conventions with the rest of the project
+- Icons: Lucide Angular (tree-shakeable SVG)
+
+**Testing**
+- Run unit tests with `ng test`
+
+---
+
+### Blockchain Rules (Solidity/Hardhat)
+
+**Objective**: Ensure secure, auditable smart contracts with proper access control, reentrancy protection, and correct on-chain accounting.
+
+**Stack & Architecture**
+- Framework: Hardhat
+- Language: Solidity (latest compatible version)
+- Libraries: OpenZeppelin Contracts v5 (import from `@openzeppelin/contracts`)
+- Target network: **Polygon L2** (low-cost transactions)
+- Auto-generated types: `/typechain-types/` (consumed by backend)
+
+**Mandatory On-Chain Flows**
+
+**Donation Flow**:
+1. Frontend/Backend calls `approve(amount)` on **HealToken** (ERC-20)
+2. Then calls `donate(amount)` on **HealProject** (campaign contract)
+3. Contract updates: `donations[msg.sender] += amount`
+- ❌ **Never** send ERC-20 tokens directly to a contract address without calling a state-updating function
+
+**Refund Flow** (Pull Pattern):
+- Backend cancels campaign: sets `isCancelled = true`
+- Donors call `claimRefund()` individually to pull their funds
+- ❌ **Avoid** push-pattern refund loops
+
+**Smart Contracts**:
+- `HealToken.sol` – ERC-20 token contract
+- `HealProject.sol` – Campaign/donation logic
+- `HealFactory.sol` – Factory pattern for deploying new campaigns
+
+**Security Patterns** (CRITICAL)
+
+**CEI Pattern** (Checks-Effects-Interactions):
+- See **"Checks-Effects-Interactions (CEI) Pattern"** in Cross-Service Patterns section
+- Always update internal state **before** external interactions to prevent reentrancy
+
+**Access Control**:
+- Define explicit role checks for privileged functions
+- Use OpenZeppelin's `Ownable`, `AccessControl`, or custom guards
+- Never assume implicit `msg.sender` behavior; validate explicitly
+
+**Event Emission**:
+- Emit clear, detailed events for all state changes relevant to business logic
+- Events enable off-chain listeners and audit trails
+
+**Quality & Testing**
+- All contracts must compile without warnings: `npx hardhat compile`
+- Run all tests: `npx hardhat test`
+- Validate: successful compilation, test coverage, correct event emissions, proper reverts, edge cases
+- Deploy scripts must be **sequential and idempotent**; store addresses in `deployments.json`
+
+**Common Commands**
+```bash
+npx hardhat compile        # Compile contracts
+npx hardhat test           # Run Solidity tests
+npm run deploy:all:local   # Deploy to local Hardhat network
+npm run deploy:all:amoy    # Deploy to Polygon Amoy testnet
+```
+
+---
+
 ## Key Files & Examples
 
 | File | Purpose |
@@ -159,6 +504,27 @@ ls typechain-types/
 
 ---
 
+## Design Patterns Reference
+
+The following patterns are fundamental to HealCoin architecture:
+
+| Pattern | Usage | Example |
+|---------|-------|---------|
+| **Factory** | Object creation without exposing logic | `ValidationStrategyFactory`, `HealFactory` |
+| **Strategy** | Encapsulate varying behaviors | Campaign validation (AutoGoal vs ManualAdmin) |
+| **Pull** | Safe resource reclamation | Donor refunds via `claimRefund()` |
+| **Repository** | Abstract data access layer | Service → Repository → Database |
+| **Guard/Decorator** | Enforce authorization | `@JwtAuthGuard`, `@Roles('ADMIN')` |
+| **Interceptor** | Cross-cutting concerns | JWT token injection in HTTP |
+| **Observer** | Reactive streams | RxJS Observables for state changes |
+| **State Machine** | Enforce valid state transitions | Campaign lifecycle (ACTIVE → PENDING_VALIDATION → ...) |
+| **Lock/Mutex** | Prevent race conditions | `LockService` for financial mutations |
+| **Dependency Injection** | Invert control & decouple | NestJS `@Injectable()` and module imports |
+
+**Anti-pattern** ❌ : **Service Locator** — Never use static service lookup; always inject dependencies.
+
+---
+
 ## Common Pitfalls & Tips
 
 ### ❌ Don't
@@ -168,6 +534,7 @@ ls typechain-types/
 - Forget to wrap database locks (`LockService`) and Web3 calls inside a `try/finally` block to guarantee lock release and prevent deadlocks
 - Transfer ERC-20 tokens directly to a contract address without calling a state-updating function on that contract
 - Use standard `if/else` chains for campaign validation; rely on `IValidationStrategy` implementations
+- Use **Service Locator** pattern (static service lookups); always inject dependencies via constructor
 
 ### ✅ Do
 - Use the **Factory pattern** for campaign validation strategies

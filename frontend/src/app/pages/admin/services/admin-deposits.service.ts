@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface AdminDepositDto {
   id: string;
@@ -18,7 +19,7 @@ export interface AdminDepositDto {
 })
 export class AdminDepositsService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/deposits';
+  private apiUrl = `${environment.apiBase}/deposits`;
 
   /**
    * Obtém a lista de todos os depósitos pendentes que requerem aprovação pelo Admin.

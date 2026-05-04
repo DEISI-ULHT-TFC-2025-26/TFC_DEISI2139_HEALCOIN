@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface AdminCampaignDto {
   id: string;
@@ -24,7 +25,7 @@ export interface ReviewCampaignDto {
 })
 export class AdminCampaignsService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/campaigns';
+  private apiUrl = `${environment.apiBase}/campaigns`;
 
   /**
    * Obtém a lista de campanhas para revisão (paginada).

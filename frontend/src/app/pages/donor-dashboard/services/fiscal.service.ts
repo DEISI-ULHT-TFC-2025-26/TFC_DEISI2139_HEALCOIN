@@ -2,13 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FiscalReportSummaryDto, GenerateFiscalReportDto } from './dtos/fiscal.dto';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiscalService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/fiscal';
+  private apiUrl = `${environment.apiBase}/fiscal`;
 
   getMyReports(limit: number = 5): Observable<FiscalReportSummaryDto[]> {
     let params = new HttpParams();

@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FiscalListDto } from '../dto/fiscal-list.dto';
 import { FiscalReportDetailDto } from '../dto/fiscal-detail.dto';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiscalListService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/fiscal';
+  private apiUrl = `${environment.apiBase}/fiscal`;
 
   getAllReports(): Observable<FiscalListDto[]> {
     return this.http.get<FiscalListDto[]>(`${this.apiUrl}/my`);

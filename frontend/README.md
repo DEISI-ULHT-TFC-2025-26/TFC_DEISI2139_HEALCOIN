@@ -35,7 +35,7 @@ Notas de role:
 ## Requisitos
 
 - Node.js 20+
-- npm 10+
+- npm 11.6.1+
 - Ficheiro `.env` configurado na raiz do monorepo
 
 ## Ambientes do Frontend

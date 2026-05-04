@@ -3,13 +3,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { DepositRequestDto } from '../dto/deposit-request.dto';
 import { DepositResponseDto, DepositRequestSuccessResponse } from '../dto/deposit-response.dto';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DepositListService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/v1/deposits';
+  private apiUrl = `${environment.apiBase}/deposits`;
 
   getDeposits(limit?: number): Observable<DepositResponseDto[]> {
     if (limit) {
