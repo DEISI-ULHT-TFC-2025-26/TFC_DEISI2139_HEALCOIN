@@ -40,6 +40,7 @@ services:
       - postgres
     networks:
       - healcoin-network
+    restart: unless-stopped
 
   # ==========================================
   # FRONTEND SERVICE (Angular + Nginx)
