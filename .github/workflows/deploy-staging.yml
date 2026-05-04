@@ -11,16 +11,13 @@ jobs:
     runs-on: [self-hosted, ARM64]
     environment: staging
     env:
-      # Opt into Node.js 24 for JavaScript actions on the runner
-      # (see https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/)
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
       # Optionally define an ENV secret in the GitHub Environment (staging) or repository secrets.
       # If not present, this will be empty and docker-compose will fall back to the default (development).
       ENV: ${{ secrets.ENV }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Create .env from GitHub Secrets
         shell: bash
