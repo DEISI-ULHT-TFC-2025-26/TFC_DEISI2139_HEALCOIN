@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npx hardhat test",
+    "test:coverage": "npx hardhat coverage",
     "deploy:token:local": "npx hardhat run scripts/01_deploy_token.ts --network hardhat",
     "deploy:project:local": "npx hardhat run scripts/02_deploy_project.ts --network hardhat",
     "deploy:factory:local": "npx hardhat run scripts/03_deploy_factory.ts --network hardhat",
