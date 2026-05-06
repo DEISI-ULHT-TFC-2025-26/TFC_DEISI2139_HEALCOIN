@@ -82,7 +82,7 @@ export class BlockchainService implements OnModuleInit {
     }
     this.healTokenAddress = tokenAddress;
 
-    console.log(`🔗 Connected to Factory at: ${factoryAddress}`);
+    this.logger.log(`Connected to Factory at: ${factoryAddress}`);
   }
 
   async createCampaignOnBlockchain(
@@ -91,7 +91,7 @@ export class BlockchainService implements OnModuleInit {
     targetAmount: number,
   ): Promise<string> {
     try {
-      console.log(`📢 Starting blockchain transaction for: ${title}`);
+      this.logger.log(`Starting blockchain transaction for: ${title}`);
 
       const targetInWei = ethers.parseEther(targetAmount.toString());
 
@@ -101,7 +101,7 @@ export class BlockchainService implements OnModuleInit {
         targetInWei,
       );
 
-      console.log(`⏳ Transaction sent: ${tx.hash}`);
+      this.logger.debug(`Transaction sent: ${tx.hash}`);
       const receipt = await tx.wait();
 
       const log = receipt.logs.find((log: any) => {
@@ -120,10 +120,10 @@ export class BlockchainService implements OnModuleInit {
       const parsedLog = this.factoryContract.interface.parseLog(log);
       const newCampaignAddress = parsedLog?.args[0];
 
-      console.log(`✅ Smart Contract deployed at: ${newCampaignAddress}`);
+      this.logger.log(`Smart Contract deployed at: ${newCampaignAddress}`);
       return newCampaignAddress;
     } catch (error) {
-      console.error('❌ Blockchain Error:', error);
+      this.logger.error('Blockchain Error', error);
       throw new InternalServerErrorException(
         'Failed to create campaign on Blockchain',
       );

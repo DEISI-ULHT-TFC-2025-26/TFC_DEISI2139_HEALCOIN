@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AuthSessionService } from './auth-session.service';
+import { STORAGE_KEYS } from '../shared/storage-keys';
 
 describe('AuthSessionService', () => {
   let service: AuthSessionService;
@@ -25,8 +26,8 @@ describe('AuthSessionService', () => {
   it('sends login request and stores session data', () => {
     service.login({ email: 'john@example.com', password: 'password123' }).subscribe((response) => {
       expect(response.access_token).toBe('jwt-token');
-      expect(localStorage.getItem('healcoin_auth_token')).toBe('jwt-token');
-      expect(localStorage.getItem('healcoin_user_role')).toBe('donor');
+      expect(localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN)).toBe('jwt-token');
+      expect(localStorage.getItem(STORAGE_KEYS.AUTH_ROLE)).toBe('donor');
       expect(service.isAuthenticated()).toBeTrue();
       expect(service.getRole()).toBe('donor');
     });
@@ -60,13 +61,13 @@ describe('AuthSessionService', () => {
   });
 
   it('clears storage on signOut', () => {
-    localStorage.setItem('healcoin_auth_token', 'x');
-    localStorage.setItem('healcoin_user_role', 'donor');
+    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, 'x');
+    localStorage.setItem(STORAGE_KEYS.AUTH_ROLE, 'donor');
 
     service.signOut();
 
-    expect(localStorage.getItem('healcoin_auth_token')).toBeNull();
-    expect(localStorage.getItem('healcoin_user_role')).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN)).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEYS.AUTH_ROLE)).toBeNull();
     expect(service.isAuthenticated()).toBeFalse();
     expect(service.getRole()).toBeNull();
   });
@@ -79,7 +80,7 @@ describe('AuthSessionService', () => {
 
   it('extracts user id from jwt token', () => {
     const payload = btoa(JSON.stringify({ sub: 'user-123' }));
-    localStorage.setItem('healcoin_auth_token', `header.${payload}.signature`);
+    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, `header.${payload}.signature`);
 
     expect(service.getUserIdFromToken()).toBe('user-123');
   });

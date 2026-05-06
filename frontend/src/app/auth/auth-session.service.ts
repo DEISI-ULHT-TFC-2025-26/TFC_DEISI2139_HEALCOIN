@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { STORAGE_KEYS } from '../shared/storage-keys';
 
 export type UserRole = 'donor' | 'institution' | 'admin';
 
@@ -11,9 +12,9 @@ export type UserRole = 'donor' | 'institution' | 'admin';
 })
 export class AuthSessionService {
   private http = inject(HttpClient);
-  private readonly tokenKey = 'healcoin_auth_token';
-  private readonly roleKey = 'healcoin_user_role';
-  private readonly initialsKey = 'healcoin_user_initials';
+  private readonly tokenKey = STORAGE_KEYS.AUTH_TOKEN;
+  private readonly roleKey = STORAGE_KEYS.AUTH_ROLE;
+  private readonly initialsKey = STORAGE_KEYS.AUTH_INITIALS;
 
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.hasToken());
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
