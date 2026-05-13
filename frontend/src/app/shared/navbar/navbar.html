@@ -75,6 +75,35 @@
           </div>
         }
 
+        <!-- Language toggle -->
+        <button
+          (click)="toggleLanguage()"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-300 hover:scale-105 active:scale-95"
+          [class]="isPortuguese() ?
+            'border-green-300 dark:border-green-600 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300' :
+            'border-blue-300 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'"
+          aria-label="Alternar idioma">
+          @if (isPortuguese()) {
+            <!-- Portugal flag SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14" class="w-5 h-3.5 rounded-sm overflow-hidden" aria-label="Bandeira de Portugal">
+              <rect width="8" height="14" fill="#006600"/>
+              <rect x="8" width="12" height="14" fill="#FF0000"/>
+              <circle cx="8" cy="7" r="3" fill="#FFFF00" stroke="#006600" stroke-width="0.5"/>
+            </svg>
+            <span>PT</span>
+          } @else {
+            <!-- UK flag SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14" class="w-5 h-3.5 rounded-sm overflow-hidden" aria-label="Flag of United Kingdom">
+              <rect width="20" height="14" fill="#012169"/>
+              <path d="M0,0 L20,14 M20,0 L0,14" stroke="white" stroke-width="3"/>
+              <path d="M0,0 L20,14 M20,0 L0,14" stroke="#C8102E" stroke-width="1.5"/>
+              <path d="M10,0 V14 M0,7 H20" stroke="white" stroke-width="4"/>
+              <path d="M10,0 V14 M0,7 H20" stroke="#C8102E" stroke-width="2.5"/>
+            </svg>
+            <span>EN</span>
+          }
+        </button>
+
         <!-- Theme toggle — always rightmost, with left separator -->
         <div class="w-px h-5 bg-gray-200 dark:bg-gray-600 mx-2"></div>
         <button (click)="toggleTheme()" class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="Alternar tema">
@@ -93,6 +122,35 @@
 
       <!-- Mobile menu button -->
       <div class="flex items-center gap-2 md:hidden">
+        <!-- Language toggle (mobile) -->
+        <button
+          (click)="toggleLanguage()"
+          class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200"
+          [class]="isPortuguese() ?
+            'border-green-300 dark:border-green-600 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300' :
+            'border-blue-300 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'"
+          aria-label="Alternar idioma">
+          @if (isPortuguese()) {
+            <!-- Portugal flag SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14" class="w-5 h-3.5 rounded-sm overflow-hidden" aria-label="Bandeira de Portugal">
+              <rect width="8" height="14" fill="#006600"/>
+              <rect x="8" width="12" height="14" fill="#FF0000"/>
+              <circle cx="8" cy="7" r="3" fill="#FFFF00" stroke="#006600" stroke-width="0.5"/>
+            </svg>
+            <span>PT</span>
+          } @else {
+            <!-- UK flag SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14" class="w-5 h-3.5 rounded-sm overflow-hidden" aria-label="Flag of United Kingdom">
+              <rect width="20" height="14" fill="#012169"/>
+              <path d="M0,0 L20,14 M20,0 L0,14" stroke="white" stroke-width="3"/>
+              <path d="M0,0 L20,14 M20,0 L0,14" stroke="#C8102E" stroke-width="1.5"/>
+              <path d="M10,0 V14 M0,7 H20" stroke="white" stroke-width="4"/>
+              <path d="M10,0 V14 M0,7 H20" stroke="#C8102E" stroke-width="2.5"/>
+            </svg>
+            <span>EN</span>
+          }
+        </button>
+
         <button (click)="toggleTheme()" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" aria-label="Alternar tema">
           @if (isDark()) {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-yellow-500">
