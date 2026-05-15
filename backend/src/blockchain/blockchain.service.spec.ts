@@ -1,14 +1,21 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { ethers } from 'ethers';
 import { BlockchainService } from './blockchain.service';
+import { BlockchainConfigService } from './blockchain-config.service';
 import { GasSponsorshipLimit } from './entities/gas-sponsorship-limit.entity';
 
 describe('BlockchainService', () => {
   let service: BlockchainService;
-  let configService: { get: jest.Mock };
+  let blockchainConfigService: {
+    getProvider: jest.Mock;
+    getAdminWallet: jest.Mock;
+    getRequiredConfig: jest.Mock;
+    getStringConfig: jest.Mock;
+    getNumberConfig: jest.Mock;
+    getBooleanConfig: jest.Mock;
+  };
   let sponsorshipRepo: {
     findOne: jest.Mock;
     create: jest.Mock;
@@ -16,8 +23,13 @@ describe('BlockchainService', () => {
   };
 
   beforeEach(async () => {
-    configService = {
-      get: jest.fn(),
+    blockchainConfigService = {
+      getProvider: jest.fn(),
+      getAdminWallet: jest.fn(),
+      getRequiredConfig: jest.fn(),
+      getStringConfig: jest.fn(),
+      getNumberConfig: jest.fn(),
+      getBooleanConfig: jest.fn(),
     };
 
     sponsorshipRepo = {
@@ -30,8 +42,8 @@ describe('BlockchainService', () => {
       providers: [
         BlockchainService,
         {
-          provide: ConfigService,
-          useValue: configService,
+          provide: BlockchainConfigService,
+          useValue: blockchainConfigService,
         },
         {
           provide: getRepositoryToken(GasSponsorshipLimit),
@@ -54,15 +66,25 @@ describe('BlockchainService', () => {
       wait: jest.fn().mockResolvedValue({ status: 1 }),
     });
 
-    configService.get.mockImplementation((key: string) => {
+    blockchainConfigService.getBooleanConfig.mockImplementation((key: string, fallback: boolean) => {
       const values: Record<string, string> = {
         ENABLE_GAS_SPONSORSHIP: 'true',
+      };
+      return values[key] ? values[key] === 'true' : fallback;
+    });
+    blockchainConfigService.getStringConfig.mockImplementation((key: string, fallback: string) => {
+      const values: Record<string, string> = {
         GAS_MIN_REQUIRED_POL: '0.005',
         GAS_TOPUP_AMOUNT_POL: '0.02',
-        GAS_TOPUP_COOLDOWN_SECONDS: '600',
-        GAS_TOPUP_MAX_PER_DAY: '3',
       };
-      return values[key];
+      return values[key] ?? fallback;
+    });
+    blockchainConfigService.getNumberConfig.mockImplementation((key: string, fallback: number) => {
+      const values: Record<string, number> = {
+        GAS_TOPUP_COOLDOWN_SECONDS: 600,
+        GAS_TOPUP_MAX_PER_DAY: 3,
+      };
+      return values[key] ?? fallback;
     });
 
     (service as any).provider = {
@@ -92,12 +114,12 @@ describe('BlockchainService', () => {
   });
 
   it('throws insufficient gas when sponsorship is disabled', async () => {
-    configService.get.mockImplementation((key: string) => {
-      const values: Record<string, string> = {
-        ENABLE_GAS_SPONSORSHIP: 'false',
-        GAS_MIN_REQUIRED_POL: '0.005',
-      };
-      return values[key];
+    blockchainConfigService.getBooleanConfig.mockReturnValue(false);
+    blockchainConfigService.getStringConfig.mockImplementation((key: string, fallback: string) => {
+      if (key === 'GAS_MIN_REQUIRED_POL') {
+        return '0.005';
+      }
+      return fallback;
     });
 
     (service as any).provider = {
@@ -123,15 +145,20 @@ describe('BlockchainService', () => {
       wait: jest.fn().mockResolvedValue({ status: 1 }),
     });
 
-    configService.get.mockImplementation((key: string) => {
+    blockchainConfigService.getBooleanConfig.mockReturnValue(true);
+    blockchainConfigService.getStringConfig.mockImplementation((key: string, fallback: string) => {
       const values: Record<string, string> = {
-        ENABLE_GAS_SPONSORSHIP: 'true',
         GAS_MIN_REQUIRED_POL: '0.005',
         GAS_TOPUP_AMOUNT_POL: '0.02',
-        GAS_TOPUP_COOLDOWN_SECONDS: '3600',
-        GAS_TOPUP_MAX_PER_DAY: '3',
       };
-      return values[key];
+      return values[key] ?? fallback;
+    });
+    blockchainConfigService.getNumberConfig.mockImplementation((key: string, fallback: number) => {
+      const values: Record<string, number> = {
+        GAS_TOPUP_COOLDOWN_SECONDS: 3600,
+        GAS_TOPUP_MAX_PER_DAY: 3,
+      };
+      return values[key] ?? fallback;
     });
 
     (service as any).provider = {

@@ -10,7 +10,7 @@ import { BlockchainCoreModule } from './blockchain-core.module';
     TypeOrmModule.forFeature([GasSponsorshipLimit]),
     ConfigModule,
     BlockchainCoreModule,
-  ], // Required to access .env variables
+  ], // Required to access .env variables and shared blockchain config
   providers: [BlockchainService],
   exports: [BlockchainService, BlockchainCoreModule], // REQUIRED: Makes the service available to other modules
 })
