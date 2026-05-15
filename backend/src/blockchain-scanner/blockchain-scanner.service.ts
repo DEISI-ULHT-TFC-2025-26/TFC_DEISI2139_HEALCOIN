@@ -6,46 +6,37 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ethers } from 'ethers';
-import * as HealTokenABI from '../shared/abis/heal-token.abi.json';
+import { BlockchainContractFactory } from '../blockchain/blockchain-contract.factory';
 
 @Injectable()
 export class BlockchainScannerService implements OnModuleInit {
   private readonly logger = new Logger(BlockchainScannerService.name);
-  private provider: ethers.JsonRpcProvider;
-  private healTokenContract: ethers.Contract;
+  private provider!: ethers.JsonRpcProvider;
+  private healTokenContract!: ethers.Contract;
 
-  constructor(private configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly blockchainContractFactory: BlockchainContractFactory,
+  ) {}
 
   /**
    * Lifecycle hook that runs once when the NestJS application starts.
    * Sets up the connection to the blockchain and initializes the read-only contract.
    */
   onModuleInit() {
-    // Fetch configuration from the .env file
-    const rpcUrl = this.configService.get<string>('BLOCKCHAIN_RPC_URL');
     const tokenAddress = this.configService.get<string>('HEAL_TOKEN_ADDRESS');
 
-    if (!rpcUrl || !tokenAddress) {
+    if (!tokenAddress) {
       this.logger.error(
-        'Missing BLOCKCHAIN_RPC_URL or HEAL_TOKEN_ADDRESS in environment variables.',
+        'Missing HEAL_TOKEN_ADDRESS in environment variables.',
       );
       return;
     }
 
     try {
-      // 1. Connect to the local blockchain node (Hardhat)
-      this.provider = new ethers.JsonRpcProvider(rpcUrl);
-
-      // 2. Extract the ABI array to map the Smart Contract functions
-      // Supports both the full artifact JSON or just the extracted ABI array
-      const abi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
-
-      // 3. Create a Read-Only instance of the Smart Contract
-      this.healTokenContract = new ethers.Contract(
-        tokenAddress,
-        abi as any,
-        this.provider,
-      );
+      this.provider = this.blockchainContractFactory.getProvider();
+      this.healTokenContract =
+        this.blockchainContractFactory.getHealTokenReadContract();
 
       this.logger.log(
         `Blockchain Scanner successfully connected to token at: ${tokenAddress}`,

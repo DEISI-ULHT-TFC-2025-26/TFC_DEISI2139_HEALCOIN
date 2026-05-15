@@ -8,6 +8,10 @@ import { Admin } from './entities/admin.entity';
 import { CreateAdminDto } from './dto/create-admin.dto';
 import { Role } from '../auth/roles.enum';
 import { AuthAccountsService } from '../auth-accounts/auth-accounts.service';
+import { DonorsService } from '../donors/donors.service';
+import { InstitutionsService } from '../institutions/institutions.service';
+import { DepositsService } from '../deposits/deposits.service';
+import { CampaignsService } from '../campaigns/campaigns.service';
 
 jest.mock('bcrypt', () => ({
   genSalt: jest.fn().mockResolvedValue('salt'),
@@ -40,6 +44,24 @@ describe('AdminsService', () => {
       create: jest.fn(),
     };
 
+    const mockDonorsService = {
+      countActiveDonors: jest.fn(),
+      getAllDonors: jest.fn(),
+    };
+
+    const mockInstitutionsService = {
+      countActiveInstitutions: jest.fn(),
+      findAll: jest.fn(),
+    };
+
+    const mockDepositsService = {
+      countPendingDeposits: jest.fn(),
+    };
+
+    const mockCampaignsService = {
+      countActiveCampaigns: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AdminsService,
@@ -50,6 +72,22 @@ describe('AdminsService', () => {
         {
           provide: AuthAccountsService,
           useValue: mockAuthAccountsService,
+        },
+        {
+          provide: DonorsService,
+          useValue: mockDonorsService,
+        },
+        {
+          provide: InstitutionsService,
+          useValue: mockInstitutionsService,
+        },
+        {
+          provide: DepositsService,
+          useValue: mockDepositsService,
+        },
+        {
+          provide: CampaignsService,
+          useValue: mockCampaignsService,
         },
       ],
     }).compile();

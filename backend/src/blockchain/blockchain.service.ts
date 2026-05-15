@@ -1,17 +1,6 @@
-import {
-  Injectable,
-  OnModuleInit,
-  InternalServerErrorException,
-  BadRequestException,
-  ConflictException,
-  Logger,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { ethers, Contract, JsonRpcProvider, Wallet } from 'ethers';
-import { Repository } from 'typeorm';
-import * as HealTokenABI from '../shared/abis/heal-token.abi.json';
-import { BlockchainConfigService } from './blockchain-config.service';
-import { GasSponsorshipLimit } from './entities/gas-sponsorship-limit.entity';
+import { Injectable } from '@nestjs/common';
+import { CampaignLifecycleChainService } from './campaign-lifecycle-chain.service';
+import { DonationChainService } from './donation-chain.service';
 
 /**
  * EXAMPLE: How to use WalletsService to decrypt and sign transactions
@@ -28,97 +17,24 @@ import { GasSponsorshipLimit } from './entities/gas-sponsorship-limit.entity';
  * SECURITY: Never log or expose the decrypted private key!
  */
 
-const FACTORY_ABI = [
-  'function createProject(string _patientId, string _treatmentType, uint256 _fundingGoal) external returns (address)',
-  'event ProjectCreated(address indexed projectAddress, string patientId)',
-];
-
-const PROJECT_ABI = [
-  'function donate(address _token, uint256 _amount) external',
-  'function withdrawToken(address _token, uint256 _amount) external',
-  'function cancelCampaign() external',
-];
-
 @Injectable()
-export class BlockchainService implements OnModuleInit {
-  private readonly logger = new Logger(BlockchainService.name);
-  private provider!: JsonRpcProvider;
-  private wallet!: Wallet;
-  private factoryContract!: Contract;
-  private healTokenAddress!: string;
+export class BlockchainService {
 
   constructor(
-    private readonly blockchainConfigService: BlockchainConfigService,
-    @InjectRepository(GasSponsorshipLimit)
-    private readonly gasSponsorshipLimitRepository: Repository<GasSponsorshipLimit>,
+    private readonly campaignLifecycleChainService: CampaignLifecycleChainService,
+    private readonly donationChainService: DonationChainService,
   ) {}
-
-  async onModuleInit() {
-    this.provider = this.blockchainConfigService.getProvider();
-    this.wallet = this.blockchainConfigService.getAdminWallet();
-
-    const factoryAddress = this.blockchainConfigService.getRequiredConfig(
-      'FACTORY_CONTRACT_ADDRESS',
-    );
-
-    this.factoryContract = new ethers.Contract(
-      factoryAddress,
-      FACTORY_ABI,
-      this.wallet,
-    );
-
-    this.healTokenAddress = this.blockchainConfigService.getRequiredConfig(
-      'HEAL_TOKEN_ADDRESS',
-    );
-
-    this.logger.log(`Connected to Factory at: ${factoryAddress}`);
-  }
 
   async createCampaignOnBlockchain(
     title: string,
     description: string,
     targetAmount: number,
   ): Promise<string> {
-    try {
-      this.logger.log(`Starting blockchain transaction for: ${title}`);
-
-      const targetInWei = ethers.parseEther(targetAmount.toString());
-
-      const tx = await this.factoryContract.createProject(
-        title,
-        description,
-        targetInWei,
-      );
-
-      this.logger.debug(`Transaction sent: ${tx.hash}`);
-      const receipt = await tx.wait();
-
-      const log = receipt.logs.find((entry: any) => {
-        try {
-          return (
-            this.factoryContract.interface.parseLog(entry)?.name ===
-            'ProjectCreated'
-          );
-        } catch {
-          return false;
-        }
-      });
-
-      if (!log) {
-        throw new Error('ProjectCreated event not found');
-      }
-
-      const parsedLog = this.factoryContract.interface.parseLog(log);
-      const newCampaignAddress = parsedLog?.args[0];
-
-      this.logger.log(`Smart Contract deployed at: ${newCampaignAddress}`);
-      return newCampaignAddress;
-    } catch (error) {
-      this.logger.error('Blockchain Error', error);
-      throw new InternalServerErrorException(
-        'Failed to create campaign on Blockchain',
-      );
-    }
+    return this.campaignLifecycleChainService.createCampaignOnBlockchain(
+      title,
+      description,
+      targetAmount,
+    );
   }
 
   async donateHealCoins(
@@ -126,304 +42,24 @@ export class BlockchainService implements OnModuleInit {
     campaignContractAddress: string,
     amount: number | string,
   ): Promise<string> {
-    try {
-      const normalizedAmount = Number(amount);
-      if (!Number.isFinite(normalizedAmount) || normalizedAmount <= 0) {
-        throw new BadRequestException('Amount must be a positive number.');
-      }
-
-      const signerWallet = new ethers.Wallet(donorPrivateKey, this.provider);
-      const tokenAbi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
-      const healTokenContract = new ethers.Contract(
-        this.healTokenAddress,
-        tokenAbi as any,
-        signerWallet,
-      );
-
-      if (!ethers.isAddress(campaignContractAddress)) {
-        throw new BadRequestException('Invalid campaign contract address.');
-      }
-
-      await this.ensureGasBalanceForDonation(signerWallet);
-
-      const amountInWei = ethers.parseUnits(normalizedAmount.toString(), 18);
-      const signerAddress = await signerWallet.getAddress();
-      const allowance = (await healTokenContract.allowance(
-        signerAddress,
-        campaignContractAddress,
-      )) as bigint;
-
-      if (allowance < amountInWei) {
-        const approveTx = await healTokenContract.approve(
-          campaignContractAddress,
-          amountInWei,
-        );
-        await approveTx.wait();
-      }
-
-      const campaignContract = new ethers.Contract(
-        campaignContractAddress,
-        PROJECT_ABI,
-        signerWallet,
-      );
-
-      const tx = await campaignContract.donate(
-        this.healTokenAddress,
-        amountInWei,
-      );
-
-      await tx.wait();
-      return tx.hash;
-    } catch (error: any) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-
-      const rawMessage = this.getBlockchainErrorMessage(error);
-
-      const insufficientFundsError:
-        | boolean
-        | undefined =
-        error?.code === 'INSUFFICIENT_FUNDS' ||
-        rawMessage.includes('insufficient funds') ||
-        rawMessage.includes("sender doesn't have enough funds");
-
-      if (insufficientFundsError) {
-        throw new BadRequestException(
-          'Insufficient native token balance for gas fees. Please top up the wallet with network native coin and retry.',
-        );
-      }
-
-      if (rawMessage.includes('campaign cancelled')) {
-        throw new ConflictException(
-          'Campaign is cancelled and does not accept donations.',
-        );
-      }
-
-      if (rawMessage.includes('unsupported token')) {
-        throw new BadRequestException(
-          'Campaign does not accept the provided donation token.',
-        );
-      }
-
-      if (rawMessage.includes('amount must be > 0')) {
-        throw new BadRequestException(
-          'Donation amount must be greater than 0.',
-        );
-      }
-
-      throw new InternalServerErrorException(
-        'Failed to execute blockchain donation transfer.',
-      );
-    }
-  }
-
-  private getBlockchainErrorMessage(error: unknown): string {
-    const err = error as any;
-    const messageCandidates = [
-      err?.shortMessage,
-      err?.reason,
-      err?.message,
-      err?.info?.error?.message,
-      err?.info?.error?.data?.reason,
-      err?.error?.message,
-      err?.error?.reason,
-      err?.data?.message,
-      err?.data?.reason,
-    ];
-
-    return messageCandidates
-      .filter((value): value is string => typeof value === 'string')
-      .join(' ')
-      .toLowerCase();
-  }
-
-  private async ensureGasBalanceForDonation(
-    signerWallet: Wallet,
-  ): Promise<void> {
-    const signerAddress = await signerWallet.getAddress();
-    const nativeBalance = await this.provider.getBalance(signerAddress);
-    const minRequiredWei = this.getGasMinRequiredWei();
-
-    if (nativeBalance >= minRequiredWei) {
-      return;
-    }
-
-    if (!this.isGasSponsorshipEnabled()) {
-      throw new BadRequestException(
-        'Insufficient native token balance for gas fees. Please top up the wallet with network native coin and retry.',
-      );
-    }
-
-    const topUpAmountWei = this.getGasTopUpAmountWei();
-    const cooldownMs = this.getGasTopUpCooldownMs();
-    const maxPerDay = this.getGasTopUpMaxPerDay();
-    const now = Date.now();
-    const dayMs = 24 * 60 * 60 * 1000;
-
-    const state =
-      (await this.getSponsorshipState(signerAddress)) ??
-      this.gasSponsorshipLimitRepository.create({
-        walletAddress: signerAddress,
-        topUpCount: 0,
-        windowStartAt: null,
-        lastTopUpAt: null,
-      });
-
-    const lastTopUpMs = state.lastTopUpAt?.getTime();
-    if (lastTopUpMs && now - lastTopUpMs < cooldownMs) {
-      throw new BadRequestException(
-        'Please wait before requesting another gas sponsorship top-up.',
-      );
-    }
-
-    const windowStartMs = state.windowStartAt?.getTime();
-    if (!windowStartMs || now - windowStartMs >= dayMs) {
-      state.topUpCount = 0;
-      state.windowStartAt = new Date(now);
-    }
-
-    if (state.topUpCount >= maxPerDay) {
-      throw new BadRequestException(
-        'Gas sponsorship limit reached for today. Please try again later.',
-      );
-    }
-
-    const topUpTx = await this.wallet.sendTransaction({
-      to: signerAddress,
-      value: topUpAmountWei,
-    });
-    await topUpTx.wait();
-
-    state.topUpCount += 1;
-    state.lastTopUpAt = new Date(now);
-    await this.gasSponsorshipLimitRepository.save(state);
-  }
-
-  private async getSponsorshipState(
-    address: string,
-  ): Promise<GasSponsorshipLimit | null> {
-    return this.gasSponsorshipLimitRepository.findOne({
-      where: { walletAddress: address },
-    });
-  }
-
-  private isGasSponsorshipEnabled(): boolean {
-    return this.blockchainConfigService.getBooleanConfig(
-      'ENABLE_GAS_SPONSORSHIP',
-      false,
-    );
-  }
-
-  private getGasTopUpAmountWei(): bigint {
-    return ethers.parseEther(
-      this.blockchainConfigService.getStringConfig(
-        'GAS_TOPUP_AMOUNT_POL',
-        '0.02',
-      ),
-    );
-  }
-
-  private getGasMinRequiredWei(): bigint {
-    return ethers.parseEther(
-      this.blockchainConfigService.getStringConfig(
-        'GAS_MIN_REQUIRED_POL',
-        '0.005',
-      ),
-    );
-  }
-
-  private getGasTopUpCooldownMs(): number {
-    const seconds = this.blockchainConfigService.getNumberConfig(
-      'GAS_TOPUP_COOLDOWN_SECONDS',
-      600,
-    );
-    return Math.max(0, seconds) * 1000;
-  }
-
-  private getGasTopUpMaxPerDay(): number {
-    return Math.max(
-      1,
-      this.blockchainConfigService.getNumberConfig(
-        'GAS_TOPUP_MAX_PER_DAY',
-        3,
-      ),
+    return this.donationChainService.donateHealCoins(
+      donorPrivateKey,
+      campaignContractAddress,
+      amount,
     );
   }
 
   async releaseCampaignFunds(campaignContractAddress: string): Promise<string> {
-    try {
-      if (!ethers.isAddress(campaignContractAddress)) {
-        throw new BadRequestException('Invalid campaign contract address.');
-      }
-
-      const tokenAbi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
-      const healTokenContract = new ethers.Contract(
-        this.healTokenAddress,
-        tokenAbi as any,
-        this.provider,
-      );
-
-      const campaignBalance = (await healTokenContract.balanceOf(
-        campaignContractAddress,
-      )) as bigint;
-
-      if (campaignBalance <= 0n) {
-        throw new BadRequestException(
-          'Campaign has no token funds to release.',
-        );
-      }
-
-      const campaignContract = new ethers.Contract(
-        campaignContractAddress,
-        PROJECT_ABI,
-        this.wallet,
-      );
-
-      const tx = await campaignContract.withdrawToken(
-        this.healTokenAddress,
-        campaignBalance,
-      );
-
-      await tx.wait();
-      return tx.hash;
-    } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-
-      throw new InternalServerErrorException(
-        'Failed to release campaign funds on Blockchain.',
-      );
-    }
+    return this.campaignLifecycleChainService.releaseCampaignFunds(
+      campaignContractAddress,
+    );
   }
 
   async cancelCampaignOnChain(
     campaignContractAddress: string,
   ): Promise<string> {
-    try {
-      if (!ethers.isAddress(campaignContractAddress)) {
-        throw new BadRequestException('Invalid campaign contract address.');
-      }
-
-      const campaignContract = new ethers.Contract(
-        campaignContractAddress,
-        PROJECT_ABI,
-        this.wallet,
-      );
-
-      const tx = await campaignContract.cancelCampaign();
-
-      await tx.wait();
-      return tx.hash;
-    } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-
-      throw new InternalServerErrorException(
-        'Failed to cancel campaign on Blockchain.',
-      );
-    }
+    return this.campaignLifecycleChainService.cancelCampaignOnChain(
+      campaignContractAddress,
+    );
   }
 }

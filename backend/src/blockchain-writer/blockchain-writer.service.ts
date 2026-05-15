@@ -2,38 +2,17 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
-  OnModuleInit,
 } from '@nestjs/common';
 import { ethers } from 'ethers';
-import * as HealTokenABI from '../shared/abis/heal-token.abi.json';
-import { BlockchainConfigService } from '../blockchain/blockchain-config.service';
+import { BlockchainContractFactory } from '../blockchain/blockchain-contract.factory';
 
 @Injectable()
-export class BlockchainWriterService implements OnModuleInit {
+export class BlockchainWriterService {
   private readonly logger = new Logger(BlockchainWriterService.name);
-  private healTokenContract: ethers.Contract;
 
-  constructor(private readonly blockchainConfigService: BlockchainConfigService) {}
-
-  /**
-   * Initializes the connection using the Admin Private Key to allow writing/minting.
-   */
-  onModuleInit() {
-    const tokenAddress = this.blockchainConfigService.getRequiredConfig(
-      'HEAL_TOKEN_ADDRESS',
-    );
-
-    const abi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
-
-    // Connect the contract instance to the shared Admin Wallet (Read-Write mode)
-    this.healTokenContract = new ethers.Contract(
-      tokenAddress,
-      abi as any,
-      this.blockchainConfigService.getAdminWallet(),
-    );
-
-    this.logger.log('Blockchain Writer initialized successfully.');
-  }
+  constructor(
+    private readonly blockchainContractFactory: BlockchainContractFactory,
+  ) {}
 
   /**
    * Mints new HealCoins and sends them to the specified wallet.
@@ -47,9 +26,12 @@ export class BlockchainWriterService implements OnModuleInit {
 
       // Convert normal numbers (e.g. 50) to Wei (18 decimals)
       const amountWei = ethers.parseUnits(amountStr, 18);
+      const healTokenContract = this.blockchainContractFactory.getHealTokenWriteContract(
+        this.blockchainContractFactory.getAdminWallet(),
+      );
 
       // Call the mint function on the Smart Contract
-      const tx = await this.healTokenContract.mint(toAddress, amountWei);
+      const tx = await healTokenContract.mint(toAddress, amountWei);
 
       // Wait for the transaction to be confirmed on the blockchain
       const receipt = await tx.wait();
