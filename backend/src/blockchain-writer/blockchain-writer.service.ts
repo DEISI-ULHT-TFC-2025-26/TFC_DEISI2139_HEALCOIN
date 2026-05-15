@@ -4,53 +4,35 @@ import {
   Logger,
   OnModuleInit,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ethers } from 'ethers';
 import * as HealTokenABI from '../shared/abis/heal-token.abi.json';
+import { BlockchainConfigService } from '../blockchain/blockchain-config.service';
 
 @Injectable()
 export class BlockchainWriterService implements OnModuleInit {
   private readonly logger = new Logger(BlockchainWriterService.name);
-  private provider: ethers.JsonRpcProvider;
-  private adminWallet: ethers.Wallet;
   private healTokenContract: ethers.Contract;
 
-  constructor(private configService: ConfigService) {}
+  constructor(private readonly blockchainConfigService: BlockchainConfigService) {}
 
   /**
    * Initializes the connection using the Admin Private Key to allow writing/minting.
    */
   onModuleInit() {
-    const rpcUrl = this.configService.get<string>('BLOCKCHAIN_RPC_URL');
-    const tokenAddress = this.configService.get<string>('HEAL_TOKEN_ADDRESS');
-    const adminPrivateKey = this.configService.get<string>('ADMIN_PRIVATE_KEY');
+    const tokenAddress = this.blockchainConfigService.getRequiredConfig(
+      'HEAL_TOKEN_ADDRESS',
+    );
 
-    if (!rpcUrl || !tokenAddress || !adminPrivateKey) {
-      this.logger.error(
-        'Missing required environment variables for Blockchain Writer.',
-      );
-      return;
-    }
+    const abi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
 
-    try {
-      this.provider = new ethers.JsonRpcProvider(rpcUrl);
+    // Connect the contract instance to the shared Admin Wallet (Read-Write mode)
+    this.healTokenContract = new ethers.Contract(
+      tokenAddress,
+      abi as any,
+      this.blockchainConfigService.getAdminWallet(),
+    );
 
-      // The Admin Wallet is required to sign transactions
-      this.adminWallet = new ethers.Wallet(adminPrivateKey, this.provider);
-
-      const abi = HealTokenABI.abi ? HealTokenABI.abi : HealTokenABI;
-
-      // Connect the contract instance to the Admin Wallet (Read-Write mode)
-      this.healTokenContract = new ethers.Contract(
-        tokenAddress,
-        abi as any,
-        this.adminWallet,
-      );
-
-      this.logger.log('Blockchain Writer initialized successfully.');
-    } catch (error) {
-      this.logger.error('Failed to initialize Blockchain Writer.', error);
-    }
+    this.logger.log('Blockchain Writer initialized successfully.');
   }
 
   /**
