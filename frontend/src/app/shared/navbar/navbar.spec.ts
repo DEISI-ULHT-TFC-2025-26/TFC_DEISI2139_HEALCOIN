@@ -17,7 +17,10 @@ describe('Navbar Component', () => {
     const authServiceSpy = jasmine.createSpyObj('AuthSessionService', [
       'getDashboardPathByRole',
       'getRole',
-      'signOut'
+      'signOut',
+      'getInitials',
+      'setInitials',
+      'getInitialsFromEmail'
     ], {
       isAuthenticated$: authState$.asObservable()
     });
@@ -174,9 +177,17 @@ describe('Navbar Component', () => {
       const compiled = fixture.nativeElement;
 
       // Logout button should exist
+      // open avatar dropdown to reveal logout
+      const avatarBtn = compiled.querySelector('#navbar-avatar-btn') as HTMLElement;
+      if (avatarBtn) {
+        avatarBtn.click();
+        fixture.detectChanges();
+      }
+
       const logoutButtons = Array.from(compiled.querySelectorAll('button')).filter(
         (btn: any) => btn.textContent.includes('Sair')
       );
+
       expect(logoutButtons.length).toBe(1);
     });
 
