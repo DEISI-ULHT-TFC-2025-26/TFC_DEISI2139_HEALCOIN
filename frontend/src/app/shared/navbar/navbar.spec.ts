@@ -2,12 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Navbar } from './navbar';
 import { AuthSessionService } from '../../auth/auth-session.service';
+import { DonorService } from '../../pages/donor-dashboard/services/donor.service';
+import { InstitutionService } from '../../pages/institution-profile/institution.service';
 import { BehaviorSubject } from 'rxjs';
+import { of } from 'rxjs';
 
 describe('Navbar Component', () => {
   let component: Navbar;
   let fixture: ComponentFixture<Navbar>;
   let authService: jasmine.SpyObj<AuthSessionService>;
+  let donorService: jasmine.SpyObj<DonorService>;
+  let institutionService: jasmine.SpyObj<InstitutionService>;
   let router: Router;
   let authState$: BehaviorSubject<boolean>;
 
@@ -24,16 +29,25 @@ describe('Navbar Component', () => {
     ], {
       isAuthenticated$: authState$.asObservable()
     });
+    const donorServiceSpy = jasmine.createSpyObj('DonorService', ['getProfile']);
+    donorServiceSpy.getProfile.and.returnValue(of({ initials: 'JS' } as any));
+
+    const institutionServiceSpy = jasmine.createSpyObj('InstitutionService', ['getMyProfile']);
+    institutionServiceSpy.getMyProfile.and.returnValue(of({ initials: 'IS' } as any));
 
     await TestBed.configureTestingModule({
       imports: [Navbar],
       providers: [
         provideRouter([]),
-        { provide: AuthSessionService, useValue: authServiceSpy }
+        { provide: AuthSessionService, useValue: authServiceSpy },
+        { provide: DonorService, useValue: donorServiceSpy },
+        { provide: InstitutionService, useValue: institutionServiceSpy }
       ]
     }).compileComponents();
 
     authService = TestBed.inject(AuthSessionService) as jasmine.SpyObj<AuthSessionService>;
+    donorService = TestBed.inject(DonorService) as jasmine.SpyObj<DonorService>;
+    institutionService = TestBed.inject(InstitutionService) as jasmine.SpyObj<InstitutionService>;
     router = TestBed.inject(Router);
     spyOn(router, 'navigate');
     fixture = TestBed.createComponent(Navbar);
