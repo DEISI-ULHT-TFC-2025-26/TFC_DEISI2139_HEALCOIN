@@ -9,6 +9,8 @@ jobs:
   tests:
     name: Run Tests
     uses: ./.github/workflows/ci.yml
+    with:
+      checkout_ref: ${{ github.sha }}
 
   deploy:
     name: Deploy Staging

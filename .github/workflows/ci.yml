@@ -5,7 +5,17 @@ on:
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      checkout_ref:
+        description: Checkout ref for manual runs
+        required: false
+        type: string
   workflow_call:
+    inputs:
+      checkout_ref:
+        description: Checkout ref for reusable runs
+        required: false
+        type: string
 
 jobs:
   test-backend:
@@ -15,6 +25,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -38,6 +50,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
