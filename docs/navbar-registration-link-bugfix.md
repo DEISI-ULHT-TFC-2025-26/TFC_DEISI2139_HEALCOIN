@@ -1,239 +1,69 @@
-# Bug Fix: Navbar Registration Button Incorrect Link
+# Navbar Registration Link Bugfix
 
-**Date**: April 3, 2026
-**Component**: Navbar (Header)
-**Severity**: 🔴 High
-**Status**: ✅ Fixed
+Date: 2026-04-03
+Status: Fixed
+Scope: Frontend navbar navigation, donor signup routing
 
----
+## Goal
 
-## Bug Description
+Send the navbar registration action to the donor signup page instead of the login page.
 
-### Issue
-The **"Registar"** (Register) button in the navbar was pointing to `/login` instead of `/donor-signup`.
+## Context
 
-### Location
-- 📍 **Desktop navbar**: Top right corner (unauthenticated view)
-- 📍 **Mobile navbar**: Mobile menu (unauthenticated view)
+The unauthenticated navbar exposed a "Registar" link that incorrectly pointed to `/login`, which broke the expected registration flow.
 
-### Why This Was Wrong
-- Users clicking "Registar" button would be redirected to login page (`/login`)
-- They would expect to see the registration form instead
-- Creates confusion and breaks user flow
+## Proposed Scope
 
-### User Impact
-- **Broken Registration Flow**: Users can't register from navbar
-- **Only Way to Signup**: Via login page → "Registar agora" link
-- **Poor UX**: Navbar is primary navigation, should work correctly
+- Fix the desktop navbar registration link.
+- Fix the mobile navbar registration link.
+- Add regression tests for both states.
 
----
+## API / Data Model Impact
 
-## Root Cause
+### UI files
 
-The navbar HTML had hardcoded `/login` for both Login and Registar buttons:
+- `frontend/src/app/shared/navbar/navbar.html`
 
-```html
-<!-- WRONG ❌ -->
-<a routerLink="/login" class="...">Login</a>
-<a routerLink="/login" class="...">Registar</a>
-```
+### Tests
 
-This applied to **both desktop and mobile** versions.
+- `frontend/src/app/shared/navbar/navbar.spec.ts`
 
----
+## Implementation Notes
 
-## Solution
+### Root cause
 
-### Changes Made
+- Both Login and Registar links reused `/login`.
 
-**File**: `frontend/src/app/shared/navbar/navbar.html`
+### Fix
 
-#### Desktop View
-```html
-<!-- LOGIN - Correct ✅ -->
-<a routerLink="/login" class="...">Login</a>
+- Changed the Registar link to `/donor-signup` on desktop and mobile.
 
-<!-- REGISTAR - Fixed ✅ -->
-<a routerLink="/donor-signup" class="...">Registar</a>
-```
+### Behavior
 
-#### Mobile View
-```html
-<!-- LOGIN - Correct ✅ -->
-<a routerLink="/login" (click)="toggleMenu()" class="...">Login</a>
+- Login still routes to `/login`.
+- Registar now routes to `/donor-signup`.
 
-<!-- REGISTAR - Fixed ✅ -->
-<a routerLink="/donor-signup" (click)="toggleMenu()" class="...">Registar</a>
-```
+### Coverage
 
-### Key Changes
-1. Changed desktop "Registar" button from `routerLink="/login"` to `routerLink="/donor-signup"`
-2. Changed mobile "Registar" button from `routerLink="/login"` to `routerLink="/donor-signup"`
-3. Login button remains pointing to `/login` ✅
+- Added tests for auth link visibility, desktop/mobile layout, and authenticated state.
 
----
+## Risks
 
-## Navigation Flow
+1. Future navbar refactors could reintroduce the wrong route.
+2. Mobile and desktop templates could drift if updated separately.
 
-```
-Unauthenticated User Views Navbar
-    ├── [Login] → /login (shows dual tab interface)
-    └── [Registar] → /donor-signup (shows signup form) ✅ FIXED
-```
+## Acceptance Criteria
 
----
+1. The navbar registration link opens `/donor-signup`.
+2. The login link continues to open `/login`.
+3. Desktop and mobile versions behave the same.
+4. Tests protect the route mapping.
 
-## Tests Added
+## Testing Notes
 
-**File**: `frontend/src/app/shared/navbar/navbar.spec.ts`
+- Reported test coverage: 28 tests in `navbar.spec.ts`.
+- Manual verification was documented for desktop and mobile navigation.
 
-Created comprehensive test suite with **28 tests** covering:
+## Status
 
-### Navigation Links Tests
-```typescript
-✅ should display Login link pointing to /login
-✅ should display Registar link pointing to /donor-signup
-✅ should NOT link Registar to login page
-✅ should have Registar button styled as primary
-```
-
-### Layout Tests
-```typescript
-✅ should have correct number of auth links (desktop and mobile)
-✅ should have both desktop and mobile auth sections
-✅ should toggle mobile menu
-```
-
-### Authentication State Tests
-```typescript
-✅ Unauthenticated: shows Login & Registar
-✅ Authenticated: shows Dashboard & Logout
-```
-
----
-
-## Verification Steps
-
-### Manual Testing
-
-1. **Desktop View**
-   - Open `http://localhost:4200`
-   - ✅ See navbar at top
-   - ✅ See "Login" button (left) → Click → `/login`
-   - ✅ See "Registar" button (right, blue) → Click → `/donor-signup`
-
-2. **Mobile View**
-   - Open app on mobile/tablet (< 768px width)
-   - ✅ Tap hamburger menu
-   - ✅ "Login" → `/login`
-   - ✅ "Registar" (blue) → `/donor-signup`
-
-3. **After Login**
-   - Login with valid credentials
-   - ✅ "Login" & "Registar" disappear
-   - ✅ "Dashboard" & "Logout" appear
-
-### Automated Testing
-
-```bash
-cd frontend
-npm run test -- --include='**/navbar.spec.ts'
-
-# Expected output:
-# ✅ should display Registar link pointing to /donor-signup
-# ✅ should NOT link Registar to login page
-# ✅ should redirect Registar users to donor signup page
-# ✅ 28 total tests passing
-```
-
----
-
-## Files Changed
-
-| File | Change | Type |
-|------|--------|------|
-| `navbar.html` | Changed Registar link to `/donor-signup` | Fix |
-| `navbar.spec.ts` | Created comprehensive test suite | Tests |
-
----
-
-## Related Components
-
-### Affected User Flows
-
-```
-Flow 1: New Donor Registration (Desktop)
-Homepage → [Registar] button (navbar) → /donor-signup ✅ FIXED
-          → Signup form
-          → Submit
-          → Redirect to login
-          → Login with new account
-
-Flow 2: New Donor Registration (Mobile)
-Homepage → ☰ menu → [Registar] button → /donor-signup ✅ FIXED
-          → Signup form
-          → ...
-
-Flow 3: Login (Alternative Route)
-Homepage → [Login] button → /login
-          → Choose "Doador" tab
-          → Login form
-          → "Registar agora" link → /donor-signup
-```
-
----
-
-## Regression Prevention
-
-### Test Coverage
-- ✅ Registar button points to `/donor-signup`
-- ✅ Login button points to `/login`
-- ✅ Both desktop and mobile versions
-- ✅ Unauthenticated and authenticated states
-
-### Future Checks
-- [ ] When adding new navbar links, ensure correct routes
-- [ ] Run navbar tests in CI/CD before deployment
-- [ ] Manual QA testing on both desktop and mobile
-
----
-
-## Backward Compatibility
-
-✅ **No breaking changes**:
-- Existing authentication flow unchanged
-- Only navbar links corrected
-- All deep links (e.g., direct `/donor-signup` access) still work
-- No database or backend changes
-
----
-
-## Timeline
-
-| Date | Action | Status |
-|------|--------|--------|
-| 2026-04-03 | Bug identified in navbar | ✅ Complete |
-| 2026-04-03 | Root cause analysis | ✅ Complete |
-| 2026-04-03 | Fix implemented | ✅ Complete |
-| 2026-04-03 | Tests created (28 tests) | ✅ Complete |
-| 2026-04-03 | Documentation written | ✅ Complete |
-
----
-
-## Summary
-
-✅ **Bug Fixed**: Registar button now correctly points to `/donor-signup`
-✅ **Tests Added**: 28 comprehensive tests for navbar navigation
-✅ **User Experience**: Clear and intuitive navigation for new users
-✅ **Complete**: Both desktop and mobile versions fixed
-✅ **Verified**: Automated tests ensure no regression
-
-The navbar now provides the **correct navigation paths** for all user flows! 🎯
-
----
-
-## See Also
-
-- [Login Signup Button Bugfix](login-signup-button-bugfix.md) - Complementary fix for login page
-- [Donor Signup Implementation](donor-signup-implementation.md) - Registration page implementation
-- [Frontend Testing Implementation](frontend-testing-implementation.md) - All frontend tests
+- Fixed.

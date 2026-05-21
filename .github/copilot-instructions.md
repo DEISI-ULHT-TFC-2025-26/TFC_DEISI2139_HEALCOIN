@@ -108,6 +108,20 @@ npx hardhat compile
 ls typechain-types/
 ```
 
+### Feature Documentation First
+
+Before implementing any new feature, the agent must first create a Markdown file in `docs/` for human review.
+
+Rules:
+- Use kebab-case names with a suffix that matches the work type: `-proposal.md`, `-spec.md`, `-implementation.md`, or `-bugfix.md`.
+- The document must explain context, goal, scope, API/data-model impact, risks, and acceptance criteria.
+- If a relevant document already exists, update that file instead of creating a new one.
+- Only after the document has been reviewed and approved should the agent proceed with code implementation.
+
+- Use the template file `docs/feature-documentation-template.md` as a starting point and follow its sections (context, goal, scope, API/data-model impact, risks, acceptance criteria).
+
+This applies to new features, meaningful refactors, and changes with functional impact.
+
 ---
 
 ## Cross-Service Patterns & Standards

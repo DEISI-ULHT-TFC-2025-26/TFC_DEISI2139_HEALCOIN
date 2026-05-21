@@ -97,7 +97,7 @@ Regras de criação de utilizadores:
 - Backend: [backend/README.md](backend/README.md)
 - Frontend: [frontend/README.md](frontend/README.md)
 - Blockchain: [blockchain/README.md](blockchain/README.md)
-- Modelo de Dados (PostgreSQL): [docs/database-data-model.md](docs/database-data-model.md)
+- Modelo de Dados (PostgreSQL): [docs/database-data-model-spec.md](docs/database-data-model-spec.md)
 
 ### Frontend: ambientes de build
 

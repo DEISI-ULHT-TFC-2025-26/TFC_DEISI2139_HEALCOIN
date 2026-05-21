@@ -1,131 +1,81 @@
-# HealCoin - Donor Gas Sponsorship (Estado Implementado)
+# Donor Gas Sponsorship Implementation
 
-Data: 2026-04-11
-Estado: Implementado
-Escopo: Backend (NestJS), Blockchain integration (ethers), persistencia PostgreSQL
+Date: 2026-04-11
+Status: Implemented
+Scope: Backend donation flow, blockchain integration, PostgreSQL persistence
 
-Objetivo do documento: registar a implementacao de sponsorship de gas para doadores durante doacoes on-chain, incluindo limites anti-abuso e estado persistido em base de dados.
+## Goal
 
-## 1) Objetivo Implementado
+Sponsor native gas for donors during on-chain donations when their wallet balance is too low, while enforcing cooldown and daily limits.
 
-Quando um doador tenta doar e a sua wallet nao tem saldo nativo suficiente para gas:
-- o backend valida se sponsorship esta ativo;
-- aplica regras de cooldown e limite diario por wallet;
-- envia um top-up de token nativo (POL em Amoy) a partir da wallet master;
-- volta a validar saldo nativo;
-- prossegue com o fluxo normal de approve + donate.
+## Context
 
-Se sponsorship nao estiver disponivel (desativado, cooldown, limite ou falha), a API devolve erro claro para top-up manual.
+The donation flow needed a fallback path for wallets without enough native token to pay gas. The implementation adds a controlled top-up step before the normal approve and donate sequence.
 
-## 2) Arquitetura da Solucao
+## Proposed Scope
 
-### 2.1 Servico de doacao on-chain
+- Detect low native balance before donation.
+- Attempt a gas top-up from the admin wallet.
+- Enforce per-wallet cooldown and daily limit rules.
+- Persist sponsorship state in PostgreSQL.
 
-A logica foi integrada no fluxo de `donateHealCoins` no `BlockchainService`:
-- pre-check de saldo nativo da wallet do doador;
-- sponsorship condicional;
-- continuidade do fluxo de doacao existente.
+## API / Data Model Impact
 
-### 2.2 Wallet pagadora do gas patrocinado
+### Backend flow
 
-O top-up de gas e enviado pela wallet administrativa configurada por `ADMIN_PRIVATE_KEY`.
-A transferencia e feita por transacao nativa (`sendTransaction`) e aguardada ate confirmacao (`wait`).
+- Integrated into `donateHealCoins` in `BlockchainService`.
+- Top-ups are sent with the admin wallet configured through `ADMIN_PRIVATE_KEY`.
 
-### 2.3 Persistencia de limites em BD
+### Database entity
 
-O controlo de cooldown e limite diario deixou de estar em memoria e passou para PostgreSQL com TypeORM.
-
-Entidade nova:
 - `gas_sponsorship_limits`
 
-Campos:
-- `wallet_address` (unico)
-- `top_up_count`
-- `window_start_at`
-- `last_top_up_at`
-- `created_at`
-- `updated_at`
+### Environment variables
 
-Como o projeto usa `synchronize: true`, a tabela e criada automaticamente ao arrancar o backend.
+- `ENABLE_GAS_SPONSORSHIP`
+- `GAS_TOPUP_AMOUNT_POL`
+- `GAS_MIN_REQUIRED_POL`
+- `GAS_TOPUP_COOLDOWN_SECONDS`
+- `GAS_TOPUP_MAX_PER_DAY`
+- `NATIVE_TOKEN_SYMBOL`
 
-## 3) Regras de Negocio Implementadas
+## Implementation Notes
 
-1. Sponsorship so corre se `ENABLE_GAS_SPONSORSHIP=true`.
-2. Se saldo nativo do doador >= `GAS_MIN_REQUIRED_POL`, nao existe top-up.
-3. Se saldo nativo < minimo e sponsorship ativo:
-   - valida cooldown por wallet (`GAS_TOPUP_COOLDOWN_SECONDS`);
-   - valida limite diario por wallet (`GAS_TOPUP_MAX_PER_DAY`);
-   - envia `GAS_TOPUP_AMOUNT_POL` para a wallet do doador.
-4. Depois do top-up, o saldo nativo e revalidado.
-5. Se ainda insuficiente, a doacao falha com mensagem explicita.
+### Runtime behavior
 
-## 4) Configuracao de Ambiente
+- If sponsorship is disabled, the flow returns a manual top-up error.
+- If balance is already sufficient, no top-up occurs.
+- If balance is low and sponsorship is enabled, cooldown and daily limits are checked first.
+- After a successful top-up, native balance is checked again before donation continues.
 
-Variaveis adicionadas no bloco de Blockchain Configuration em `.env` e `.env.example`:
+### Persistence
 
-- `ENABLE_GAS_SPONSORSHIP=true`
-- `GAS_TOPUP_AMOUNT_POL=0.02`
-- `GAS_MIN_REQUIRED_POL=0.005`
-- `GAS_TOPUP_COOLDOWN_SECONDS=600`
-- `GAS_TOPUP_MAX_PER_DAY=3`
-- `NATIVE_TOKEN_SYMBOL=POL`
+- Cooldown and daily limit tracking moved from memory to PostgreSQL via TypeORM.
+- The state is stored per wallet address.
 
-## 5) Modulos e Ficheiros Alterados
+### Validation
 
-Backend:
-- `backend/src/blockchain/blockchain.service.ts`
-  - Sponsorship integrado no fluxo de doacao.
-  - Persistencia de limites por repositorio TypeORM.
-- `backend/src/blockchain/blockchain.module.ts`
-  - Registo de `TypeOrmModule.forFeature([GasSponsorshipLimit])`.
-- `backend/src/blockchain/entities/gas-sponsorship-limit.entity.ts`
-  - Nova entidade para estado de cooldown/limite diario.
-- `backend/src/blockchain/blockchain.service.spec.ts`
-  - Novos testes para sponsorship e regras de limite.
+- Backend unit tests were added for active sponsorship, disabled sponsorship, and cooldown behavior.
 
-Root env:
-- `.env`
-- `.env.example`
+## Risks
 
-## 6) Validacao Executada
+1. Misconfigured env values can block donation flows.
+2. Manual database edits can corrupt sponsorship counters.
+3. A fixed top-up amount may not match real network gas needs.
 
-Teste unitario executado:
+## Acceptance Criteria
 
-```bash
-cd backend
-npm test -- blockchain.service.spec.ts
-```
+1. Low-balance donors can receive sponsored gas when allowed.
+2. Cooldown and daily limits are enforced per wallet.
+3. Sponsorship state persists across backend restarts.
+4. Donations continue only after a successful recheck.
+5. The donation flow fails clearly when sponsorship is unavailable.
 
-Resultado:
-- Test suite a passar.
-- Cenarios validados:
-  - sponsorship ativo com saldo insuficiente;
-  - sponsorship desativado;
-  - cooldown entre top-ups.
+## Testing Notes
 
-## 7) Comportamento Esperado no Endpoint de Doacao
+- Validation run reported: `cd backend && npm test -- blockchain.service.spec.ts`.
+- Reported scenarios: active sponsorship with low balance, disabled sponsorship, cooldown between top-ups.
 
-- Doador com HLC e sem POL:
-  - backend tenta sponsorship automaticamente (se permitido);
-  - se sucesso, doacao segue.
-- Doador sem HLC suficiente:
-  - doacao falha por saldo de token insuficiente (regra atual mantida).
-- Doador sem POL e sponsorship indisponivel:
-  - retorno com erro de gas insuficiente/top-up manual.
+## Status
 
-## 8) Consideracoes Operacionais
-
-- O sponsorship transfere valor fixo configurado por env.
-- O limite diario e por janela de 24h por wallet.
-- O cooldown e por wallet para reduzir abuso por repeticao.
-- Em ambientes com multiplas instancias, a persistencia em BD garante consistencia entre instancias (ao contrario da abordagem em memoria).
-
-## 9) Proximos Melhoramentos (Opcional)
-
-1. Adicionar observabilidade (metricas e auditoria de top-ups por endpoint).
-2. Criar job de limpeza/arquivo para estados antigos.
-3. Tornar o valor de top-up dinamico por estimativa de gas da rede.
-
----
-
-Este documento representa o estado implementado de donor gas sponsorship em 2026-04-11.
+- Implemented.
