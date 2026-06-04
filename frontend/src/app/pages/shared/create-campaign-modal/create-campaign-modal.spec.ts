@@ -55,6 +55,8 @@ describe('CreateCampaignModal', () => {
     const fixture = TestBed.createComponent(CreateCampaignModal);
     const comp = fixture.componentInstance;
 
+    spyOn(console, 'error').and.stub();
+
     comp.title.set('T');
     comp.targetAmount.set(50);
 
