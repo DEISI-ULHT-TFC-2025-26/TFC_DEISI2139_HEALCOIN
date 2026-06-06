@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DonorDashboard } from './donor-dashboard';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { DonorService } from './services/donor.service';
 import { WalletService } from './services/wallet.service';
 import { DonationService } from './services/donation.service';
@@ -40,6 +40,8 @@ describe('DonorDashboard', () => {
         { provide: Router, useValue: mockRouter },
       ]
     });
+    // Silence expected console.error calls from error-path tests
+    spyOn(console, 'error').and.stub();
   });
 
   it('loads recent campaigns and flips loading flag', () => {
@@ -82,5 +84,34 @@ describe('DonorDashboard', () => {
 
     comp.setTopUpAmount('abc');
     expect(comp.topUpAmount()).toBe(0);
+  });
+
+  it('confirmTopUp posts deposit and refreshes deposits', () => {
+    const fixture = TestBed.createComponent(DonorDashboard);
+    const comp = fixture.componentInstance;
+
+    spyOn(comp, 'loadDeposits');
+
+    comp.topUpAmount.set(150);
+    comp.isTopUpModalOpen.set(true);
+
+    comp.confirmTopUp();
+
+    expect((TestBed.inject(DepositService) as any).requestDeposit).toHaveBeenCalledWith({ fiatAmount: 150 });
+    expect(comp.isTopUpModalOpen()).toBeFalse();
+    expect(comp.loadDeposits).toHaveBeenCalled();
+  });
+
+  it('generateFiscalReport handles error and sets errorMessage', () => {
+    (TestBed.inject(FiscalService) as any).generateReport.and.returnValue(throwError(() => ({ error: { message: 'no donations' } })));
+    const fixture = TestBed.createComponent(DonorDashboard);
+    const comp = fixture.componentInstance;
+
+    comp.fiscalYear.set(2024);
+
+    comp.generateFiscalReport();
+
+    expect(comp.isGeneratingFiscal()).toBeFalse();
+    expect(comp.errorMessage()).toContain('no donations');
   });
 });
