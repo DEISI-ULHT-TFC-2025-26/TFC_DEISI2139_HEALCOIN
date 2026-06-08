@@ -43,4 +43,27 @@ describe('AdminLayoutComponent', () => {
     expect(mockAuth.signOut).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/admin/login']);
   });
+
+  it('toggles sidebar and dropdown state', () => {
+    const fixture = TestBed.createComponent(AdminLayoutComponent);
+    const comp = fixture.componentInstance;
+
+    comp.toggleSidebar();
+    expect(comp.isSidebarOpen()).toBeTrue();
+
+    comp.toggleDropdown();
+    expect(comp.isDropdownOpen()).toBeTrue();
+  });
+
+  it('closes the sidebar on outside click on small screens', () => {
+    const fixture = TestBed.createComponent(AdminLayoutComponent);
+    const comp = fixture.componentInstance;
+
+    Object.defineProperty(window, 'innerWidth', { value: 800, configurable: true });
+    comp.isSidebarOpen.set(true);
+
+    comp.onDocumentClick({ target: { closest: () => null } } as unknown as MouseEvent);
+
+    expect(comp.isSidebarOpen()).toBeFalse();
+  });
 });
