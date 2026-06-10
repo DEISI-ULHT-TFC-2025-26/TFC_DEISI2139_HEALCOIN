@@ -21,10 +21,24 @@ async function bootstrap() {
 
   app.useGlobalFilters(new GlobalExceptionFilter());
 
-  const allowedOrigins = [process.env.FRONTEND_URL ?? 'http://localhost:8080'];
-
   app.enableCors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps or curl requests)
+      if (!origin) return callback(null, true);
+
+      // Check if it's localhost, the specific FRONTEND_URL, or a bernardoleitao.com subdomain
+      if (
+        origin.includes('localhost') ||
+        origin.includes('127.0.0.1') ||
+        origin === process.env.FRONTEND_URL ||
+        origin.endsWith('.bernardoleitao.com') ||
+        origin === 'https://healcoin-web-staging.bernardoleitao.com'
+      ) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
     credentials: true,
   });
 
