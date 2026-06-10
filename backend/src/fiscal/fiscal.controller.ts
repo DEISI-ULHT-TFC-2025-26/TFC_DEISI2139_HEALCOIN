@@ -7,9 +7,11 @@ import {
   Param,
   Query,
   Request,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { FiscalService } from './fiscal.service';
+import { PdfReceiptService } from './pdf-receipt.service';
 import { GetFiscalSummaryDto } from './dto/get-fiscal-summary.dto';
 import { ListFiscalReportsDto } from './dto/list-fiscal-reports.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -19,7 +21,10 @@ import { Role } from '../auth/roles.enum';
 
 @Controller('fiscal')
 export class FiscalController {
-  constructor(private readonly fiscalService: FiscalService) {}
+  constructor(
+    private readonly fiscalService: FiscalService,
+    private readonly pdfReceiptService: PdfReceiptService,
+  ) {}
 
   /**
    * Generates or retrieves a fiscal report for Portuguese tax purposes (Modelo 25)
@@ -79,6 +84,30 @@ export class FiscalController {
       throw new BadRequestException('Authenticated user ID missing.');
     }
     return this.fiscalService.findById(donorId, id);
+  }
+
+  /**
+   * Downloads a specific fiscal report PDF by ID
+   * @requires JWT authentication
+   * @returns PDF buffer stream
+   */
+  @UseGuards(JwtAuthGuard)
+  @Get(':id/pdf')
+  async downloadPdf(@Request() req, @Param('id') id: string, @Res() res) {
+    const donorId = req.user?.userId ?? req.user?.id;
+    if (!donorId) {
+      throw new BadRequestException('Authenticated user ID missing.');
+    }
+    const report = await this.fiscalService.findById(donorId, id);
+    const pdfBuffer = await this.pdfReceiptService.generateReceipt(report);
+
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename=recibo-mecenato-${report.year}.pdf`,
+      'Content-Length': pdfBuffer.length,
+    });
+
+    res.end(pdfBuffer);
   }
 
   /**

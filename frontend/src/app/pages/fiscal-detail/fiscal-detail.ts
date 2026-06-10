@@ -51,7 +51,23 @@ export class FiscalDetail implements OnInit {
   }
 
   printReport(): void {
-    console.log('Printing report...');
-    // Stub functionality as requested
+    const currentReport = this.report();
+    if (!currentReport || !currentReport.id) return;
+
+    this.fiscalService.downloadReportPdf(currentReport.id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `recibo-mecenato-${currentReport.year}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      },
+      error: (err) => {
+        console.error('Error downloading PDF:', err);
+      }
+    });
   }
 }
