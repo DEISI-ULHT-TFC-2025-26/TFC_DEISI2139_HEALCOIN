@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FiscalReport } from './entities/fiscal-report.entity';
 
-// Important: use pdfmake/js/printer and .default as found in previous runtime crash fixes
+// Important: use pdfmake/js/Printer and .default as found in previous runtime crash fixes
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const PdfPrinter = require('pdfmake/js/printer').default;
+const PdfPrinter = require('pdfmake/js/Printer').default;
 
 @Injectable()
 export class PdfReceiptService {
