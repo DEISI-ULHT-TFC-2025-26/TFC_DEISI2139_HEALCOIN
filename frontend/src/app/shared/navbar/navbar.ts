@@ -20,13 +20,11 @@ export class Navbar implements OnInit, OnDestroy {
   private elRef = inject(ElementRef);
   private authSub?: Subscription;
   private readonly DARK_KEY = 'healcoin_dark_mode';
-  private readonly LANG_KEY = 'healcoin_language';
 
   isDark = signal<boolean>(false);
   isMenuOpen = signal<boolean>(false);
   isDropdownOpen = signal<boolean>(false);
   userInitials = signal<string>('?');
-  isPortuguese = signal<boolean>(true);
 
   isAuthenticated$ = this.authService.isAuthenticated$;
 
@@ -43,10 +41,6 @@ export class Navbar implements OnInit, OnDestroy {
     } else {
       document.documentElement.classList.remove('dark');
     }
-
-    // ── Restore language preference ───────────────────────────────────────────
-    const savedLang = localStorage.getItem(this.LANG_KEY);
-    this.isPortuguese.set(savedLang !== 'en');
 
     // ── React to every auth state change (login, logout, role switch) ───────
     this.authSub = this.authService.isAuthenticated$.subscribe(isAuth => {
@@ -108,11 +102,6 @@ export class Navbar implements OnInit, OnDestroy {
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }
-
-  toggleLanguage(): void {
-    this.isPortuguese.update(v => !v);
-    localStorage.setItem(this.LANG_KEY, this.isPortuguese() ? 'pt' : 'en');
   }
 
   toggleMenu(): void {
