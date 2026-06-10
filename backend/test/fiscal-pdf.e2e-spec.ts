@@ -82,7 +82,7 @@ describe('Fiscal PDF endpoint (e2e)', () => {
   it('downloads PDF with attachment headers and non-empty body', async () => {
     const response = await request(app.getHttpServer())
       .get('/fiscal/report-1/pdf')
-      .set('Authorization', '******')
+      .set('Authorization', 'Bearer test-token')
       .buffer(true)
       .parse(binaryParser)
       .expect(200);
