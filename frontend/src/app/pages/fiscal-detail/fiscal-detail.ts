@@ -62,8 +62,8 @@ export class FiscalDetail implements OnInit {
         a.download = `recibo-mecenato-${currentReport.year}.pdf`;
         document.body.appendChild(a);
         a.click();
-        window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
+        setTimeout(() => window.URL.revokeObjectURL(url), 0);
       },
       error: (err) => {
         console.error('Error downloading PDF:', err);
