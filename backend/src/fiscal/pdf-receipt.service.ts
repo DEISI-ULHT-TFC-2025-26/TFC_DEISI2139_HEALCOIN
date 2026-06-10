@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { FiscalReport } from './entities/fiscal-report.entity';
 
 // Important: use pdfmake/js/printer and .default as found in previous runtime crash fixes
@@ -7,6 +8,8 @@ const PdfPrinter = require('pdfmake/js/printer').default;
 
 @Injectable()
 export class PdfReceiptService {
+  constructor(private readonly configService: ConfigService) {}
+
   async generateReceipt(report: FiscalReport): Promise<Buffer> {
     const fonts = {
       Helvetica: {
@@ -19,6 +22,23 @@ export class PdfReceiptService {
 
     const printer = new PdfPrinter(fonts);
 
+    const issuerName = this.configService.get<string>(
+      'FISCAL_RECEIPT_ISSUER_NAME',
+    );
+    const issuerNif = this.configService.get<string>(
+      'FISCAL_RECEIPT_ISSUER_NIF',
+    );
+    const issuerAddress = this.configService.get<string>(
+      'FISCAL_RECEIPT_ISSUER_ADDRESS',
+    );
+    const issuerDetails =
+      [issuerName, issuerNif ? `NIF: ${issuerNif}` : undefined, issuerAddress]
+        .filter(Boolean)
+        .join('\n') || 'N/A';
+    const emissionDate = new Date(report.generatedAt).toLocaleDateString(
+      'pt-PT',
+    );
+
     const docDefinition = {
       defaultStyle: {
         font: 'Helvetica',
@@ -30,7 +50,7 @@ export class PdfReceiptService {
         {
           columns: [
             {
-              text: 'Healcoin Platform\nNIF: 500 000 000\nRua de Exemplo, 123, Lisboa, Portugal',
+              text: issuerDetails,
               width: '*',
             },
             {
@@ -46,7 +66,7 @@ export class PdfReceiptService {
                   alignment: 'right',
                 },
                 {
-                  text: `Data de Emissão: ${new Date().toLocaleDateString('pt-PT')}`,
+                  text: `Data de Emissão: ${emissionDate}`,
                   alignment: 'right',
                 },
               ],
