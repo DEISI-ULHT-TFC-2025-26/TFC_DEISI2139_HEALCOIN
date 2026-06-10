@@ -162,7 +162,7 @@ export class PdfReceiptService {
           fontSize: 12,
           bold: true,
           color: '#444444',
-          marginBottom: 10,
+          margin: [0, 0, 0, 10],
         },
         footer: {
           fontSize: 9,
