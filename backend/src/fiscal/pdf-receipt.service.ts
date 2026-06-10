@@ -156,7 +156,7 @@ export class PdfReceiptService {
         header: {
           fontSize: 14,
           bold: true,
-          marginBottom: 5,
+          margin: [0, 0, 0, 5],
         },
         sectionHeader: {
           fontSize: 12,
