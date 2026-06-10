@@ -23,4 +23,8 @@ export class FiscalListService {
   getReportById(id: string): Observable<FiscalReportDetailDto> {
     return this.http.get<FiscalReportDetailDto>(`${this.apiUrl}/${id}`);
   }
+
+  downloadReportPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/${id}/pdf`, { responseType: 'blob' });
+  }
 }

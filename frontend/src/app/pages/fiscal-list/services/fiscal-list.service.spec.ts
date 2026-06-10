@@ -40,4 +40,12 @@ describe('FiscalListService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({});
   });
+
+  it('downloadReportPdf calls /fiscal/:id/pdf with blob responseType', () => {
+    service.downloadReportPdf('r1').subscribe();
+    const req = httpMock.expectOne(environment.apiBase + '/fiscal/r1/pdf');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob());
+  });
 });

@@ -134,6 +134,7 @@ export class FiscalService {
         id: id,
         donor: { id: donorId },
       },
+      relations: ['donor'],
     });
 
     if (!report) {
