@@ -78,3 +78,10 @@ jobs:
         shell: bash
         run: |
           docker compose ps
+          
+      - name: Fetch Backend Logs for Debugging
+        shell: bash
+        run: |
+          # Wait 5 seconds to let the container crash if there's an immediate startup error
+          sleep 5
+          docker compose logs backend
