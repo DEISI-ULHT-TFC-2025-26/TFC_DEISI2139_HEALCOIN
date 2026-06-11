@@ -1,5 +1,6 @@
 import { AutoGoalStrategy } from './auto-goal.strategy';
 import { ValidationType } from '../../enums/validation-type.enum';
+import { CampaignValidationInput } from '../interfaces/validation-strategy.interface';
 
 describe('AutoGoalStrategy', () => {
   const strategy = new AutoGoalStrategy();
@@ -21,7 +22,7 @@ describe('AutoGoalStrategy', () => {
       institution: null as any,
       donations: [],
       raisedAmount: 100,
-    });
+    } as unknown as CampaignValidationInput);
 
     expect(result.isEligible).toBe(true);
     expect(result.readyToExecute).toBe(true);
@@ -44,7 +45,7 @@ describe('AutoGoalStrategy', () => {
       institution: null as any,
       donations: [],
       raisedAmount: 10,
-    });
+    } as unknown as CampaignValidationInput);
 
     expect(result.isEligible).toBe(false);
     expect(result.readyToExecute).toBe(false);

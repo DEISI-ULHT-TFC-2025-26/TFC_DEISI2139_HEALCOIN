@@ -1,0 +1,139 @@
+<!-- Backdrop -->
+<div class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+  (mousedown)="$event.target === $event.currentTarget && close()">
+
+  <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50 shrink-0">
+      <div>
+        <h2 class="text-lg font-black text-slate-900 dark:text-white">
+          {{ campaign ? 'Editar Detalhes' : 'Adicionar Detalhes' }}
+        </h2>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Enriqueça a sua campanha com mais informação para os doadores.</p>
+      </div>
+      <button (click)="close()" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <lucide-icon name="x" class="w-5 h-5"></lucide-icon>
+      </button>
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="overflow-y-auto flex-1 p-6 space-y-6">
+
+      <!-- Photo URL -->
+      <div>
+        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+          URL da Imagem de Capa
+        </label>
+        <input type="url" [ngModel]="photoUrl()" (ngModelChange)="photoUrl.set($event)"
+          [disabled]="isSubmitting()"
+          placeholder="https://exemplo.com/imagem.jpg"
+          class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+      </div>
+
+      <!-- Long Description -->
+      <div>
+        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+          Descrição Detalhada
+        </label>
+        <textarea [ngModel]="longDescription()" (ngModelChange)="longDescription.set($event)"
+          [disabled]="isSubmitting()"
+          rows="5"
+          placeholder="Descreva o contexto clínico, os doentes abrangidos, o tratamento necessário..."
+          class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all resize-none">
+        </textarea>
+      </div>
+
+      <!-- Expected Impact -->
+      <div>
+        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+          Impacto Esperado
+        </label>
+        <input type="text" [ngModel]="expectedImpact()" (ngModelChange)="expectedImpact.set($event)"
+          [disabled]="isSubmitting()"
+          placeholder="Ex: Tratamento de 20 doentes com pé diabético"
+          class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+      </div>
+
+      <!-- Deadline -->
+      <div>
+        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+          Prazo Limite
+        </label>
+        <input type="date" [ngModel]="deadline()" (ngModelChange)="deadline.set($event)"
+          [disabled]="isSubmitting()"
+          class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+      </div>
+
+      <!-- External Links -->
+      <div>
+        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
+          Links Externos (Documentação, Artigos, etc.)
+        </label>
+
+        <!-- Existing links -->
+        @if (externalLinks().length > 0) {
+          <ul class="space-y-2 mb-3">
+            @for (link of externalLinks(); track link.url; let i = $index) {
+              <li class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 border border-slate-100 dark:border-slate-700">
+                <lucide-icon name="link" class="w-4 h-4 text-blue-500 shrink-0"></lucide-icon>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">{{ link.label }}</p>
+                  <p class="text-xs text-slate-400 dark:text-slate-500 truncate">{{ link.url }}</p>
+                </div>
+                <button (click)="removeLink(i)" [disabled]="isSubmitting()"
+                  class="p-1 text-slate-400 hover:text-rose-500 transition-colors shrink-0">
+                  <lucide-icon name="trash-2" class="w-4 h-4"></lucide-icon>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        <!-- Add link form -->
+        <div class="bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-2">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Adicionar Link</p>
+          <input type="text" [ngModel]="newLinkLabel()" (ngModelChange)="newLinkLabel.set($event)"
+            placeholder="Rótulo (ex: Estudo Clínico)"
+            class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+          <input type="url" [ngModel]="newLinkUrl()" (ngModelChange)="newLinkUrl.set($event)"
+            placeholder="URL (https://...)"
+            class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+          <button (click)="addLink()" [disabled]="!newLinkLabel().trim() || !newLinkUrl().trim()"
+            class="w-full py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-bold rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+            <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+            Adicionar Link
+          </button>
+        </div>
+      </div>
+
+      <!-- Error -->
+      @if (errorMessage()) {
+        <div class="p-3 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-xl flex gap-3">
+          <lucide-icon name="alert-circle" class="w-5 h-5 text-rose-500 shrink-0"></lucide-icon>
+          <p class="text-sm text-rose-600 dark:text-rose-400 font-medium">{{ errorMessage() }}</p>
+        </div>
+      }
+
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex gap-3 shrink-0 bg-slate-50/50 dark:bg-slate-800/50">
+      <button (click)="close()" [disabled]="isSubmitting()"
+        class="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50">
+        Cancelar
+      </button>
+      <button (click)="onSave()" [disabled]="isSubmitting()"
+        class="flex-[2] px-4 py-3 bg-blue-600 text-white font-black rounded-xl hover:bg-blue-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20">
+        @if (isSubmitting()) {
+          <div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          A guardar...
+        } @else {
+          <lucide-icon name="save" class="w-5 h-5"></lucide-icon>
+          Guardar Detalhes
+        }
+      </button>
+    </div>
+
+  </div>
+</div>

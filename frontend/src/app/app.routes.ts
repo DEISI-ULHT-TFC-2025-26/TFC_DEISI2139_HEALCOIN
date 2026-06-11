@@ -21,6 +21,7 @@ import { AdminCampaignsComponent } from './pages/admin/campaigns/admin-campaigns
 import { AdminDonorsComponent } from './pages/admin/users/admin-donors';
 import { AdminInstitutionsComponent } from './pages/admin/users/admin-institutions';
 import { AdminInstitutionCreateComponent } from './pages/admin/users/admin-institution-create';
+import { CampaignDetail } from './pages/campaign-detail/campaign-detail';
 
 export const routes: Routes = [
   {
@@ -128,6 +129,11 @@ export const routes: Routes = [
     path: 'institution-profile',
     canActivate: [roleGuard('institution')],
     component: InstitutionProfile
+  },
+  {
+    // Public campaign detail page — no auth required
+    path: 'campaigns/:id',
+    component: CampaignDetail
   },
   {
     path: '**',

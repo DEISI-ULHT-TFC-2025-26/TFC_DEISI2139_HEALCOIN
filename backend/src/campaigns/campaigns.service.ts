@@ -25,6 +25,7 @@ import { CampaignOnchainAudit } from './entities/campaign-onchain-audit.entity';
 import { CampaignOnchainEventType } from './enums/campaign-onchain-event-type.enum';
 import { CampaignReviewDecision } from './enums/campaign-review-decision.enum';
 import { Role } from '../auth/roles.enum';
+import { UpdateCampaignDetailsDto } from './dto/update-campaign-details.dto';
 
 @Injectable()
 export class CampaignsService {
@@ -97,9 +98,15 @@ export class CampaignsService {
       category: dto.category,
       status: CampaignStatus.ACTIVE,
       validationType: dto.validationType,
-      validationMetadata: dto.validationMetadata ?? null,
+      validationMetadata: dto.validationMetadata ?? undefined,
       modelType: dto.modelType ?? CampaignModelType.ALL_OR_NOTHING,
-      minClinicalAmount: dto.minClinicalAmount ?? null,
+      minClinicalAmount: dto.minClinicalAmount ?? undefined,
+      // Optional detail fields
+      longDescription: dto.longDescription ?? undefined,
+      photoUrl: dto.photoUrl ?? undefined,
+      externalLinks: dto.externalLinks ?? undefined,
+      expectedImpact: dto.expectedImpact ?? undefined,
+      deadline: dto.deadline ? new Date(dto.deadline) : undefined,
       institution: institution,
     });
 
@@ -120,6 +127,56 @@ export class CampaignsService {
     return this.campaignRepository.count({
       where: { status: CampaignStatus.ACTIVE },
     });
+  }
+
+  async findById(campaignId: string) {
+    const campaign = await this.campaignRepository.findOne({
+      where: { id: campaignId },
+      relations: ['institution'],
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    const raisedAmount = await this.getConfirmedRaisedAmount(campaign.id);
+
+    return {
+      ...campaign,
+      ...this.buildFundraisingMetrics(campaign, raisedAmount),
+    };
+  }
+
+  async updateCampaignDetails(
+    campaignId: string,
+    dto: UpdateCampaignDetailsDto,
+    institutionId: string,
+  ) {
+    const campaign = await this.campaignRepository.findOne({
+      where: { id: campaignId },
+      relations: ['institution'],
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    if (campaign.institution?.id !== institutionId) {
+      throw new ConflictException(
+        'Só a instituição responsável pode editar os detalhes desta campanha.',
+      );
+    }
+
+    const update: Record<string, unknown> = {};
+    if (dto.longDescription !== undefined) update['longDescription'] = dto.longDescription;
+    if (dto.photoUrl !== undefined) update['photoUrl'] = dto.photoUrl;
+    if (dto.externalLinks !== undefined) update['externalLinks'] = dto.externalLinks;
+    if (dto.expectedImpact !== undefined) update['expectedImpact'] = dto.expectedImpact;
+    if (dto.deadline !== undefined) update['deadline'] = new Date(dto.deadline);
+
+    await this.campaignRepository.update({ id: campaignId }, update);
+
+    return this.findById(campaignId);
   }
 
   private isUniqueViolation(error: unknown): boolean {

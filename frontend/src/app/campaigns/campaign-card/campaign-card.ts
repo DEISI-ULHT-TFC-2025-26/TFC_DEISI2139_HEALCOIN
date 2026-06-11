@@ -1,6 +1,7 @@
 import { Component, Input, signal, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { CampaignDto as Campaign } from '../dto/campaign-response.dto';
 import { DonationService } from '../../pages/donor-dashboard/services/donation.service';
@@ -13,8 +14,10 @@ import { DonationService } from '../../pages/donor-dashboard/services/donation.s
 })
 export class CampaignCard {
   private donationService = inject(DonationService);
+  private router = inject(Router);
   @Input() campaign!: Campaign;
   @Input() showDonateButton = true;
+  @Input() showViewButton = true;
 
   // Donation Modal State
   isDonationModalVisible = signal(false);
@@ -92,6 +95,10 @@ export class CampaignCard {
         this.errorMessage.set(err.error?.message || 'Falha ao processar doação. Tente novamente.');
       }
     });
+  }
+
+  navigateToCampaign(): void {
+    this.router.navigate(['/campaigns', this.campaign.id]);
   }
 
   handleBackdropClick(event: MouseEvent): void {

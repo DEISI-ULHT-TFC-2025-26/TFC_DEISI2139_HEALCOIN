@@ -38,6 +38,18 @@ export class Campaign {
   @Column({ nullable: true })
   photoUrl!: string;
 
+  @Column({ name: 'long_description', type: 'text', nullable: true })
+  longDescription!: string | null;
+
+  @Column({ name: 'external_links', type: 'jsonb', nullable: true })
+  externalLinks!: Array<{ label: string; url: string }> | null;
+
+  @Column({ name: 'expected_impact', type: 'varchar', nullable: true })
+  expectedImpact!: string | null;
+
+  @Column({ name: 'deadline', type: 'timestamptz', nullable: true })
+  deadline!: Date | null;
+
   // The Smart Contract Address for this specific campaign on the Blockchain
   @Column({ name: 'contract_address', unique: true })
   contractAddress!: string;

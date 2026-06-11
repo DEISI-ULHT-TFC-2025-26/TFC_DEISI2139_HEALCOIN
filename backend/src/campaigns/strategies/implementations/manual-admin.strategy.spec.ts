@@ -1,5 +1,6 @@
 import { ValidationType } from '../../enums/validation-type.enum';
 import { ManualAdminStrategy } from './manual-admin.strategy';
+import { CampaignValidationInput } from '../interfaces/validation-strategy.interface';
 
 describe('ManualAdminStrategy', () => {
   const strategy = new ManualAdminStrategy();
@@ -26,7 +27,7 @@ describe('ManualAdminStrategy', () => {
       ...baseCampaign,
       raisedAmount: 100,
       validationMetadata: { adminApproved: false },
-    });
+    } as unknown as CampaignValidationInput);
 
     expect(result.isEligible).toBe(true);
     expect(result.readyToExecute).toBe(false);
@@ -37,7 +38,7 @@ describe('ManualAdminStrategy', () => {
       ...baseCampaign,
       raisedAmount: 120,
       validationMetadata: { adminApproved: true },
-    });
+    } as unknown as CampaignValidationInput);
 
     expect(result.isEligible).toBe(true);
     expect(result.readyToExecute).toBe(true);

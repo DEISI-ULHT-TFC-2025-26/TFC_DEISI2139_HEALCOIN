@@ -25,7 +25,7 @@ describe('InstitutionsService', () => {
     email: 'hospital@test.com',
     fiscalId: '987654321',
     contacts: [],
-  } as Institution;
+  } as unknown as Institution;
 
   beforeEach(async () => {
     const mockInstitutionRepository = {

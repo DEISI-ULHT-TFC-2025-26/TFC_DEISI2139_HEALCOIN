@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -17,6 +18,7 @@ import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { SubmitCampaignDocsDto } from './dto/submit-campaign-docs.dto';
 import { ReviewCampaignDto } from './dto/review-campaign.dto';
+import { UpdateCampaignDetailsDto } from './dto/update-campaign-details.dto';
 
 @Controller('campaigns')
 export class CampaignsController {
@@ -117,6 +119,34 @@ export class CampaignsController {
       institutionId!,
       limit ? parseInt(limit, 10) : 5,
     );
+  }
+
+  /**
+   * Retrieves a single campaign by ID — no auth required.
+   * Returns full clinical/financial detail including fundraising metrics.
+   */
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.campaignsService.findById(id);
+  }
+
+  /**
+   * Updates extra detail fields of a campaign (long description, photo, links, etc.)
+   * @requires JWT authentication as INSTITUTION (must own the campaign)
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.INSTITUTION)
+  @Patch(':id/details')
+  updateDetails(
+    @Param('id') id: string,
+    @Body() dto: UpdateCampaignDetailsDto,
+    @Req() req: { user?: { userId?: string } },
+  ) {
+    const institutionId = req.user?.userId;
+    if (!institutionId) {
+      throw new BadRequestException('Authenticated institution ID is missing.');
+    }
+    return this.campaignsService.updateCampaignDetails(id, dto, institutionId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

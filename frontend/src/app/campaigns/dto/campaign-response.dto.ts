@@ -8,6 +8,11 @@ export interface CampaignInstitutionDto {
   name: string;
 }
 
+export interface ExternalLinkDto {
+  label: string;
+  url: string;
+}
+
 export interface CampaignDto {
   id: string;
   title: string;
@@ -24,6 +29,11 @@ export interface CampaignDto {
   progressPercent: number | null;
   remainingAmount: number | null;
   exceededAmount: number;
+  // Rich-content detail fields
+  longDescription: string | null;
+  externalLinks: ExternalLinkDto[] | null;
+  expectedImpact: string | null;
+  deadline: string | null;
 }
 
 export interface CampaignQueryDto {
