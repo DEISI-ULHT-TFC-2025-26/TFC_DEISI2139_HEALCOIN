@@ -224,11 +224,17 @@ describe('CampaignsService', () => {
         description: createCampaignDto.description,
         targetAmount: createCampaignDto.targetAmount,
         contractAddress: '0xCampaignContract456',
+        category: undefined,
         status: CampaignStatus.ACTIVE,
         validationType: createCampaignDto.validationType,
         validationMetadata: createCampaignDto.validationMetadata,
         modelType: CampaignModelType.ALL_OR_NOTHING,
-        minClinicalAmount: null,
+        minClinicalAmount: undefined,
+        longDescription: undefined,
+        photoUrl: undefined,
+        externalLinks: undefined,
+        expectedImpact: undefined,
+        deadline: undefined,
         institution: mockInstitution,
       });
       expect(campaignRepository.save).toHaveBeenCalled();

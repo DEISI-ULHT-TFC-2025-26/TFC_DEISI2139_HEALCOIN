@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { validate } from 'class-validator';
 import { CampaignModelType } from '../enums/campaign-model-type.enum';
 import { ValidationType } from '../enums/validation-type.enum';
