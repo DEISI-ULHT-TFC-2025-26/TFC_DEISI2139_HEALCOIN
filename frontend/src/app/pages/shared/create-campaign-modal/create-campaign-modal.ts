@@ -14,6 +14,12 @@ export enum CampaignModelType {
   FLEX_MIN_CLINICAL = 'FLEX_MIN_CLINICAL',
 }
 
+export enum CampaignCategory {
+  CLINICAL_MATERIALS = 'CLINICAL_MATERIALS',
+  EQUIPMENT = 'EQUIPMENT',
+  EDUCATIONAL_PREVENTION = 'EDUCATIONAL_PREVENTION',
+}
+
 @Component({
   selector: 'app-create-campaign-modal',
   standalone: true,
@@ -29,6 +35,7 @@ export class CreateCampaignModal {
   // Use signals for form data
   title = signal('');
   description = signal('');
+  category = signal<CampaignCategory>(CampaignCategory.CLINICAL_MATERIALS);
   targetAmount = signal<number | null>(null);
   validationType = signal<ValidationType>(ValidationType.MANUAL_ADMIN);
   modelType = signal<CampaignModelType>(CampaignModelType.ALL_OR_NOTHING);
@@ -60,6 +67,7 @@ export class CreateCampaignModal {
     const payload = {
       title: this.title(),
       description: this.description(),
+      category: this.category(),
       targetAmount: this.targetAmount(),
       validationType: this.validationType(),
       modelType: this.modelType(),
