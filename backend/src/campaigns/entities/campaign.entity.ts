@@ -30,9 +30,10 @@ export class Campaign {
   @Column({
     type: 'enum',
     enum: CampaignCategory,
-    nullable: true, // Nullable initially for backward compatibility
+    nullable: true, // nullable para compatibilidade com campanhas existentes sem categoria
+    default: null,
   })
-  category!: CampaignCategory;
+  category!: CampaignCategory | null;
 
   @Column({ nullable: true })
   photoUrl!: string;

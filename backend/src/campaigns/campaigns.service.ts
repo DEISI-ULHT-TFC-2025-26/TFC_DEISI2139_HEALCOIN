@@ -147,11 +147,12 @@ export class CampaignsService {
       .createQueryBuilder('campaign')
       .leftJoinAndSelect('campaign.institution', 'institution')
       .orderBy('campaign.createdAt', sort)
-      .take(limit);
+      .take(limit)
+      .where('campaign.status = :status', { status: CampaignStatus.ACTIVE });
 
     if (search && search.trim().length > 0) {
       const term = `%${search.trim()}%`;
-      qb.where(
+      qb.andWhere(
         '(LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term))',
         { term },
       );
@@ -207,11 +208,12 @@ export class CampaignsService {
       .leftJoinAndSelect('campaign.institution', 'institution')
       .orderBy('campaign.createdAt', sort)
       .skip(skip)
-      .take(limit);
+      .take(limit)
+      .where('campaign.status = :status', { status: CampaignStatus.ACTIVE });
 
     if (search && search.trim().length > 0) {
       const term = `%${search.trim()}%`;
-      qb.where(
+      qb.andWhere(
         '(LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term))',
         { term },
       );

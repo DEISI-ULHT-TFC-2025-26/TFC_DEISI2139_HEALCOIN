@@ -30,9 +30,9 @@ export class CreateCampaignDto {
   @IsPositive()
   targetAmount!: number; // Fundraising goal in EUR or tokens (must be > 0)
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsEnum(CampaignCategory)
-  category!: CampaignCategory;
+  category?: CampaignCategory;
 
   @IsNotEmpty()
   @IsEnum(ValidationType)
