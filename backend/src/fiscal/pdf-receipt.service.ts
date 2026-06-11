@@ -122,51 +122,77 @@ export class PdfReceiptService {
         .text('DETALHES DAS TRANSAÇÕES (SNAPSHOT)', 50, doc.y);
       doc.moveDown(0.5);
 
-      // Table header
-      const col = { date: 50, campaign: 130, hash: 270, amount: 450 };
-      const tableHeaderY = doc.y;
+      // ── Column layout ──────────────────────────────────────────────────────
+      // date: wider (110px) to fit "11/06/2026, 17:45:30" without wrapping
+      // hash: narrowed to 140px (truncated anyway); campaign: 130px; amount: 95px
+      const col = { date: 50, campaign: 165, hash: 300, amount: 450 };
+      const colW = { date: 110, campaign: 130, hash: 145, amount: 95 };
+      const ROW_PAD = 6; // vertical padding between text and separator line
+      const BOTTOM_MARGIN = 100; // min space at page bottom before adding a new page
 
-      doc.font('Helvetica-Bold').fontSize(9).fillColor('#000000');
-      doc.text('Data/Hora', col.date, tableHeaderY, { width: 75 });
-      doc.text('Campanha', col.campaign, tableHeaderY, { width: 135 });
-      doc.text('Hash (Polygon TX)', col.hash, tableHeaderY, { width: 175 });
-      doc.text('Valor (EUR)', col.amount, tableHeaderY, {
-        width: 95,
-        align: 'right',
-      });
+      /** Truncate a hex hash to "0xABCDE...12345" format */
+      const truncateHash = (hash: string): string => {
+        if (!hash || hash === 'N/A' || hash.length <= 16) return hash;
+        return `${hash.slice(0, 7)}...${hash.slice(-5)}`;
+      };
+
+      /** Draw the table header row at a given Y position */
+      const drawTableHeader = (y: number): void => {
+        doc.font('Helvetica-Bold').fontSize(9).fillColor('#000000');
+        doc.text('Data/Hora',         col.date,     y, { width: colW.date });
+        doc.text('Campanha',          col.campaign, y, { width: colW.campaign });
+        doc.text('Hash (Polygon TX)', col.hash,     y, { width: colW.hash });
+        doc.text('Valor (EUR)',        col.amount,   y, { width: colW.amount, align: 'right' });
+      };
+
+      const tableHeaderY = doc.y;
+      drawTableHeader(tableHeaderY);
 
       let tableY = tableHeaderY + 16;
-      doc
-        .moveTo(50, tableY)
-        .lineTo(545, tableY)
-        .strokeColor('#999999')
-        .stroke();
+      doc.moveTo(50, tableY).lineTo(545, tableY).strokeColor('#999999').stroke();
       tableY += 4;
 
-      // Table rows
+      // ── Table rows ──────────────────────────────────────────────────────────
       const details: any[] = report.details || [];
       doc.font('Helvetica').fontSize(9).fillColor('#000000');
 
       for (const d of details) {
-        const dateStr = new Date(d.date).toLocaleString('pt-PT');
+        const dateStr  = new Date(d.date).toLocaleString('pt-PT');
         const campaign = d.campaignTitle || 'N/A';
-        const hash = d.txHash || 'N/A';
-        const amount = `${Number(d.amount || 0).toFixed(2)} €`;
+        const hash     = truncateHash(d.txHash || 'N/A');
+        const amount   = `${Number(d.amount || 0).toFixed(2)} €`;
 
-        doc.text(dateStr, col.date, tableY, { width: 75 });
-        doc.text(campaign, col.campaign, tableY, { width: 135 });
-        doc.text(hash, col.hash, tableY, { width: 175 });
-        doc.text(amount, col.amount, tableY, { width: 95, align: 'right' });
+        // ── Dynamic row height: measure the tallest cell ───────────────────
+        const cellHeightDate = doc.heightOfString(dateStr,  { width: colW.date });
+        const cellHeightCamp = doc.heightOfString(campaign, { width: colW.campaign });
+        const cellHeightHash = doc.heightOfString(hash,     { width: colW.hash });
+        const cellHeightAmt  = doc.heightOfString(amount,   { width: colW.amount });
+        const rowHeight = Math.max(cellHeightDate, cellHeightCamp, cellHeightHash, cellHeightAmt);
 
-        tableY += 16;
-        doc
-          .moveTo(50, tableY - 2)
-          .lineTo(545, tableY - 2)
-          .strokeColor('#cccccc')
-          .stroke();
+        // ── Auto-pagination: new page if next row would overflow ───────────
+        if (tableY + rowHeight + ROW_PAD > doc.page.height - BOTTOM_MARGIN) {
+          doc.addPage();
+          tableY = 50;
+          drawTableHeader(tableY);
+          tableY += 16;
+          doc.moveTo(50, tableY).lineTo(545, tableY).strokeColor('#999999').stroke();
+          tableY += 4;
+          doc.font('Helvetica').fontSize(9).fillColor('#000000');
+        }
+
+        // ── Render cells ──────────────────────────────────────────────────
+        doc.text(dateStr,  col.date,     tableY, { width: colW.date,     lineBreak: true });
+        doc.text(campaign, col.campaign, tableY, { width: colW.campaign, lineBreak: true });
+        doc.text(hash,     col.hash,     tableY, { width: colW.hash,     lineBreak: true });
+        doc.text(amount,   col.amount,   tableY, { width: colW.amount,   align: 'right', lineBreak: false });
+
+        // ── Advance Y by row height + padding, draw separator ─────────────
+        tableY += rowHeight + ROW_PAD;
+        doc.moveTo(50, tableY).lineTo(545, tableY).strokeColor('#cccccc').stroke();
+        tableY += 4;
       }
 
-      // Total row
+      // ── Total row ─────────────────────────────────────────────────────────
       tableY += 4;
       const total = `${Number(report.totalDonated || 0).toFixed(2)} €`;
       doc
@@ -176,7 +202,7 @@ export class PdfReceiptService {
           width: col.amount - col.date - 10,
           align: 'right',
         });
-      doc.text(total, col.amount, tableY, { width: 95, align: 'right' });
+      doc.text(total, col.amount, tableY, { width: colW.amount, align: 'right' });
 
       doc.moveDown(4);
 
