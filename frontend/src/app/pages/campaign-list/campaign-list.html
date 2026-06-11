@@ -30,6 +30,19 @@
       </div>
     </div>
 
+    <!-- Category Filters -->
+    <div class="mb-8 flex overflow-x-auto pb-2 gap-2 hide-scrollbar">
+      @for (category of categories; track category) {
+        <button 
+          (click)="selectCategory(category)"
+          [class]="selectedCategory() === category ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
+          class="px-4 py-2 rounded-full text-sm font-medium border whitespace-nowrap transition-colors shadow-sm"
+        >
+          {{ categoryTranslations[category] }}
+        </button>
+      }
+    </div>
+
     <!-- Stats Summary -->
     @if (!isLoading()) {
       <div class="mb-8 text-sm text-slate-500 dark:text-slate-400">

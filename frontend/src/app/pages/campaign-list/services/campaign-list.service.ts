@@ -11,7 +11,7 @@ export class CampaignListService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiBase}/campaigns/paginated`;
 
-  getPaginatedCampaigns(page: number = 1, limit: number = 9, search: string = '', sort: string = 'desc'): Observable<CampaignPaginatedResponseDto> {
+  getPaginatedCampaigns(page: number = 1, limit: number = 9, search: string = '', sort: string = 'desc', category: string = 'ALL'): Observable<CampaignPaginatedResponseDto> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('limit', limit.toString())
@@ -19,6 +19,10 @@ export class CampaignListService {
 
     if (search) {
       params = params.set('search', search);
+    }
+    
+    if (category && category !== 'ALL') {
+      params = params.set('category', category);
     }
 
     return this.http.get<CampaignPaginatedResponseDto>(this.apiUrl, { params });

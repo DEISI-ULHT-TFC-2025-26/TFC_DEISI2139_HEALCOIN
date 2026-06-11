@@ -94,6 +94,7 @@ export class CampaignsService {
       description: dto.description,
       targetAmount: dto.targetAmount,
       contractAddress: contractAddress,
+      category: dto.category,
       status: CampaignStatus.ACTIVE,
       validationType: dto.validationType,
       validationMetadata: dto.validationMetadata ?? null,
@@ -134,26 +135,31 @@ export class CampaignsService {
   }
 
   async findAll(
-    options: { limit: number; search: string; sort: 'ASC' | 'DESC' } = {
+    options: { limit: number; search: string; sort: 'ASC' | 'DESC'; category?: string } = {
       limit: 10,
       search: '',
       sort: 'DESC',
     },
   ) {
-    const { limit, search, sort } = options;
+    const { limit, search, sort, category } = options;
 
     const qb = this.campaignRepository
       .createQueryBuilder('campaign')
       .leftJoinAndSelect('campaign.institution', 'institution')
       .orderBy('campaign.createdAt', sort)
-      .take(limit);
+      .take(limit)
+      .where('campaign.status = :status', { status: CampaignStatus.ACTIVE });
 
     if (search && search.trim().length > 0) {
       const term = `%${search.trim()}%`;
-      qb.where(
-        'LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term)',
+      qb.andWhere(
+        '(LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term))',
         { term },
       );
+    }
+
+    if (category && category !== 'ALL') {
+      qb.andWhere('campaign.category = :category', { category });
     }
 
     const campaigns = await qb.getMany();
@@ -187,14 +193,14 @@ export class CampaignsService {
   }
 
   async findPaginated(
-    options: { page: number; limit: number; search: string; sort: 'ASC' | 'DESC' } = {
+    options: { page: number; limit: number; search: string; sort: 'ASC' | 'DESC'; category?: string } = {
       page: 1,
       limit: 10,
       search: '',
       sort: 'DESC',
     },
   ) {
-    const { page, limit, search, sort } = options;
+    const { page, limit, search, sort, category } = options;
     const skip = (page - 1) * limit;
 
     const qb = this.campaignRepository
@@ -202,14 +208,19 @@ export class CampaignsService {
       .leftJoinAndSelect('campaign.institution', 'institution')
       .orderBy('campaign.createdAt', sort)
       .skip(skip)
-      .take(limit);
+      .take(limit)
+      .where('campaign.status = :status', { status: CampaignStatus.ACTIVE });
 
     if (search && search.trim().length > 0) {
       const term = `%${search.trim()}%`;
-      qb.where(
-        'LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term)',
+      qb.andWhere(
+        '(LOWER(campaign.title) LIKE LOWER(:term) OR LOWER(institution.name) LIKE LOWER(:term))',
         { term },
       );
+    }
+
+    if (category && category !== 'ALL') {
+      qb.andWhere('campaign.category = :category', { category });
     }
 
     const [campaigns, total] = await qb.getManyAndCount();

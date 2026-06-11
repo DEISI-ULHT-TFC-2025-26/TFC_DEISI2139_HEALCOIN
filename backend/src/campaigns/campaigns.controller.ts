@@ -51,11 +51,13 @@ export class CampaignsController {
     @Query('limit') limit?: string,
     @Query('search') search?: string,
     @Query('sort') sort?: string,
+    @Query('category') category?: string,
   ) {
     return this.campaignsService.findAll({
       limit: limit ? parseInt(limit, 10) : 10,
       search: search ?? '',
       sort: sort === 'asc' ? 'ASC' : 'DESC',
+      category: category,
     });
   }
 
@@ -66,6 +68,7 @@ export class CampaignsController {
    *   - limit: number of campaigns to return (default: 10)
    *   - search: filter by campaign title or institution name
    *   - sort: 'asc' (oldest first) | 'desc' (newest first, default)
+   *   - category: filter by campaign category
    */
   @Get('paginated')
   findPaginated(
@@ -73,12 +76,14 @@ export class CampaignsController {
     @Query('limit') limit?: string,
     @Query('search') search?: string,
     @Query('sort') sort?: string,
+    @Query('category') category?: string,
   ) {
     return this.campaignsService.findPaginated({
       page: page ? parseInt(page, 10) : 1,
       limit: limit ? parseInt(limit, 10) : 10,
       search: search ?? '',
       sort: sort === 'asc' ? 'ASC' : 'DESC',
+      category: category,
     });
   }
 
