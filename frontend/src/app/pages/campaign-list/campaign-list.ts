@@ -31,6 +31,16 @@ export class CampaignList implements OnInit {
   isMoreLoading = signal(false);
   hasMore = signal(false);
 
+  categories = ['ALL', 'CLINICAL_MATERIALS', 'EQUIPMENT', 'EDUCATIONAL_PREVENTION'];
+  selectedCategory = signal('ALL');
+  
+  categoryTranslations: Record<string, string> = {
+    'ALL': 'Todos',
+    'CLINICAL_MATERIALS': 'Materiais Clínicos',
+    'EQUIPMENT': 'Equipamentos',
+    'EDUCATIONAL_PREVENTION': 'Projetos Educativos/Prevenção'
+  };
+
   ngOnInit(): void {
     this.loadInitialCampaigns();
   }
@@ -38,7 +48,7 @@ export class CampaignList implements OnInit {
   loadInitialCampaigns(): void {
     this.isLoading.set(true);
     this.currentPage.set(1);
-    this.campaignListService.getPaginatedCampaigns(1, this.pageSize, this.searchQuery()).subscribe({
+    this.campaignListService.getPaginatedCampaigns(1, this.pageSize, this.searchQuery(), 'desc', this.selectedCategory()).subscribe({
       next: (res) => {
         this.campaigns.set(res.data);
         this.totalCampaigns.set(res.total);
@@ -55,7 +65,7 @@ export class CampaignList implements OnInit {
     this.isMoreLoading.set(true);
     const nextPage = this.currentPage() + 1;
 
-    this.campaignListService.getPaginatedCampaigns(nextPage, this.pageSize, this.searchQuery()).subscribe({
+    this.campaignListService.getPaginatedCampaigns(nextPage, this.pageSize, this.searchQuery(), 'desc', this.selectedCategory()).subscribe({
       next: (res) => {
         this.campaigns.update(prev => [...prev, ...res.data]);
         this.currentPage.set(nextPage);
@@ -68,6 +78,13 @@ export class CampaignList implements OnInit {
 
   onSearch(): void {
     this.loadInitialCampaigns();
+  }
+  
+  selectCategory(category: string): void {
+    if (this.selectedCategory() !== category) {
+      this.selectedCategory.set(category);
+      this.loadInitialCampaigns();
+    }
   }
 
   backToDashboard(): void {

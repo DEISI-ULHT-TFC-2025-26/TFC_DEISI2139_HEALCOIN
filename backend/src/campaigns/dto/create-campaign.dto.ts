@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { ValidationType } from '../enums/validation-type.enum';
 import { CampaignModelType } from '../enums/campaign-model-type.enum';
+import { CampaignCategory } from '../enums/campaign-category.enum';
 
 /**
  * Data Transfer Object for creating a new Campaign
@@ -28,6 +29,10 @@ export class CreateCampaignDto {
   @IsNumber()
   @IsPositive()
   targetAmount!: number; // Fundraising goal in EUR or tokens (must be > 0)
+
+  @IsNotEmpty()
+  @IsEnum(CampaignCategory)
+  category!: CampaignCategory;
 
   @IsNotEmpty()
   @IsEnum(ValidationType)

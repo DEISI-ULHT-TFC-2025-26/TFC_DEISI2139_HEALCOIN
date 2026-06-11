@@ -45,7 +45,7 @@ describe('CampaignList', () => {
 
     fixture.detectChanges();
 
-    expect(mockService.getPaginatedCampaigns).toHaveBeenCalledWith(1, comp.pageSize, comp.searchQuery());
+    expect(mockService.getPaginatedCampaigns).toHaveBeenCalledWith(1, comp.pageSize, comp.searchQuery(), 'desc', comp.selectedCategory());
     expect(comp.campaigns().length).toBe(1);
     expect(comp.isLoading()).toBeFalse();
   });

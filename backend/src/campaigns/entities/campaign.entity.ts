@@ -13,6 +13,7 @@ import { Donation } from '../../donations/entities/donation.entity';
 import { CampaignStatus } from '../enums/campaign-status.enum';
 import { ValidationType } from '../enums/validation-type.enum';
 import { CampaignModelType } from '../enums/campaign-model-type.enum';
+import { CampaignCategory } from '../enums/campaign-category.enum';
 
 @Entity('campaigns')
 @Unique('UQ_campaign_institution_title', ['institution', 'title'])
@@ -25,6 +26,13 @@ export class Campaign {
 
   @Column({ type: 'text', nullable: true })
   description!: string;
+
+  @Column({
+    type: 'enum',
+    enum: CampaignCategory,
+    nullable: true, // Nullable initially for backward compatibility
+  })
+  category!: CampaignCategory;
 
   @Column({ nullable: true })
   photoUrl!: string;

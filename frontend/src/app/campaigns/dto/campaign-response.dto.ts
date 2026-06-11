@@ -12,6 +12,7 @@ export interface CampaignDto {
   id: string;
   title: string;
   description: string;
+  category?: string;
   photoUrl: string | null;
   status: string;
   contractAddress: string;
