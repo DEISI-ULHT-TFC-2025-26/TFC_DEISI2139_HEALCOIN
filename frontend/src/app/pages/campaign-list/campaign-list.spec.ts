@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CampaignList } from './campaign-list';
 import { CampaignListService } from './services/campaign-list.service';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LucideAngularModule, ArrowLeft, Search, Heart, ChevronDown } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, Search, Heart, ChevronDown, Eye } from 'lucide-angular';
 import { of } from 'rxjs';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 
@@ -32,7 +32,7 @@ describe('CampaignList', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [CampaignList, RouterTestingModule, LucideAngularModule.pick({ ArrowLeft, Search, Heart, ChevronDown })],
+      imports: [CampaignList, RouterTestingModule, LucideAngularModule.pick({ ArrowLeft, Search, Heart, ChevronDown, Eye })],
       providers: [
         { provide: CampaignListService, useValue: mockService }
       ]

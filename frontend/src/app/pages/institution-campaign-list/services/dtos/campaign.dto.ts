@@ -25,8 +25,8 @@ export interface CampaignDto {
   remainingAmount: number | null;
   exceededAmount: number;
   // Rich-content detail fields
-  longDescription: string | null;
-  externalLinks: ExternalLinkDto[] | null;
-  expectedImpact: string | null;
-  deadline: string | null;
+  longDescription?: string | null;
+  externalLinks?: ExternalLinkDto[] | null;
+  expectedImpact?: string | null;
+  deadline?: string | null;
 }

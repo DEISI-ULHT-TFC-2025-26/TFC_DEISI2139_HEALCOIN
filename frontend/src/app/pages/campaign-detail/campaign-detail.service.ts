@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CampaignDto } from '../../../campaigns/dto/campaign-response.dto';
-import { environment } from '../../../../environments/environment';
+import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
+import { environment } from '../../../environments/environment';
 
 export interface UpdateCampaignDetailsPayload {
   longDescription?: string;
