@@ -64,7 +64,7 @@ export class CreateCampaignDto {
   longDescription?: string;
 
   @IsOptional()
-  @IsUrl()
+  @IsString()
   photoUrl?: string;
 
   @IsOptional()
