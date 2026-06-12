@@ -27,7 +27,7 @@
     @if (isCreateModalOpen()) {
       <app-create-campaign-modal
         (closed)="isCreateModalOpen.set(false)"
-        (created)="loadInitial()">
+        (created)="onCampaignCreated()">
       </app-create-campaign-modal>
     }
 

@@ -25,7 +25,7 @@
         <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
           URL da Imagem de Capa
         </label>
-        <input type="url" [ngModel]="photoUrl()" (ngModelChange)="photoUrl.set($event)"
+        <input type="url" [value]="photoUrl()" (input)="photoUrl.set($any($event.target).value)"
           [disabled]="isSubmitting()"
           placeholder="https://exemplo.com/imagem.jpg"
           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
@@ -36,7 +36,7 @@
         <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
           Descrição Detalhada
         </label>
-        <textarea [ngModel]="longDescription()" (ngModelChange)="longDescription.set($event)"
+        <textarea [value]="longDescription()" (input)="longDescription.set($any($event.target).value)"
           [disabled]="isSubmitting()"
           rows="5"
           placeholder="Descreva o contexto clínico, os doentes abrangidos, o tratamento necessário..."
@@ -49,7 +49,7 @@
         <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
           Impacto Esperado
         </label>
-        <input type="text" [ngModel]="expectedImpact()" (ngModelChange)="expectedImpact.set($event)"
+        <input type="text" [value]="expectedImpact()" (input)="expectedImpact.set($any($event.target).value)"
           [disabled]="isSubmitting()"
           placeholder="Ex: Tratamento de 20 doentes com pé diabético"
           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
@@ -60,7 +60,7 @@
         <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
           Prazo Limite
         </label>
-        <input type="date" [ngModel]="deadline()" (ngModelChange)="deadline.set($event)"
+        <input type="date" [value]="deadline()" (input)="deadline.set($any($event.target).value)"
           [disabled]="isSubmitting()"
           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
       </div>
@@ -93,10 +93,10 @@
         <!-- Add link form -->
         <div class="bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-2">
           <p class="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Adicionar Link</p>
-          <input type="text" [ngModel]="newLinkLabel()" (ngModelChange)="newLinkLabel.set($event)"
+          <input type="text" [value]="newLinkLabel()" (input)="newLinkLabel.set($any($event.target).value)"
             placeholder="Rótulo (ex: Estudo Clínico)"
             class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
-          <input type="url" [ngModel]="newLinkUrl()" (ngModelChange)="newLinkUrl.set($event)"
+          <input type="url" [value]="newLinkUrl()" (input)="newLinkUrl.set($any($event.target).value)"
             placeholder="URL (https://...)"
             class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
           <button (click)="addLink()" [disabled]="!newLinkLabel().trim() || !newLinkUrl().trim()"
