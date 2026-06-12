@@ -1,4 +1,4 @@
-import { Component, Input, signal, inject, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, signal, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -8,7 +8,6 @@ import { DonationService } from '../../pages/donor-dashboard/services/donation.s
 @Component({
   selector: 'app-campaign-card',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, LucideAngularModule],
   templateUrl: './campaign-card.html',
 })

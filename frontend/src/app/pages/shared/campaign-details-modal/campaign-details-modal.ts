@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { CampaignDetailService } from '../../campaign-detail/campaign-detail.service';
 import { CampaignDto, ExternalLinkDto } from '../../../campaigns/dto/campaign-response.dto';
@@ -8,12 +8,12 @@ import { CampaignDto, ExternalLinkDto } from '../../../campaigns/dto/campaign-re
 @Component({
   selector: 'app-campaign-details-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
   templateUrl: './campaign-details-modal.html',
 })
 export class CampaignDetailsModal implements OnInit {
   private campaignDetailService = inject(CampaignDetailService);
-  private cdr = inject(ChangeDetectorRef);
+  private fb = inject(FormBuilder);
 
   /** ID of the campaign to edit */
   @Input() campaignId!: string;
@@ -23,14 +23,13 @@ export class CampaignDetailsModal implements OnInit {
   @Output() closed = new EventEmitter<void>();
   @Output() saved = new EventEmitter<CampaignDto>();
 
-  // Form state
-  longDescription = signal('');
-  photoUrl = signal('');
-  expectedImpact = signal('');
-  deadline = signal('');
+  // Form group
+  form!: FormGroup;
+
+  // Dynamic external links array managed manually
   externalLinks = signal<Array<{ label: string; url: string }>>([]);
 
-  // New link form
+  // New link inputs
   newLinkLabel = signal('');
   newLinkUrl = signal('');
 
@@ -38,16 +37,24 @@ export class CampaignDetailsModal implements OnInit {
   errorMessage = signal('');
 
   ngOnInit(): void {
+    this.form = this.fb.group({
+      photoUrl: [''],
+      longDescription: [''],
+      expectedImpact: [''],
+      deadline: [''],
+    });
+
     if (this.campaign) {
-      this.longDescription.set(this.campaign.longDescription ?? '');
-      this.photoUrl.set(this.campaign.photoUrl ?? '');
-      this.expectedImpact.set(this.campaign.expectedImpact ?? '');
-      this.deadline.set(this.campaign.deadline
-        ? new Date(this.campaign.deadline).toISOString().split('T')[0]
-        : '');
+      this.form.patchValue({
+        photoUrl: this.campaign.photoUrl ?? '',
+        longDescription: this.campaign.longDescription ?? '',
+        expectedImpact: this.campaign.expectedImpact ?? '',
+        deadline: this.campaign.deadline
+          ? new Date(this.campaign.deadline).toISOString().split('T')[0]
+          : '',
+      });
       this.externalLinks.set(this.campaign.externalLinks ? [...this.campaign.externalLinks] : []);
     }
-    this.cdr.detectChanges();
   }
 
   addLink(): void {
@@ -58,12 +65,10 @@ export class CampaignDetailsModal implements OnInit {
     this.externalLinks.update(links => [...links, { label, url }]);
     this.newLinkLabel.set('');
     this.newLinkUrl.set('');
-    this.cdr.detectChanges();
   }
 
   removeLink(index: number): void {
     this.externalLinks.update(links => links.filter((_, i) => i !== index));
-    this.cdr.detectChanges();
   }
 
   close(): void {
@@ -75,6 +80,7 @@ export class CampaignDetailsModal implements OnInit {
     this.errorMessage.set('');
     this.isSubmitting.set(true);
 
+    const raw = this.form.value;
     const payload: {
       longDescription?: string;
       photoUrl?: string;
@@ -83,11 +89,11 @@ export class CampaignDetailsModal implements OnInit {
       deadline?: string;
     } = {};
 
-    if (this.longDescription().trim()) payload.longDescription = this.longDescription().trim();
-    if (this.photoUrl().trim()) payload.photoUrl = this.photoUrl().trim();
+    if (raw.longDescription?.trim()) payload.longDescription = raw.longDescription.trim();
+    if (raw.photoUrl?.trim()) payload.photoUrl = raw.photoUrl.trim();
+    if (raw.expectedImpact?.trim()) payload.expectedImpact = raw.expectedImpact.trim();
+    if (raw.deadline) payload.deadline = new Date(raw.deadline).toISOString();
     if (this.externalLinks().length) payload.externalLinks = this.externalLinks();
-    if (this.expectedImpact().trim()) payload.expectedImpact = this.expectedImpact().trim();
-    if (this.deadline()) payload.deadline = new Date(this.deadline()).toISOString();
 
     this.campaignDetailService.updateCampaignDetails(this.campaignId, payload).subscribe({
       next: (updated) => {
@@ -98,7 +104,6 @@ export class CampaignDetailsModal implements OnInit {
       error: (err) => {
         this.isSubmitting.set(false);
         this.errorMessage.set(err.error?.message || 'Erro ao guardar detalhes. Tente novamente.');
-        this.cdr.detectChanges();
       }
     });
   }

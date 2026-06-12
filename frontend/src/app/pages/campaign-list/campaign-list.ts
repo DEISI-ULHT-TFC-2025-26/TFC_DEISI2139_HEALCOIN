@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { CampaignListService } from './services/campaign-list.service';
@@ -9,7 +9,6 @@ import { LucideAngularModule } from 'lucide-angular';
 @Component({
   selector: 'app-campaign-list',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     LucideAngularModule,
@@ -20,7 +19,6 @@ import { LucideAngularModule } from 'lucide-angular';
 export class CampaignList implements OnInit {
   private campaignListService = inject(CampaignListService);
   private router = inject(Router);
-  private cdr = inject(ChangeDetectorRef);
 
   campaigns = signal<CampaignDto[]>([]);
   totalCampaigns = signal(0);
@@ -54,11 +52,9 @@ export class CampaignList implements OnInit {
         this.totalCampaigns.set(res.total);
         this.hasMore.set(res.data.length < res.total);
         this.isLoading.set(false);
-        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading.set(false);
-        this.cdr.detectChanges();
       }
     });
   }
@@ -75,11 +71,9 @@ export class CampaignList implements OnInit {
         this.currentPage.set(nextPage);
         this.hasMore.set(this.campaigns().length < res.total);
         this.isMoreLoading.set(false);
-        this.cdr.detectChanges();
       },
       error: () => {
         this.isMoreLoading.set(false);
-        this.cdr.detectChanges();
       }
     });
   }
