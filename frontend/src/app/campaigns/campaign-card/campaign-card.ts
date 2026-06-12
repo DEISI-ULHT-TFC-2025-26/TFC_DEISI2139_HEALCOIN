@@ -33,13 +33,13 @@ export class CampaignCard {
   }
 
   get progressWidth(): string {
-    const p = this.campaign.progressPercent;
+    const p = this.campaign?.progressPercent;
     if (p === null || p === undefined) return '0%';
     return `${Math.min(p, 100)}%`;
   }
 
   get statusClass(): string {
-    switch (this.campaign.status) {
+    switch (this.campaign?.status) {
       case 'ACTIVE':   return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
       case 'FUNDED':   return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
       case 'ENDED':    return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
@@ -49,12 +49,12 @@ export class CampaignCard {
   }
 
   get statusLabel(): string {
-    switch (this.campaign.status) {
+    switch (this.campaign?.status) {
       case 'ACTIVE':    return 'Ativa';
       case 'FUNDED':    return 'Financiada';
       case 'ENDED':     return 'Terminada';
       case 'CANCELLED': return 'Cancelada';
-      default:          return this.campaign.status;
+      default:          return this.campaign?.status ?? '';
     }
   }
 
