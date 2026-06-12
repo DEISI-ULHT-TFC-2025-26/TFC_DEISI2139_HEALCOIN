@@ -24,14 +24,6 @@
         </div>
       </div>
 
-    @if (isDetailsModalOpen() && selectedCampaignId() != null) {
-      <app-campaign-details-modal
-        [campaignId]="selectedCampaignId() ?? ''"
-        [campaign]="selectedCampaign()"
-        (closed)="isDetailsModalOpen.set(false)"
-        (saved)="onDetailsSaved($event)">
-      </app-campaign-details-modal>
-    }
 
       <div class="flex flex-wrap items-center gap-6 mb-12">
         <!-- Status Filter -->

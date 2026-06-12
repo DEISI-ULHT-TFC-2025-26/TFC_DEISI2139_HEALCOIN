@@ -7,12 +7,12 @@ import { InstitutionCampaignListService } from './services/institution-campaign-
 import { CampaignDto as Campaign } from './services/dtos/campaign.dto';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
-import { CampaignDetailsModal } from '../shared/campaign-details-modal/campaign-details-modal';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-institution-campaign-list',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, CampaignDetailsModal, RouterLink],
+  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, RouterLink],
   templateUrl: './institution-campaign-list.html',
 })
 export class InstitutionCampaignList implements OnInit {
@@ -26,11 +26,6 @@ export class InstitutionCampaignList implements OnInit {
   page = signal(1);
   pageSize = 9;
   hasMore = signal(false);
-
-  // Details modal state
-  isDetailsModalOpen = signal(false);
-  selectedCampaignId = signal<string | null>(null);
-  selectedCampaign = signal<CampaignDto | null>(null);
 
   // Filters & Sort
   statusFilter = signal<string>('ALL');
@@ -100,19 +95,6 @@ export class InstitutionCampaignList implements OnInit {
     this.router.navigate(['/campaigns/edit', campaign.id]);
   }
 
-  openDetailsModal(campaign: Campaign): void {
-    this.selectedCampaignId.set(campaign.id);
-    // Cast local dto to shared CampaignDto — extra fields will be null/undefined
-    this.selectedCampaign.set(campaign as unknown as CampaignDto);
-    this.isDetailsModalOpen.set(true);
-  }
-
-  onDetailsSaved(updated: CampaignDto): void {
-    // Update the campaign in the local list with the freshly saved data
-    this.campaigns.update(list =>
-      list.map(c => c.id === updated.id ? (updated as unknown as Campaign) : c)
-    );
-  }
 
   backToDashboard(): void {
     this.router.navigate(['/institution-dashboard']);
