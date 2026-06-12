@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef, NgZone, ApplicationRef } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { CampaignListService } from './services/campaign-list.service';
@@ -22,7 +22,6 @@ export class CampaignList implements OnInit {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private ngZone = inject(NgZone);
-  private appRef = inject(ApplicationRef);
 
   campaigns = signal<CampaignDto[]>([]);
   totalCampaigns = signal(0);
@@ -44,9 +43,7 @@ export class CampaignList implements OnInit {
   };
 
   ngOnInit(): void {
-    // Small delay ensures the component view is fully attached before the
-    // HTTP request triggers change detection.
-    setTimeout(() => this.loadInitialCampaigns(), 0);
+    this.loadInitialCampaigns();
   }
 
   loadInitialCampaigns(): void {
@@ -60,14 +57,12 @@ export class CampaignList implements OnInit {
           this.hasMore.set(res.data.length < res.total);
           this.isLoading.set(false);
           this.cdr.detectChanges();
-          this.appRef.tick(); // force full application change detection
         });
       },
       error: () => {
         this.ngZone.run(() => {
           this.isLoading.set(false);
           this.cdr.detectChanges();
-          this.appRef.tick();
         });
       }
     });
@@ -87,14 +82,12 @@ export class CampaignList implements OnInit {
           this.hasMore.set(this.campaigns().length < res.total);
           this.isMoreLoading.set(false);
           this.cdr.detectChanges();
-          this.appRef.tick();
         });
       },
       error: () => {
         this.ngZone.run(() => {
           this.isMoreLoading.set(false);
           this.cdr.detectChanges();
-          this.appRef.tick();
         });
       }
     });
