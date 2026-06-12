@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -13,6 +13,7 @@ import { CampaignDto, ExternalLinkDto } from '../../../campaigns/dto/campaign-re
 })
 export class CampaignDetailsModal implements OnInit {
   private campaignDetailService = inject(CampaignDetailService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** ID of the campaign to edit */
   @Input() campaignId!: string;
@@ -46,6 +47,7 @@ export class CampaignDetailsModal implements OnInit {
         : '');
       this.externalLinks.set(this.campaign.externalLinks ? [...this.campaign.externalLinks] : []);
     }
+    this.cdr.detectChanges();
   }
 
   addLink(): void {
@@ -56,10 +58,12 @@ export class CampaignDetailsModal implements OnInit {
     this.externalLinks.update(links => [...links, { label, url }]);
     this.newLinkLabel.set('');
     this.newLinkUrl.set('');
+    this.cdr.detectChanges();
   }
 
   removeLink(index: number): void {
     this.externalLinks.update(links => links.filter((_, i) => i !== index));
+    this.cdr.detectChanges();
   }
 
   close(): void {
@@ -94,6 +98,7 @@ export class CampaignDetailsModal implements OnInit {
       error: (err) => {
         this.isSubmitting.set(false);
         this.errorMessage.set(err.error?.message || 'Erro ao guardar detalhes. Tente novamente.');
+        this.cdr.detectChanges();
       }
     });
   }

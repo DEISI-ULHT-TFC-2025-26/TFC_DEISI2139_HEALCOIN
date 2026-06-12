@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -19,6 +19,7 @@ import { CampaignDetailsModal } from '../shared/campaign-details-modal/campaign-
 export class InstitutionCampaignList implements OnInit {
   private campaignService = inject(InstitutionCampaignListService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   campaigns = signal<Campaign[]>([]);
   isLoading = signal(true);
@@ -50,6 +51,7 @@ export class InstitutionCampaignList implements OnInit {
     this.isCreateModalOpen.set(false);
     this.openDetailsAfterCreate = true;
     this.loadInitial();
+    this.cdr.detectChanges();
   }
 
   private openDetailsModalForFirst(): void {
@@ -100,11 +102,13 @@ export class InstitutionCampaignList implements OnInit {
           this.openDetailsAfterCreate = false;
           this.openDetailsModalForFirst();
         }
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error fetching institution campaigns:', err);
         this.isLoading.set(false);
         this.isMoreLoading.set(false);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -128,6 +132,7 @@ export class InstitutionCampaignList implements OnInit {
     // Cast local dto to shared CampaignDto — extra fields will be null/undefined
     this.selectedCampaign.set(campaign as unknown as CampaignDto);
     this.isDetailsModalOpen.set(true);
+    this.cdr.detectChanges();
   }
 
   onDetailsSaved(updated: CampaignDto): void {
@@ -135,6 +140,7 @@ export class InstitutionCampaignList implements OnInit {
     this.campaigns.update(list =>
       list.map(c => c.id === updated.id ? (updated as unknown as Campaign) : c)
     );
+    this.cdr.detectChanges();
   }
 
   backToDashboard(): void {

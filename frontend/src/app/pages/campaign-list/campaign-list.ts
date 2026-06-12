@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { CampaignListService } from './services/campaign-list.service';
@@ -21,7 +21,6 @@ export class CampaignList implements OnInit {
   private campaignListService = inject(CampaignListService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
-  private ngZone = inject(NgZone);
 
   campaigns = signal<CampaignDto[]>([]);
   totalCampaigns = signal(0);
@@ -51,19 +50,15 @@ export class CampaignList implements OnInit {
     this.currentPage.set(1);
     this.campaignListService.getPaginatedCampaigns(1, this.pageSize, this.searchQuery(), 'desc', this.selectedCategory()).subscribe({
       next: (res) => {
-        this.ngZone.run(() => {
-          this.campaigns.set(res.data);
-          this.totalCampaigns.set(res.total);
-          this.hasMore.set(res.data.length < res.total);
-          this.isLoading.set(false);
-          this.cdr.detectChanges();
-        });
+        this.campaigns.set(res.data);
+        this.totalCampaigns.set(res.total);
+        this.hasMore.set(res.data.length < res.total);
+        this.isLoading.set(false);
+        this.cdr.detectChanges();
       },
       error: () => {
-        this.ngZone.run(() => {
-          this.isLoading.set(false);
-          this.cdr.detectChanges();
-        });
+        this.isLoading.set(false);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -76,19 +71,15 @@ export class CampaignList implements OnInit {
 
     this.campaignListService.getPaginatedCampaigns(nextPage, this.pageSize, this.searchQuery(), 'desc', this.selectedCategory()).subscribe({
       next: (res) => {
-        this.ngZone.run(() => {
-          this.campaigns.update(prev => [...prev, ...res.data]);
-          this.currentPage.set(nextPage);
-          this.hasMore.set(this.campaigns().length < res.total);
-          this.isMoreLoading.set(false);
-          this.cdr.detectChanges();
-        });
+        this.campaigns.update(prev => [...prev, ...res.data]);
+        this.currentPage.set(nextPage);
+        this.hasMore.set(this.campaigns().length < res.total);
+        this.isMoreLoading.set(false);
+        this.cdr.detectChanges();
       },
       error: () => {
-        this.ngZone.run(() => {
-          this.isMoreLoading.set(false);
-          this.cdr.detectChanges();
-        });
+        this.isMoreLoading.set(false);
+        this.cdr.detectChanges();
       }
     });
   }
