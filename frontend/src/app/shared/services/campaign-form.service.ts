@@ -49,11 +49,18 @@ export class CampaignFormService {
   getPayload(form: FormGroup): any {
     const raw = form.value;
     const payload: any = {};
+    // Required fields
+    if (raw.title?.trim()) payload.title = raw.title.trim();
+    if (raw.description?.trim()) payload.description = raw.description.trim();
+    if (raw.category) payload.category = raw.category;
+    if (raw.targetAmount != null) payload.targetAmount = raw.targetAmount;
+    if (raw.validationType) payload.validationType = raw.validationType;
+    if (raw.fundingModel) payload.modelType = raw.fundingModel;
+    // Optional details
     if (raw.photoUrl?.trim()) payload.photoUrl = raw.photoUrl.trim();
     if (raw.longDescription?.trim()) payload.longDescription = raw.longDescription.trim();
     if (raw.expectedImpact?.trim()) payload.expectedImpact = raw.expectedImpact.trim();
     if (raw.deadline) payload.deadline = new Date(raw.deadline).toISOString();
-    if (raw.targetAmount != null) payload.targetAmount = raw.targetAmount;
     if (raw.externalLinks?.length) payload.externalLinks = raw.externalLinks;
     return payload;
   }
