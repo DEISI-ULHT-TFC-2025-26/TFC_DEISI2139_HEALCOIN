@@ -52,6 +52,7 @@ export class CampaignDetail implements OnInit {
           raisedAmount: c.raisedAmount ?? 0,
           targetAmount: c.targetAmount ?? 0,
           progressPercent: c.progressPercent ?? 0,
+          externalLinks: c.externalLinks ?? [],
         } as CampaignDto);
         this.isLoading.set(false);
       },
