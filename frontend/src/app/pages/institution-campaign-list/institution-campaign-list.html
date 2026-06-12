@@ -31,7 +31,7 @@
       </app-create-campaign-modal>
     }
 
-    @if (isDetailsModalOpen() && selectedCampaignId()) {
+    @if (isDetailsModalOpen() && selectedCampaignId() != null) {
       <app-campaign-details-modal
         [campaignId]="selectedCampaignId() ?? ''"
         [campaign]="selectedCampaign()"
