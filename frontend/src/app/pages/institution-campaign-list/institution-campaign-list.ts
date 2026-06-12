@@ -7,7 +7,6 @@ import { InstitutionCampaignListService } from './services/institution-campaign-
 import { CampaignDto as Campaign } from './services/dtos/campaign.dto';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-institution-campaign-list',
