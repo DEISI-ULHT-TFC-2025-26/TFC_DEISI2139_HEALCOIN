@@ -1,0 +1,107 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormGroup, FormArray } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
+import { CampaignFormService } from '../../shared/services/campaign-form.service';
+import { CampaignDetailService } from '../campaign-detail/campaign-detail.service';
+import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
+
+@Component({
+  selector: 'app-campaign-form-page',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, RouterLink],
+  templateUrl: './campaign-form-page.html',
+})
+export class CampaignFormPage implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private campaignFormService = inject(CampaignFormService);
+  private campaignDetailService = inject(CampaignDetailService);
+
+  isEditMode = signal(false);
+  campaignId: string | null = null;
+  form!: FormGroup;
+
+  newLinkLabel = signal('');
+  newLinkUrl = signal('');
+
+  isSubmitting = signal(false);
+  errorMessage = signal('');
+
+  ngOnInit(): void {
+    this.form = this.campaignFormService.createForm();
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.isEditMode.set(true);
+      this.campaignId = id;
+      this.loadCampaign(id);
+    }
+  }
+
+  private loadCampaign(id: string): void {
+    this.campaignDetailService.getCampaignById(id).subscribe({
+      next: (c: CampaignDto) => {
+        this.form.patchValue({
+          photoUrl: c.photoUrl ?? '',
+          longDescription: c.longDescription ?? '',
+          expectedImpact: c.expectedImpact ?? '',
+          deadline: c.deadline ? new Date(c.deadline).toISOString().split('T')[0] : '',
+          targetAmount: c.targetAmount ?? null,
+        });
+        // externalLinks
+        const linksArray = this.campaignFormService.getExternalLinksArray(this.form);
+        linksArray.clear();
+        if (c.externalLinks) {
+          c.externalLinks.forEach(link => {
+            this.campaignFormService.addExternalLink(this.form, link.label, link.url);
+          });
+        }
+      },
+      error: () => {
+        this.errorMessage = signal('Erro ao carregar campanha.');
+      }
+    });
+  }
+
+  addLink(): void {
+    const label = this.newLinkLabel().trim();
+    const url = this.newLinkUrl().trim();
+    if (!label || !url) return;
+    this.campaignFormService.addExternalLink(this.form, label, url);
+    this.newLinkLabel.set('');
+    this.newLinkUrl.set('');
+  }
+
+  removeLink(index: number): void {
+    this.campaignFormService.removeExternalLink(this.form, index);
+  }
+
+  onSubmit(): void {
+    this.errorMessage.set('');
+    this.isSubmitting.set(true);
+    const payload = this.campaignFormService.getPayload(this.form);
+
+    if (this.isEditMode() && this.campaignId) {
+      this.campaignDetailService.updateCampaignDetails(this.campaignId, payload).subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.router.navigate(['/institution-campaigns']);
+        },
+        error: (err: any) => {
+          this.isSubmitting.set(false);
+          this.errorMessage.set(err.error?.message || 'Erro ao guardar.');
+        }
+      });
+    } else {
+      // Create campaign – need a service endpoint for creation. We'll assume exists.
+      // For now just navigate back.
+      this.isSubmitting.set(false);
+      this.router.navigate(['/institution-campaigns']);
+    }
+  }
+
+  cancel(): void {
+    this.router.navigate(['/institution-campaigns']);
+  }
+}

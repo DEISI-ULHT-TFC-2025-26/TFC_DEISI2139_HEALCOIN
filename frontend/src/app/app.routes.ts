@@ -8,6 +8,7 @@ import { InstitutionDashboard } from './pages/institution-dashboard/institution-
 import { FiscalList } from './pages/fiscal-list/fiscal-list';
 import { DepositList } from './pages/deposit-list/deposit-list';
 import { CampaignList } from './pages/campaign-list/campaign-list';
+import { CampaignFormPage } from './pages/campaign-form/campaign-form-page';
 import { DonationList } from './pages/donation-list/donation-list';
 import { FiscalDetail } from './pages/fiscal-detail/fiscal-detail';
 import { InstitutionCampaignList } from './pages/institution-campaign-list/institution-campaign-list';
@@ -129,6 +130,16 @@ export const routes: Routes = [
     path: 'institution-profile',
     canActivate: [roleGuard('institution')],
     component: InstitutionProfile
+  },
+  {
+    path: 'campaigns/create',
+    canActivate: [roleGuard('institution')],
+    component: CampaignFormPage
+  },
+  {
+    path: 'campaigns/edit/:id',
+    canActivate: [roleGuard('institution')],
+    component: CampaignFormPage
   },
   {
     // Public campaign detail page — no auth required

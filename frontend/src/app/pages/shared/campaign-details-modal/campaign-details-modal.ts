@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
+import { CampaignFormService } from '../../../shared/services/campaign-form.service';
 import { CampaignDetailService } from '../../campaign-detail/campaign-detail.service';
 import { CampaignDto, ExternalLinkDto } from '../../../campaigns/dto/campaign-response.dto';
 
@@ -13,7 +14,7 @@ import { CampaignDto, ExternalLinkDto } from '../../../campaigns/dto/campaign-re
 })
 export class CampaignDetailsModal implements OnInit {
   private campaignDetailService = inject(CampaignDetailService);
-  private fb = inject(FormBuilder);
+  private campaignFormService = inject(CampaignFormService);
 
   /** ID of the campaign to edit */
   @Input() campaignId!: string;
@@ -24,12 +25,7 @@ export class CampaignDetailsModal implements OnInit {
   @Output() saved = new EventEmitter<CampaignDto>();
 
   // Form group
-  form: FormGroup = this.fb.group({
-    photoUrl: [''],
-    longDescription: [''],
-    expectedImpact: [''],
-    deadline: [''],
-  });
+  form: FormGroup = this.campaignFormService.createForm();
 
   // Dynamic external links array managed manually
   externalLinks = signal<Array<{ label: string; url: string }>>([]);
