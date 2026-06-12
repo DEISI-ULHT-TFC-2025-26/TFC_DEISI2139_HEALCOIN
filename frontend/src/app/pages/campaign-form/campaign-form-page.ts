@@ -104,7 +104,8 @@ export class CampaignFormPage implements OnInit {
   onSubmit(): void {
     this.errorMessage.set('');
     this.isSubmitting.set(true);
-    const payload = this.campaignFormService.getPayload(this.form);
+    const excludeEssential = this.isEditMode();
+    const payload = this.campaignFormService.getPayload(this.form, excludeEssential);
 
     if (this.isEditMode() && this.campaignId) {
       this.campaignDetailService.updateCampaignDetails(this.campaignId, payload).subscribe({

@@ -46,17 +46,19 @@ export class CampaignFormService {
     links.removeAt(index);
   }
 
-  getPayload(form: FormGroup): any {
+  getPayload(form: FormGroup, excludeEssentialFields: boolean = false): any {
     const raw = form.getRawValue();
     const payload: any = {};
-    // Required fields
-    if (raw.title?.trim()) payload.title = raw.title.trim();
-    if (raw.description?.trim()) payload.description = raw.description.trim();
-    if (raw.category) payload.category = raw.category;
-    if (raw.targetAmount != null) payload.targetAmount = raw.targetAmount;
-    if (raw.validationType) payload.validationType = raw.validationType;
-    if (raw.fundingModel) payload.modelType = raw.fundingModel;
-    // Optional details
+    // Required fields – skip when editing (information is on‑chain)
+    if (!excludeEssentialFields) {
+      if (raw.title?.trim()) payload.title = raw.title.trim();
+      if (raw.description?.trim()) payload.description = raw.description.trim();
+      if (raw.category) payload.category = raw.category;
+      if (raw.targetAmount != null) payload.targetAmount = raw.targetAmount;
+      if (raw.validationType) payload.validationType = raw.validationType;
+      if (raw.fundingModel) payload.modelType = raw.fundingModel;
+    }
+    // Optional details – always sent
     if (raw.photoUrl?.trim()) payload.photoUrl = raw.photoUrl.trim();
     if (raw.longDescription?.trim()) payload.longDescription = raw.longDescription.trim();
     if (raw.expectedImpact?.trim()) payload.expectedImpact = raw.expectedImpact.trim();
