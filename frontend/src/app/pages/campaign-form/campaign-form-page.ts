@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormArray } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { CampaignFormService } from '../../shared/services/campaign-form.service';
 import { CampaignDetailService } from '../campaign-detail/campaign-detail.service';
@@ -10,7 +10,7 @@ import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 @Component({
   selector: 'app-campaign-form-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
   templateUrl: './campaign-form-page.html',
 })
 export class CampaignFormPage implements OnInit {

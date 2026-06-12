@@ -13,7 +13,7 @@ import { CampaignDetailsModal } from '../shared/campaign-details-modal/campaign-
 @Component({
   selector: 'app-institution-campaign-list',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, CreateCampaignModal, CampaignDetailsModal],
+  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, CreateCampaignModal, CampaignDetailsModal, RouterLink],
   templateUrl: './institution-campaign-list.html',
 })
 export class InstitutionCampaignList implements OnInit {
