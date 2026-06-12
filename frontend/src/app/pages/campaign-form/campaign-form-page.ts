@@ -77,6 +77,18 @@ export class CampaignFormPage implements OnInit {
     this.campaignFormService.removeExternalLink(this.form, index);
   }
 
+  // When a user selects a file, convert it to a base64 data URL and store it in the form
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.form.patchValue({ photoUrl: reader.result as string });
+    };
+    reader.readAsDataURL(file);
+  }
+
   onSubmit(): void {
     this.errorMessage.set('');
     this.isSubmitting.set(true);
