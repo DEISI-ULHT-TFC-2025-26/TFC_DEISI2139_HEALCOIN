@@ -44,7 +44,15 @@ export class CampaignDetail implements OnInit {
 
     this.campaignDetailService.getCampaignById(id).subscribe({
       next: (c) => {
-        this.campaign.set(c);
+        console.log('Campaign detail response:', c);
+        // Ensure all expected fields exist; API might omit institution or numeric fields
+        this.campaign.set({
+          ...c,
+          institution: c.institution || { id: '', name: 'Instituição desconhecida' },
+          raisedAmount: c.raisedAmount ?? 0,
+          targetAmount: c.targetAmount ?? 0,
+          progressPercent: c.progressPercent ?? 0,
+        } as CampaignDto);
         this.isLoading.set(false);
       },
       error: () => {
