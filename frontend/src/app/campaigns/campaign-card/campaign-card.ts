@@ -14,7 +14,7 @@ import { DonationService } from '../../pages/donor-dashboard/services/donation.s
 export class CampaignCard {
   private donationService = inject(DonationService);
   private router = inject(Router);
-  @Input() campaign: Campaign | null = null;
+  @Input() campaign!: Campaign;
   @Input() showDonateButton = true;
   @Input() showViewButton = true;
 
