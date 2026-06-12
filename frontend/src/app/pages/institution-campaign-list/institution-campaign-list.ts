@@ -96,6 +96,10 @@ export class InstitutionCampaignList implements OnInit {
     this.loadInitial();
   }
 
+  editCampaign(campaign: Campaign): void {
+    this.router.navigate(['/campaigns/edit', campaign.id]);
+  }
+
   openDetailsModal(campaign: Campaign): void {
     this.selectedCampaignId.set(campaign.id);
     // Cast local dto to shared CampaignDto — extra fields will be null/undefined

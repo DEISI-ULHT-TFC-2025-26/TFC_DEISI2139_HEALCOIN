@@ -109,12 +109,12 @@
                 class="h-full">
               </app-campaign-card>
               <!-- Editar Detalhes button (institution-only) -->
-              <a [routerLink]="['/campaigns/edit', campaign.id]"
+              <button (click)="editCampaign(campaign)"
                 id="btn-edit-details-{{ campaign.id }}"
                 class="w-full py-2 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-400 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2">
                 <lucide-icon name="pencil" class="w-4 h-4"></lucide-icon>
                 Editar Detalhes
-              </a>
+              </button>
             </div>
           }
         </div>
