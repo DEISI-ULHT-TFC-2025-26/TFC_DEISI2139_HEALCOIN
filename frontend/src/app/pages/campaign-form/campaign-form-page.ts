@@ -23,7 +23,7 @@ export class CampaignFormPage implements OnInit {
 
   isEditMode = signal(false);
   campaignId: string | null = null;
-  form!: FormGroup;
+  form: FormGroup = this.campaignFormService.createForm();
 
   newLinkLabel = signal('');
   newLinkUrl = signal('');
@@ -40,7 +40,6 @@ export class CampaignFormPage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.form = this.campaignFormService.createForm();
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.isEditMode.set(true);
