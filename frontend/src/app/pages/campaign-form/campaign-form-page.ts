@@ -43,11 +43,16 @@ export class CampaignFormPage implements OnInit {
     this.campaignDetailService.getCampaignById(id).subscribe({
       next: (c: CampaignDto) => {
         this.form.patchValue({
+          title: c.title ?? '',
+          description: c.description ?? '',
+          category: c.category ?? 'CLINICAL_MATERIALS',
+          targetAmount: c.targetAmount ?? null,
+          validationType: c.validationType ?? 'MANUAL_ADMIN',
+          fundingModel: c.modelType ?? 'ALL_OR_NOTHING',
           photoUrl: c.photoUrl ?? '',
           longDescription: c.longDescription ?? '',
           expectedImpact: c.expectedImpact ?? '',
           deadline: c.deadline ? new Date(c.deadline).toISOString().split('T')[0] : '',
-          targetAmount: c.targetAmount ?? null,
         });
         // externalLinks
         const linksArray = this.campaignFormService.getExternalLinksArray(this.form);

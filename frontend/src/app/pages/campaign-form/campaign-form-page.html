@@ -1,97 +1,178 @@
 <div class="min-h-screen bg-slate-50 dark:bg-slate-900">
-  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <h1 class="text-3xl font-black text-slate-900 dark:text-white mb-8">
-      {{ isEditMode() ? 'Editar Detalhes da Campanha' : 'Criar Nova Campanha' }}
+      {{ isEditMode() ? 'Editar Campanha' : 'Criar Nova Campanha' }}
     </h1>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-8">
 
-      <!-- Photo Upload -->
-      <div>
-        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-          Imagem de Capa
-        </label>
-        <input type="file" accept="image/*" (change)="onPhotoSelected($event)"
-          class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
-        @if (form.get('photoUrl')?.value) {
-          <p class="text-xs text-emerald-500 mt-1">Imagem selecionada.</p>
-        }
-      </div>
+      <!-- Section 1: Essential Information -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+        <h2 class="text-lg font-black text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+          <lucide-icon name="info" class="w-5 h-5 text-blue-600"></lucide-icon>
+          Informação Essencial
+        </h2>
 
-      <!-- Long Description -->
-      <div>
-        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-          Descrição Detalhada
-        </label>
-        <textarea formControlName="longDescription" rows="8"
-          placeholder="Descreva o contexto clínico, os doentes abrangidos, o tratamento necessário..."
-          class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all resize-none">
-        </textarea>
-      </div>
-
-      <!-- Expected Impact -->
-      <div>
-        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-          Impacto Esperado
-        </label>
-        <input type="text" formControlName="expectedImpact"
-          placeholder="Ex: Tratamento de 20 doentes com pé diabético"
-          class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
-      </div>
-
-      <!-- Deadline -->
-      <div>
-        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-          Prazo Limite
-        </label>
-        <input type="date" formControlName="deadline"
-          class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
-      </div>
-
-      <!-- Target Amount -->
-      <div>
-        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-          Objetivo Financeiro (HLC)
-        </label>
-        <input type="number" formControlName="targetAmount" placeholder="50000"
-          class="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
-      </div>
-
-      <!-- External Links -->
-      <div>
-        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
-          Links Externos
-        </label>
-
-        @if (campaignFormService.getExternalLinksArray(form).length) {
-          <ul class="space-y-2 mb-3">
-            @for (link of campaignFormService.getExternalLinksArray(form).controls; track link.value.url; let i = $index) {
-              <li class="flex items-center gap-2 bg-white dark:bg-slate-800 rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700">
-                <lucide-icon name="link" class="w-4 h-4 text-blue-500 shrink-0"></lucide-icon>
-                <div class="flex-1 min-w-0">
-                  <input [formControl]="$any(link).get('label')" class="text-sm font-bold text-slate-700 dark:text-slate-200 bg-transparent outline-none" placeholder="Rótulo">
-                  <input [formControl]="$any(link).get('url')" class="text-xs text-slate-400 dark:text-slate-500 w-full bg-transparent outline-none" placeholder="URL">
-                </div>
-                <button type="button" (click)="removeLink(i)" class="p-1 text-slate-400 hover:text-rose-500 transition-colors shrink-0">
-                  <lucide-icon name="trash-2" class="w-4 h-4"></lucide-icon>
-                </button>
-              </li>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Título -->
+          <div class="md:col-span-2">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Título *
+            </label>
+            <input type="text" formControlName="title" required
+              placeholder="Ex: Tratamento de Pé Diabético"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+            @if (form.get('title')?.invalid && form.get('title')?.touched) {
+              <p class="text-xs text-rose-500 mt-1">O título é obrigatório.</p>
             }
-          </ul>
-        }
+          </div>
 
-        <div class="bg-white dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-2">
-          <input type="text" [value]="newLinkLabel()" (input)="newLinkLabel.set($any($event.target).value)"
-            placeholder="Rótulo (ex: Estudo Clínico)"
-            class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
-          <input type="url" [value]="newLinkUrl()" (input)="newLinkUrl.set($any($event.target).value)"
-            placeholder="URL (https://...)"
-            class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
-          <button type="button" (click)="addLink()" [disabled]="!newLinkLabel().trim() || !newLinkUrl().trim()"
-            class="w-full py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-bold rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-            <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
-            Adicionar Link
-          </button>
+          <!-- Descrição Curta -->
+          <div class="md:col-span-2">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Descrição Curta
+            </label>
+            <textarea formControlName="description" rows="3"
+              placeholder="Breve descrição da campanha..."
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all resize-none">
+            </textarea>
+          </div>
+
+          <!-- Categoria -->
+          <div>
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Categoria
+            </label>
+            <select formControlName="category"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+              <option value="CLINICAL_MATERIALS">Materiais Clínicos</option>
+              <option value="EQUIPMENT">Equipamentos</option>
+              <option value="EDUCATIONAL_PREVENTION">Projetos Educativos/Prevenção</option>
+            </select>
+          </div>
+
+          <!-- Objetivo Financeiro -->
+          <div>
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Objetivo Financeiro (HLC) *
+            </label>
+            <input type="number" formControlName="targetAmount" placeholder="50000" min="0"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+          </div>
+
+          <!-- Tipo de Validação -->
+          <div>
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Tipo de Validação
+            </label>
+            <select formControlName="validationType"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+              <option value="MANUAL_ADMIN">Aprovação Manual (Admin)</option>
+              <option value="AUTO_GOAL">Automático (atingir meta)</option>
+            </select>
+          </div>
+
+          <!-- Modelo de Financiamento -->
+          <div>
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Modelo de Financiamento
+            </label>
+            <select formControlName="fundingModel"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+              <option value="ALL_OR_NOTHING">Tudo ou Nada</option>
+              <option value="FLEX_MIN_CLINICAL">Flexível (mínimo clínico)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Extra Details -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+        <h2 class="text-lg font-black text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+          <lucide-icon name="file-text" class="w-5 h-5 text-blue-600"></lucide-icon>
+          Detalhes Adicionais
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Imagem de Capa (Upload) -->
+          <div class="md:col-span-2">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Imagem de Capa
+            </label>
+            <input type="file" accept="image/*" (change)="onPhotoSelected($event)"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+            @if (form.get('photoUrl')?.value) {
+              <p class="text-xs text-emerald-500 mt-1">Imagem selecionada.</p>
+            }
+          </div>
+
+          <!-- Descrição Detalhada -->
+          <div class="md:col-span-2">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Descrição Detalhada
+            </label>
+            <textarea formControlName="longDescription" rows="6"
+              placeholder="Descreva o contexto clínico, os doentes abrangidos, o tratamento necessário..."
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all resize-none">
+            </textarea>
+          </div>
+
+          <!-- Impacto Esperado -->
+          <div>
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Impacto Esperado
+            </label>
+            <input type="text" formControlName="expectedImpact"
+              placeholder="Ex: Tratamento de 20 doentes com pé diabético"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+          </div>
+
+          <!-- Prazo Limite -->
+          <div>
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
+              Prazo Limite
+            </label>
+            <input type="date" formControlName="deadline"
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
+          </div>
+
+          <!-- Links Externos -->
+          <div class="md:col-span-2">
+            <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
+              Links Externos (Documentação, Artigos, etc.)
+            </label>
+
+            @if (campaignFormService.getExternalLinksArray(form).length) {
+              <ul class="space-y-2 mb-3">
+                @for (link of campaignFormService.getExternalLinksArray(form).controls; track link.value.url; let i = $index) {
+                  <li class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 border border-slate-100 dark:border-slate-700">
+                    <lucide-icon name="link" class="w-4 h-4 text-blue-500 shrink-0"></lucide-icon>
+                    <div class="flex-1 min-w-0">
+                      <input [formControl]="$any(link).get('label')" class="text-sm font-bold text-slate-700 dark:text-slate-200 bg-transparent outline-none" placeholder="Rótulo">
+                      <input [formControl]="$any(link).get('url')" class="text-xs text-slate-400 dark:text-slate-500 w-full bg-transparent outline-none" placeholder="URL">
+                    </div>
+                    <button type="button" (click)="removeLink(i)" class="p-1 text-slate-400 hover:text-rose-500 transition-colors shrink-0">
+                      <lucide-icon name="trash-2" class="w-4 h-4"></lucide-icon>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+
+            <div class="bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-2">
+              <input type="text" [value]="newLinkLabel()" (input)="newLinkLabel.set($any($event.target).value)"
+                placeholder="Rótulo (ex: Estudo Clínico)"
+                class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+              <input type="url" [value]="newLinkUrl()" (input)="newLinkUrl.set($any($event.target).value)"
+                placeholder="URL (https://...)"
+                class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+              <button type="button" (click)="addLink()" [disabled]="!newLinkLabel().trim() || !newLinkUrl().trim()"
+                class="w-full py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-bold rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+                Adicionar Link
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

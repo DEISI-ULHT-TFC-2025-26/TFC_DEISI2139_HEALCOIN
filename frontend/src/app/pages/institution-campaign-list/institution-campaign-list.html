@@ -24,13 +24,6 @@
         </div>
       </div>
 
-    @if (isCreateModalOpen()) {
-      <app-create-campaign-modal
-        (closed)="isCreateModalOpen.set(false)"
-        (created)="onCampaignCreated()">
-      </app-create-campaign-modal>
-    }
-
     @if (isDetailsModalOpen() && selectedCampaignId() != null) {
       <app-campaign-details-modal
         [campaignId]="selectedCampaignId() ?? ''"

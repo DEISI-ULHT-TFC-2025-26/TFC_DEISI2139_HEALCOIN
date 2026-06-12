@@ -7,13 +7,12 @@ import { InstitutionCampaignListService } from './services/institution-campaign-
 import { CampaignDto as Campaign } from './services/dtos/campaign.dto';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
-import { CreateCampaignModal } from '../shared/create-campaign-modal/create-campaign-modal';
 import { CampaignDetailsModal } from '../shared/campaign-details-modal/campaign-details-modal';
 
 @Component({
   selector: 'app-institution-campaign-list',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, CreateCampaignModal, CampaignDetailsModal, RouterLink],
+  imports: [CommonModule, LucideAngularModule, CampaignCard, FormsModule, CampaignDetailsModal, RouterLink],
   templateUrl: './institution-campaign-list.html',
 })
 export class InstitutionCampaignList implements OnInit {
@@ -23,7 +22,6 @@ export class InstitutionCampaignList implements OnInit {
   campaigns = signal<Campaign[]>([]);
   isLoading = signal(true);
   isMoreLoading = signal(false);
-  isCreateModalOpen = signal(false);
   total = signal(0);
   page = signal(1);
   pageSize = 9;
@@ -38,26 +36,8 @@ export class InstitutionCampaignList implements OnInit {
   statusFilter = signal<string>('ALL');
   sortOption = signal<string>('newest'); // 'newest', 'oldest', 'most_raised', 'least_raised'
 
-  // Internal helpers for post‑creation flow
-  private openDetailsAfterCreate = false;
-  private firstCampaignId: string | null = null;
-
   ngOnInit(): void {
     this.loadInitial();
-  }
-
-  onCampaignCreated(): void {
-    this.isCreateModalOpen.set(false);
-    this.openDetailsAfterCreate = true;
-    this.loadInitial();
-  }
-
-  private openDetailsModalForFirst(): void {
-    if (!this.firstCampaignId) return;
-    const campaign = this.campaigns().find(c => c.id === this.firstCampaignId);
-    if (campaign) {
-      this.openDetailsModal(campaign);
-    }
   }
 
   loadInitial(): void {
@@ -93,13 +73,6 @@ export class InstitutionCampaignList implements OnInit {
         this.hasMore.set(this.campaigns().length < res.total);
         this.isLoading.set(false);
         this.isMoreLoading.set(false);
-
-        // If we need to open the details modal after creation, store the first campaign id and open modal
-        if (this.openDetailsAfterCreate && res.data.length > 0) {
-          this.firstCampaignId = res.data[0].id;
-          this.openDetailsAfterCreate = false;
-          this.openDetailsModalForFirst();
-        }
       },
       error: (err) => {
         console.error('Error fetching institution campaigns:', err);

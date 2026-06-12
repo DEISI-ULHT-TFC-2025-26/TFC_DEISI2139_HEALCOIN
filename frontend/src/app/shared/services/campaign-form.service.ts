@@ -7,11 +7,18 @@ export class CampaignFormService {
 
   createForm(): FormGroup {
     return this.fb.group({
+      // Required fields
+      title: ['', Validators.required],
+      description: [''],
+      category: ['CLINICAL_MATERIALS'],
+      targetAmount: [null, Validators.min(0)],
+      validationType: ['MANUAL_ADMIN'],
+      fundingModel: ['ALL_OR_NOTHING'],
+      // Optional details
       photoUrl: [''],
       longDescription: [''],
       expectedImpact: [''],
       deadline: [''],
-      targetAmount: [null],
       externalLinks: this.fb.array([]),
     });
   }
