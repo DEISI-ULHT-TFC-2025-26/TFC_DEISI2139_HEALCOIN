@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { CampaignFormService } from '../../shared/services/campaign-form.service';
 import { CampaignDetailService } from '../campaign-detail/campaign-detail.service';
+import { InstitutionCampaignListService } from '../institution-campaign-list/services/institution-campaign-list.service';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 
 @Component({
@@ -18,6 +19,7 @@ export class CampaignFormPage implements OnInit {
   private router = inject(Router);
   campaignFormService = inject(CampaignFormService);
   private campaignDetailService = inject(CampaignDetailService);
+  private institutionCampaignService = inject(InstitutionCampaignListService);
 
   isEditMode = signal(false);
   campaignId: string | null = null;
@@ -112,10 +114,16 @@ export class CampaignFormPage implements OnInit {
         }
       });
     } else {
-      // Create campaign – need a service endpoint for creation. We'll assume exists.
-      // For now just navigate back.
-      this.isSubmitting.set(false);
-      this.router.navigate(['/institution-campaigns']);
+      this.institutionCampaignService.createCampaign(payload).subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.router.navigate(['/institution-campaigns']);
+        },
+        error: (err: any) => {
+          this.isSubmitting.set(false);
+          this.errorMessage.set(err.error?.message || 'Erro ao criar campanha.');
+        }
+      });
     }
   }
 

@@ -5,12 +5,11 @@ import { RouterLink } from '@angular/router';
 import { InstitutionDashboardService } from './services/institution-dashboard.service';
 import { CampaignDto as Campaign } from './services/dtos/campaign.dto';
 import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
-import { CreateCampaignModal } from '../shared/create-campaign-modal/create-campaign-modal';
 
 @Component({
   selector: 'app-institution-dashboard',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, CampaignCard, RouterLink, CreateCampaignModal],
+  imports: [CommonModule, LucideAngularModule, CampaignCard, RouterLink],
   templateUrl: './institution-dashboard.html',
 })
 export class InstitutionDashboard implements OnInit {
@@ -18,7 +17,6 @@ export class InstitutionDashboard implements OnInit {
 
   campaigns = signal<Campaign[]>([]);
   isLoading = signal(true);
-  isCreateModalOpen = signal(false);
 
   ngOnInit(): void {
     this.loadCampaigns();
@@ -36,9 +34,5 @@ export class InstitutionDashboard implements OnInit {
         this.isLoading.set(false);
       }
     });
-  }
-
-  onSeeMore(): void {
-    console.log('Navigate to full campaign list - logic stubbed');
   }
 }
