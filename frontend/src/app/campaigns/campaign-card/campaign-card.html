@@ -2,10 +2,10 @@
 
   <!-- Photo -->
   <div class="relative h-48 bg-slate-100 dark:bg-gray-700 overflow-hidden">
-    @if (campaign?.photoUrl) {
+    @if (campaign.photoUrl) {
       <img
         [src]="campaign.photoUrl"
-        [alt]="campaign?.title"
+        [alt]="campaign.title"
         class="w-full h-full object-cover"
       />
     } @else {
@@ -28,27 +28,27 @@
 
     <!-- Institution -->
     <p class="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide truncate">
-      {{ campaign?.institution?.name || 'Instituição desconhecida' }}
+      {{ campaign.institution?.name || 'Instituição desconhecida' }}
     </p>
 
     <!-- Title -->
     <h3 class="text-base font-semibold text-slate-900 dark:text-white leading-snug line-clamp-2">
-      {{ campaign?.title }}
+      {{ campaign.title }}
     </h3>
 
     <!-- Description -->
-    @if (campaign?.description) {
+    @if (campaign.description) {
       <p class="text-sm text-slate-500 dark:text-gray-400 line-clamp-3 flex-1">
-        {{ campaign?.description }}
+        {{ campaign.description }}
       </p>
     }
 
     <!-- Progress -->
     <div class="mt-auto pt-2">
-      @if (campaign?.targetAmount) {
+      @if (campaign.targetAmount) {
         <div class="flex justify-between text-xs text-slate-500 dark:text-gray-400 mb-1.5">
-          <span>{{ campaign?.raisedAmount | number:'1.2-2' }} HLC arrecadados</span>
-          <span>{{ campaign?.targetAmount | number:'1.2-2' }} HLC</span>
+          <span>{{ campaign.raisedAmount | number:'1.2-2' }} HLC arrecadados</span>
+          <span>{{ campaign.targetAmount | number:'1.2-2' }} HLC</span>
         </div>
         <div class="w-full bg-slate-100 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
           <div
@@ -57,7 +57,7 @@
           ></div>
         </div>
         <p class="text-xs text-slate-400 dark:text-gray-500 mt-1 text-right">
-          {{ campaign?.progressPercent | number:'1.0-1' }}% do objetivo
+          {{ campaign.progressPercent | number:'1.0-1' }}% do objetivo
         </p>
       } @else {
         <p class="text-xs text-slate-400 dark:text-gray-500">Sem objetivo definido</p>
@@ -68,14 +68,14 @@
     <div class="mt-4 flex flex-col gap-2">
       @if (showViewButton) {
         <button (click)="navigateToCampaign()"
-          id="btn-view-campaign-{{ campaign?.id }}"
+          id="btn-view-campaign-{{ campaign.id }}"
           class="w-full px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 text-sm">
           <lucide-icon name="eye" class="w-4 h-4"></lucide-icon>
           Ver Campanha
         </button>
       }
       @if (showDonateButton) {
-        <button (click)="openDonationModal()" [disabled]="campaign?.status !== 'ACTIVE'"
+        <button (click)="openDonationModal()" [disabled]="campaign.status !== 'ACTIVE'"
           class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">
           <lucide-icon name="heart" class="w-4 h-4"></lucide-icon>
           Doar Agora
