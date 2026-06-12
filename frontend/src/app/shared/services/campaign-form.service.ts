@@ -12,6 +12,7 @@ export class CampaignFormService {
       description: [''],
       category: ['CLINICAL_MATERIALS'],
       targetAmount: [null, Validators.min(0)],
+      minClinicalAmount: [null],
       validationType: ['MANUAL_ADMIN'],
       fundingModel: ['ALL_OR_NOTHING'],
       // Optional details
@@ -55,6 +56,7 @@ export class CampaignFormService {
       if (raw.description?.trim()) payload.description = raw.description.trim();
       if (raw.category) payload.category = raw.category;
       if (raw.targetAmount != null) payload.targetAmount = raw.targetAmount;
+      if (raw.minClinicalAmount != null) payload.minClinicalAmount = raw.minClinicalAmount;
       if (raw.validationType) payload.validationType = raw.validationType;
       if (raw.fundingModel) payload.modelType = raw.fundingModel;
     }

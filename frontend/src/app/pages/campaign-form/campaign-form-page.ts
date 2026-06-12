@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormGroup, FormArray } from '@angular/forms';
+import { ReactiveFormsModule, FormGroup, FormArray, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { CampaignFormService } from '../../shared/services/campaign-form.service';
@@ -43,6 +43,18 @@ export class CampaignFormPage implements OnInit {
       this.campaignId = id;
       this.loadCampaign(id);
     }
+
+    // React to funding model changes to set/reset clinical minimum validators
+    this.form.get('fundingModel')?.valueChanges.subscribe(model => {
+      const control = this.form.get('minClinicalAmount');
+      if (model === 'FLEX_MIN_CLINICAL') {
+        control?.setValidators([Validators.required, Validators.min(0)]);
+      } else {
+        control?.clearValidators();
+        control?.patchValue(null);
+      }
+      control?.updateValueAndValidity();
+    });
   }
 
   private loadCampaign(id: string): void {
@@ -54,6 +66,7 @@ export class CampaignFormPage implements OnInit {
           description: c.description ?? '',
           category: c.category ?? 'CLINICAL_MATERIALS',
           targetAmount: c.targetAmount ?? null,
+          minClinicalAmount: anyC.minClinicalAmount ?? null,
           validationType: anyC.validationType ?? 'MANUAL_ADMIN',
           fundingModel: anyC.modelType ?? 'ALL_OR_NOTHING',
           photoUrl: c.photoUrl ?? '',
