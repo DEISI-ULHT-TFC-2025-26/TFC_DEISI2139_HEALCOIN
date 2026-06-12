@@ -23,7 +23,7 @@
             <input type="text" formControlName="title" required
               placeholder="Ex: Tratamento de Pé Diabético"
               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
-            @if (form.get('title')?.invalid && form.get('title')?.touched) {
+            @if (titleControl?.invalid && titleControl?.touched) {
               <p class="text-xs text-rose-500 mt-1">O título é obrigatório.</p>
             }
           </div>
@@ -69,7 +69,7 @@
               </label>
               <input type="number" formControlName="minClinicalAmount" placeholder="10000" min="0"
                 class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all">
-              @if (form.get('minClinicalAmount')?.invalid && (form.get('minClinicalAmount')?.dirty || form.get('minClinicalAmount')?.touched)) {
+              @if (minClinicalControl?.invalid && (minClinicalControl?.dirty || minClinicalControl?.touched)) {
                 <p class="text-xs text-rose-500 mt-1">Campo obrigatório quando o modelo é Flexível.</p>
               }
             </div>
