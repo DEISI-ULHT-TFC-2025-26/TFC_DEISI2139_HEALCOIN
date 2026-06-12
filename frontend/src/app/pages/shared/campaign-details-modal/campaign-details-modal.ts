@@ -24,7 +24,12 @@ export class CampaignDetailsModal implements OnInit {
   @Output() saved = new EventEmitter<CampaignDto>();
 
   // Form group
-  form!: FormGroup;
+  form: FormGroup = this.fb.group({
+    photoUrl: [''],
+    longDescription: [''],
+    expectedImpact: [''],
+    deadline: [''],
+  });
 
   // Dynamic external links array managed manually
   externalLinks = signal<Array<{ label: string; url: string }>>([]);
@@ -37,13 +42,6 @@ export class CampaignDetailsModal implements OnInit {
   errorMessage = signal('');
 
   ngOnInit(): void {
-    this.form = this.fb.group({
-      photoUrl: [''],
-      longDescription: [''],
-      expectedImpact: [''],
-      deadline: [''],
-    });
-
     if (this.campaign) {
       this.form.patchValue({
         photoUrl: this.campaign.photoUrl ?? '',
