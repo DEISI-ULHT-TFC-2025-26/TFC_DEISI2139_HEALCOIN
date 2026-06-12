@@ -33,7 +33,7 @@
 
     @if (isDetailsModalOpen() && selectedCampaignId()) {
       <app-campaign-details-modal
-        [campaignId]="selectedCampaignId()!"
+        [campaignId]="selectedCampaignId() ?? ''"
         [campaign]="selectedCampaign()"
         (closed)="isDetailsModalOpen.set(false)"
         (saved)="onDetailsSaved($event)">
