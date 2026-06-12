@@ -42,13 +42,14 @@ export class CampaignFormPage implements OnInit {
   private loadCampaign(id: string): void {
     this.campaignDetailService.getCampaignById(id).subscribe({
       next: (c: CampaignDto) => {
+        const anyC = c as any;
         this.form.patchValue({
           title: c.title ?? '',
           description: c.description ?? '',
           category: c.category ?? 'CLINICAL_MATERIALS',
           targetAmount: c.targetAmount ?? null,
-          validationType: c.validationType ?? 'MANUAL_ADMIN',
-          fundingModel: c.modelType ?? 'ALL_OR_NOTHING',
+          validationType: anyC.validationType ?? 'MANUAL_ADMIN',
+          fundingModel: anyC.modelType ?? 'ALL_OR_NOTHING',
           photoUrl: c.photoUrl ?? '',
           longDescription: c.longDescription ?? '',
           expectedImpact: c.expectedImpact ?? '',
