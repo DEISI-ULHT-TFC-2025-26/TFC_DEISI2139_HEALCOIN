@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
+import { Component, OnInit, inject, signal, HostListener, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -17,6 +17,7 @@ export class CampaignDetail implements OnInit {
   private router = inject(Router);
   private campaignDetailService = inject(CampaignDetailService);
   private donationService = inject(DonationService);
+  private cdr = inject(ChangeDetectorRef);
 
   campaign = signal<CampaignDto | null>(null);
   isLoading = signal(true);
@@ -55,6 +56,7 @@ export class CampaignDetail implements OnInit {
           externalLinks: c.externalLinks ?? [],
         } as CampaignDto);
         this.isLoading.set(false);
+        this.cdr.detectChanges();
       },
       error: () => {
         this.error.set('Campanha não encontrada ou indisponível.');
