@@ -35,6 +35,10 @@ export class CampaignFormPage implements OnInit {
     return this.form.get('title');
   }
 
+  get minClinicalControl() {
+    return this.form.get('minClinicalAmount');
+  }
+
   ngOnInit(): void {
     this.form = this.campaignFormService.createForm();
     const id = this.route.snapshot.paramMap.get('id');
