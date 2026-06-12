@@ -147,6 +147,11 @@ export class CampaignsService {
     };
   }
 
+  /**
+   * Updates only non‑essential (off‑chain) campaign details.
+   * Essential fields (title, description, category, targetAmount,
+   * validationType, modelType) are stored on‑chain and cannot be modified.
+   */
   async updateCampaignDetails(
     campaignId: string,
     dto: UpdateCampaignDetailsDto,
