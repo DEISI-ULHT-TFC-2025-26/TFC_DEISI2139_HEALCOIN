@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal, HostListener, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -18,6 +18,7 @@ export class CampaignDetail implements OnInit {
   private campaignDetailService = inject(CampaignDetailService);
   private donationService = inject(DonationService);
   private cdr = inject(ChangeDetectorRef);
+  private ngZone = inject(NgZone);
 
   campaign = signal<CampaignDto | null>(null);
   isLoading = signal(true);
@@ -45,22 +46,27 @@ export class CampaignDetail implements OnInit {
 
     this.campaignDetailService.getCampaignById(id).subscribe({
       next: (c) => {
-        console.log('Campaign detail response:', c);
-        // Ensure all expected fields exist; API might omit institution or numeric fields
-        this.campaign.set({
-          ...c,
-          institution: c.institution || { id: '', name: 'Instituição desconhecida' },
-          raisedAmount: c.raisedAmount ?? 0,
-          targetAmount: c.targetAmount ?? 0,
-          progressPercent: c.progressPercent ?? 0,
-          externalLinks: c.externalLinks ?? [],
-        } as CampaignDto);
-        this.isLoading.set(false);
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          console.log('Campaign detail response:', c);
+          // Ensure all expected fields exist; API might omit institution or numeric fields
+          this.campaign.set({
+            ...c,
+            institution: c.institution || { id: '', name: 'Instituição desconhecida' },
+            raisedAmount: c.raisedAmount ?? 0,
+            targetAmount: c.targetAmount ?? 0,
+            progressPercent: c.progressPercent ?? 0,
+            expectedImpact: c.expectedImpact ?? null,
+            externalLinks: c.externalLinks ?? [],
+          } as CampaignDto);
+          this.isLoading.set(false);
+          this.cdr.detectChanges();
+        });
       },
       error: () => {
-        this.error.set('Campanha não encontrada ou indisponível.');
-        this.isLoading.set(false);
+        this.ngZone.run(() => {
+          this.error.set('Campanha não encontrada ou indisponível.');
+          this.isLoading.set(false);
+        });
       }
     });
   }
