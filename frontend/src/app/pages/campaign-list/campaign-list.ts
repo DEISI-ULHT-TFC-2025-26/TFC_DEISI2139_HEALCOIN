@@ -5,7 +5,6 @@ import { CampaignListService } from './services/campaign-list.service';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 import { CampaignCard } from '../../campaigns/campaign-card/campaign-card';
 import { LucideAngularModule } from 'lucide-angular';
-import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-campaign-list',
@@ -14,7 +13,6 @@ import { FormsModule } from '@angular/forms';
     CommonModule,
     LucideAngularModule,
     CampaignCard,
-    FormsModule
   ],
   templateUrl: './campaign-list.html',
 })

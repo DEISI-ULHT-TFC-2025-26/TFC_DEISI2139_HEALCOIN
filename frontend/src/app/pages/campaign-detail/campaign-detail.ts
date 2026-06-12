@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { CampaignDetailService } from './campaign-detail.service';
 import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
@@ -10,7 +9,7 @@ import { DonationService } from '../donor-dashboard/services/donation.service';
 @Component({
   selector: 'app-campaign-detail',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, FormsModule],
+  imports: [CommonModule, LucideAngularModule],
   templateUrl: './campaign-detail.html',
 })
 export class CampaignDetail implements OnInit {
