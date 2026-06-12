@@ -1,6 +1,5 @@
 import { Component, Input, signal, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { CampaignDto as Campaign } from '../dto/campaign-response.dto';
@@ -9,7 +8,7 @@ import { DonationService } from '../../pages/donor-dashboard/services/donation.s
 @Component({
   selector: 'app-campaign-card',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, FormsModule],
+  imports: [CommonModule, LucideAngularModule],
   templateUrl: './campaign-card.html',
 })
 export class CampaignCard {

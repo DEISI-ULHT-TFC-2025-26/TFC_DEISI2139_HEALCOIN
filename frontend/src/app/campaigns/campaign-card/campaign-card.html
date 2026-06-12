@@ -123,7 +123,10 @@
           <div class="relative mb-6">
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Montante (HLC)</label>
             <div class="relative group">
-              <input type="number" [(ngModel)]="donationAmount" [disabled]="isSubmitting()"
+              <input type="number"
+                [value]="donationAmount()"
+                (input)="donationAmount.set($any($event.target).valueAsNumber || null)"
+                [disabled]="isSubmitting()"
                 class="block w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-bold text-lg focus:ring-0 focus:border-blue-600 transition-all outline-none"
                 placeholder="0.00">
               <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">HLC</div>
