@@ -31,6 +31,10 @@ export class CampaignFormPage implements OnInit {
   isSubmitting = signal(false);
   errorMessage = signal('');
 
+  get titleControl() {
+    return this.form.get('title');
+  }
+
   ngOnInit(): void {
     this.form = this.campaignFormService.createForm();
     const id = this.route.snapshot.paramMap.get('id');
