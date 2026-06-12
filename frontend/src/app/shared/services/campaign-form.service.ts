@@ -47,7 +47,7 @@ export class CampaignFormService {
   }
 
   getPayload(form: FormGroup): any {
-    const raw = form.value;
+    const raw = form.getRawValue();
     const payload: any = {};
     // Required fields
     if (raw.title?.trim()) payload.title = raw.title.trim();
