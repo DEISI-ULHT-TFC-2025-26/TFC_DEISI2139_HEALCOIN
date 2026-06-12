@@ -16,7 +16,7 @@ import { CampaignDto } from '../../campaigns/dto/campaign-response.dto';
 export class CampaignFormPage implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private campaignFormService = inject(CampaignFormService);
+  campaignFormService = inject(CampaignFormService);
   private campaignDetailService = inject(CampaignDetailService);
 
   isEditMode = signal(false);
@@ -59,7 +59,7 @@ export class CampaignFormPage implements OnInit {
         }
       },
       error: () => {
-        this.errorMessage = signal('Erro ao carregar campanha.');
+        this.errorMessage.set('Erro ao carregar campanha.');
       }
     });
   }
