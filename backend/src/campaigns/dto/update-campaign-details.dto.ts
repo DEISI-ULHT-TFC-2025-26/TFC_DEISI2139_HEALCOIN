@@ -16,7 +16,7 @@ export class UpdateCampaignDetailsDto {
   longDescription?: string;
 
   @IsOptional()
-  @IsString()
+  @IsUrl()
   photoUrl?: string;
 
   @IsOptional()

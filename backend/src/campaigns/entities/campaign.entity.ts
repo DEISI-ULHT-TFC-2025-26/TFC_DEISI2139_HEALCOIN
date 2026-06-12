@@ -35,7 +35,7 @@ export class Campaign {
   })
   category!: CampaignCategory | null;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, length: 2048 })
   photoUrl!: string;
 
   @Column({ name: 'long_description', type: 'text', nullable: true })
