@@ -31,4 +31,8 @@ export class InstitutionCampaignListService {
       { params }
     );
   }
+
+  createCampaign(payload: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}`, payload);
+  }
 }
